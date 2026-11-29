@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { CheckCircle, ExternalLink, Sparkles } from 'lucide-react';
+import { CheckCircle, ExternalLink } from 'lucide-react';
 
 interface VerifiedN8nBadgeProps {
   className?: string;
