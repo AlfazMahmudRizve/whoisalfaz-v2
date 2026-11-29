@@ -505,7 +505,7 @@ export default function ProductionHomepage({ posts }: Props) {
                           <span className="w-2 h-2 rounded-full bg-[#0f766e]" />
                           <span>Edge latency audit</span>
                         </div>
-                        <span className={`font-medium ${isLight ? 'text-[#0f766e]' : 'text-[#2dd4bf]'}`}>NEXT.js 16 EDGE</span>
+                        <span className={`font-medium ${isLight ? 'text-[#0f766e]' : 'text-[#2dd4bf]'}`}>Next.js 16 Edge</span>
                       </div>
 
                       {/* Interactive Latency Trigger Button */}
@@ -965,12 +965,12 @@ export default function ProductionHomepage({ posts }: Props) {
                     sizes="(max-width: 1024px) 100vw, 750px"
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 opacity-70" />
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs">
-                    <span className="px-3 py-1 rounded-lg bg-teal-700 text-[#161513] font-medium">
-                      $2,000 HARDWARE EXPENSE ELIMINATED
+                  <div className="absolute inset-0 bg-black/45" />
+                  <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="px-3 py-1 rounded-lg bg-teal-700 text-white font-medium">
+                      $2,000 hardware expense eliminated
                     </span>
-                    <span className="text-white font-medium">0% PLATFORM COMMISSIONS</span>
+                    <span className="px-3 py-1 rounded-lg bg-black/75 text-white font-medium">0% platform commissions</span>
                   </div>
                 </div>
 
@@ -1172,7 +1172,7 @@ export default function ProductionHomepage({ posts }: Props) {
                       : 'bg-[#efe9de] hover:bg-white text-[#161513] shadow-sm'
                   }`}
                 >
-                  AUTOMATE YOUR INBOUND PIPELINE ↗
+                  Automate your inbound pipeline ↗
                 </Link>
               </div>
             </div>
@@ -1284,7 +1284,7 @@ export default function ProductionHomepage({ posts }: Props) {
                 
                 <div className={`p-8 sm:p-10 rounded-2xl border shadow-sm ${
                     isLight 
-                      ? 'bg-teal-500/10/60 border-teal-500/20/90 text-[var(--foreground)]' 
+                      ? 'bg-teal-500/10 border-teal-500/20 text-[var(--foreground)]' 
                       : 'bg-[var(--surface-card)] border-teal-400/30 text-[var(--foreground)]'
                   }`}>
                   <div className={`text-xs font-medium mb-2 ${
@@ -1544,7 +1544,7 @@ export default function ProductionHomepage({ posts }: Props) {
               <div className="w-full sm:w-auto">
                 <Link
                   href="/contact/"
-                  className={`h-12 px-6 inline-flex items-center justify-center gap-2 text-sm font-medium rounded-lg transition-colors active:scale-[0.98] ${
+                  className={`w-full sm:w-auto h-12 px-6 inline-flex items-center justify-center gap-2 text-sm font-medium rounded-lg transition-colors active:scale-[0.98] ${
                     isLight 
                       ? 'bg-teal-700 hover:bg-teal-800 text-white' 
                       : 'bg-[#efe9de] hover:bg-white text-[#161513]'
@@ -1558,7 +1558,7 @@ export default function ProductionHomepage({ posts }: Props) {
               <div className="w-full sm:w-auto">
                 <Link
                   href="/about/"
-                  className={`h-12 px-6 inline-flex items-center justify-center text-sm font-medium rounded-lg transition-colors active:scale-[0.98] ${
+                  className={`w-full sm:w-auto h-12 px-6 inline-flex items-center justify-center text-sm font-medium rounded-lg transition-colors active:scale-[0.98] ${
                     isLight 
                       ? 'bg-[var(--surface-card)] hover:bg-[#e7e1d5] text-[var(--foreground)] border border-black/10' 
                       : 'bg-white/[0.04] hover:bg-white/[0.08] text-[var(--foreground)] border border-white/10'

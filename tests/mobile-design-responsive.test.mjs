@@ -36,7 +36,7 @@ test('Mobile Design: Recent Insights blog cards must stack to 1 column on mobile
   const content = fs.readFileSync(hpPath, 'utf8');
 
   // Find Recent Insights section and verify its grid definition
-  const insightsIndex = content.indexOf('READ ALL INSIGHTS');
+  const insightsIndex = content.toLowerCase().indexOf('read all insights');
   assert.equal(insightsIndex !== -1, true, 'Recent Insights section must exist');
   const snippet = content.slice(insightsIndex, insightsIndex + 500);
 
@@ -76,16 +76,13 @@ test('Mobile Design: How We Work With You (WorkflowSteps) must stack to 1 column
   );
 });
 
-test('Mobile Design: Fixed Audio Pill must have mobile-safe positioning', async () => {
+test('Mobile Design: Homepage root prevents horizontal viewport overflow', async () => {
   const hpPath = path.resolve('components/homepage/ProductionHomepage.tsx');
   const content = fs.readFileSync(hpPath, 'utf8');
 
-  // Must use mobile-safe positioning e.g. bottom-4 left-4 sm:bottom-6 sm:left-6
-  const hasMobileSafeAudio = content.includes('bottom-4 left-4') || 
-                             content.includes('bottom-4 sm:bottom-6');
   assert.equal(
-    hasMobileSafeAudio,
+    content.includes('overflow-x-hidden'),
     true,
-    'Fixed audio pill must use responsive mobile padding to prevent overlapping viewport CTAs'
+    'Homepage container must enforce overflow-x-hidden for mobile viewport safety'
   );
 });
