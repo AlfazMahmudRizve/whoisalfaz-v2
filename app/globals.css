@@ -2,38 +2,71 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@property --border-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
 :root {
-  --background: #f8fafc;
-  --foreground: #020617;
-  --accent: #2dd4bf;
+  --background: #f7f4ee;
+  --foreground: #1f1b16;
+  --accent: #0f766e;
+  --foreground-secondary: #5e554a;
+  --foreground-muted: #7b7266;
+  --surface-card: #fdfbf7;
+  --surface-raised: #efe9df;
   --font-inter: "Inter", sans-serif;
   --font-jetbrains-mono: "JetBrains Mono", monospace;
   --font-urbanist: var(--font-urbanist), "Urbanist", sans-serif;
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #f8fafc;
-  --accent: #3b82f6;
+  --background: #161513;
+  --foreground: #efe9de;
+  --accent: #2dd4bf;
+  --foreground-secondary: #aaa398;
+  --foreground-muted: #8a847a;
+  --surface-card: #1c1a18;
+  --surface-raised: #262421;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
   font-family: var(--font-inter);
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.dark ::selection {
+  background: #2dd4bf;
+  color: #161513;
+}
+
+/* Numbers, figures and meta — tabular so columns line up. */
+.tnum {
+  font-variant-numeric: tabular-nums;
 }
 
 @layer base {
   hr {
-    border-color: rgb(30 41 59 / 0.5);
+    border-color: color-mix(in srgb, currentColor 8%, transparent);
     margin-top: 3rem;
     margin-bottom: 3rem;
   }
@@ -65,53 +98,6 @@ body {
 
 .animate-marquee {
   animation: marquee 30s linear infinite;
-}
-
-/* WorkflowSteps fade-in (replaces framer-motion) */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.workflow-step {
-  animation: fadeInUp 0.6s ease-out both;
-}
-
-/* GPU-Accelerated CSS Hero Animations for 100/100 LCP */
-@keyframes heroFadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(16px) translateZ(0);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) translateZ(0);
-  }
-}
-
-.hero-animate-1 {
-  opacity: 0;
-  animation: heroFadeUp 0.6s cubic-bezier(0.215, 0.61, 0.355, 1) forwards;
-  animation-delay: 0.05s;
-}
-
-.hero-animate-2 {
-  opacity: 0;
-  animation: heroFadeUp 0.6s cubic-bezier(0.215, 0.61, 0.355, 1) forwards;
-  animation-delay: 0.15s;
-}
-
-.hero-animate-3 {
-  opacity: 0;
-  animation: heroFadeUp 0.6s cubic-bezier(0.215, 0.61, 0.355, 1) forwards;
-  animation-delay: 0.25s;
 }
 
 /* Audit loading progress bar */
@@ -173,45 +159,7 @@ body {
   @apply text-slate-600 dark:text-slate-300;
 }
 
-/* ==========================================================================
-   UI-UX PRO-MAX: LIGHTWEIGHT BENTO & TECH-MINIMALIST UTILITY STYLES
-   ========================================================================== */
-
-/* Ambient Grid Mesh Background */
-.grid-mesh {
-  background-size: 32px 32px;
-  background-image: 
-    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-}
-.dark .grid-mesh {
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-}
-
-@keyframes ambientGlow {
-  0%, 100% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  33% {
-    transform: translate(30px, -40px) scale(1.05);
-  }
-  66% {
-    transform: translate(-20px, 20px) scale(0.95);
-  }
-}
-
-.animate-ambient-1 {
-  will-change: transform;
-  backface-visibility: hidden;
-  animation: ambientGlow 12s ease-in-out infinite;
-}
-.animate-ambient-2 {
-  will-change: transform;
-  backface-visibility: hidden;
-  animation: ambientGlow 16s ease-in-out infinite 2s;
-}
+/* Shared utilities */
 
 /* Tactile Shimmer Button Effect */
 .btn-shimmer {
@@ -239,324 +187,6 @@ body {
   transition: all 0.75s ease;
 }
 
-/* Premium Bento Grid Cards (Frosted Glassmorphism) */
-.bento-card {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  @apply bg-white/40 dark:bg-[#0f172a]/20 border border-slate-200/50 dark:border-white/5 shadow-[0_8px_30px_rgb(0,0,0,0.02)] dark:shadow-none transition-all duration-300;
-}
-.bento-card:hover {
-  @apply border-teal-500/20 dark:border-teal-500/10 shadow-[0_12px_40px_rgba(20,184,166,0.06)] dark:shadow-[0_0_20px_rgba(20,184,166,0.04)] -translate-y-0.5;
-}
-
-/* Live Automated n8n Pipeline Visualizer Simulation */
-@keyframes lineFlow {
-  0% {
-    stroke-dashoffset: 24;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-.animate-flow-line {
-  stroke-dasharray: 6, 4;
-  animation: lineFlow 1.2s linear infinite;
-}
-
-.animate-pulse-glow {
-  position: relative;
-  will-change: transform;
-  animation: pulseGlowScale 1.8s ease-in-out infinite;
-}
-.animate-pulse-glow::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: 0 0 20px rgba(20, 184, 166, 0.45);
-  opacity: 0.8;
-  will-change: opacity;
-  animation: pulseGlowOpacity 1.8s ease-in-out infinite;
-  z-index: -1;
-  pointer-events: none;
-}
-@keyframes pulseGlowScale {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.04);
-  }
-}
-@keyframes pulseGlowOpacity {
-  0%, 100% {
-    opacity: 0.4;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes ledBlink {
-  0%, 100% {
-    opacity: 0.45;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-.animate-led-blink {
-  animation: ledBlink 0.8s infinite;
-}
-
-/* ==========================================================================
-   CONIC-GRADIENT ROTATING BORDER & INTERACTIVE BUTTONS
-   ========================================================================== */
-
-@keyframes rotateBorder {
-  to {
-    --border-angle: 360deg;
-  }
-}
-
-.btn-border-wrap {
-  position: relative;
-  border-radius: 9999px;
-  display: inline-flex;
-  padding: 2px;
-}
-
-.btn-border-wrap::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  padding: 2px;
-  background: conic-gradient(from var(--border-angle, 0deg), #A068FF, #070319, #2DD4BF, #070319, #A068FF);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: rotateBorder 3s linear infinite;
-  pointer-events: none;
-}
-
-/* Slide Hover Fill Button Effects */
-.btn-slide-fill,
-.btn-slide-fill-left,
-.btn-slide-fill-right {
-  position: relative;
-  overflow: hidden;
-  z-index: 1;
-}
-
-.btn-slide-fill::after,
-.btn-slide-fill-left::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  transform: translateX(-100%);
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
-.btn-slide-fill:hover::after,
-.btn-slide-fill-left:hover::after {
-  transform: translateX(0);
-}
-
-.btn-slide-fill-right::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  transform: translateX(100%);
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
-.btn-slide-fill-right:hover::after {
-  transform: translateX(0);
-}
-
-/* ==========================================================================
-   ORBIT ANIMATIONS & RING MASKS
-   ========================================================================== */
-
-@keyframes orbitSpinCW {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes orbitSpinCCW {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(-360deg);
-  }
-}
-
-@keyframes spinClockwise {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes spinCounterClockwise {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(-360deg);
-  }
-}
-
-.orbit-spin-ccw-30 {
-  animation: orbitSpinCCW 30s linear infinite !important;
-  will-change: transform;
-}
-
-.orbit-spin-cw-30 {
-  animation: orbitSpinCW 30s linear infinite !important;
-  will-change: transform;
-}
-
-.orbit-spin-cw-40 {
-  animation: orbitSpinCW 40s linear infinite !important;
-  will-change: transform;
-}
-
-.orbit-spin-ccw-40 {
-  animation: orbitSpinCCW 40s linear infinite !important;
-  will-change: transform;
-}
-
-.orbit-spin-cw-50 {
-  animation: orbitSpinCW 50s linear infinite !important;
-  will-change: transform;
-}
-
-.orbit-spin-ccw-50 {
-  animation: orbitSpinCCW 50s linear infinite !important;
-  will-change: transform;
-}
-
-.orbit-spin-ccw-60 {
-  animation: orbitSpinCCW 60s linear infinite !important;
-  will-change: transform;
-}
-
-.orbit-spin-cw-60 {
-  animation: orbitSpinCW 60s linear infinite !important;
-  will-change: transform;
-}
-
-.pause-orbit-hover:hover .orbit-spin-ccw-30,
-.pause-orbit-hover:hover .orbit-spin-cw-30,
-.pause-orbit-hover:hover .orbit-spin-cw-40,
-.pause-orbit-hover:hover .orbit-spin-ccw-40,
-.pause-orbit-hover:hover .orbit-spin-cw-50,
-.pause-orbit-hover:hover .orbit-spin-ccw-50,
-.pause-orbit-hover:hover .orbit-spin-ccw-60,
-.pause-orbit-hover:hover .orbit-spin-cw-60 {
-  animation-play-state: paused !important;
-}
-
-@keyframes centerPulseGlow {
-  0%, 100% {
-    box-shadow: 0 0 35px rgba(160, 104, 255, 0.2), 0 0 70px rgba(45, 212, 191, 0.12);
-  }
-  50% {
-    box-shadow: 0 0 60px rgba(160, 104, 255, 0.4), 0 0 100px rgba(45, 212, 191, 0.25);
-  }
-}
-
-@keyframes cursorFloatIn {
-  0% {
-    opacity: 0;
-    transform: translate(-24px, 24px) scale(0.7);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-}
-
-@keyframes cursorGentleBob {
-  0% {
-    transform: translateY(0px);
-  }
-  100% {
-    transform: translateY(-6px);
-  }
-}
-
-.anim-hero-badge {
-  animation: heroFadeDown 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
-}
-
-.anim-hero-subtext {
-  animation: heroFadeUpSmooth 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
-}
-
-.anim-hero-ctas {
-  animation: heroFadeUpSmooth 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
-}
-
-.anim-hero-cursor {
-  animation: 
-    cursorFloatIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both,
-    cursorGentleBob 2.5s ease-in-out 0.8s infinite alternate;
-}
-
-.anim-hero-orbits {
-  animation: heroScaleIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
-}
-
-.anim-hero-ticker {
-  animation: heroFadeUpSmooth 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
-}
-
-.orbit-ring-mask {
-  position: absolute;
-  border-radius: 9999px;
-  border: 1px solid transparent;
-  background: linear-gradient(135deg, rgba(160, 104, 255, 0.35), rgba(45, 212, 191, 0.2), transparent 70%) border-box;
-  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-/* ==========================================================================
-   AVATAR, TYPEWRITER & HERO ENTRANCE ANIMATIONS
-   ========================================================================== */
-
-@keyframes avatarFlyIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.3) rotate(-180deg);
-    filter: blur(8px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-    filter: blur(0px);
-  }
-}
-
-.animate-avatar-fly-in {
-  animation: avatarFlyIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 @keyframes blinkCursor {
   0%, 100% {
     opacity: 1;
@@ -568,49 +198,4 @@ body {
 
 .animate-blink-cursor {
   animation: blinkCursor 1s step-end infinite;
-}
-
-@keyframes heroScaleIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.animate-hero-scale-in {
-  animation: heroScaleIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes heroFadeDown {
-  0% {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-hero-fade-down {
-  animation: heroFadeDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes heroFadeUpSmooth {
-  0% {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-hero-fade-up-smooth {
-  animation: heroFadeUpSmooth 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
