@@ -13,6 +13,13 @@ export const CANONICAL_OVERRIDES: Record<string, string> = {
   // Deep-audit Phase 2 consolidations (2026-09-25): Apollo-Brevo + AiSDR pairs
   'apollo-to-brevo-n8n-pipeline-guide': 'https://whoisalfaz.me/blog/apollo-brevo-n8n-outbound-pipeline/',
   'aisdr-vs-human-sdr-unit-economics-benchmark': 'https://whoisalfaz.me/blog/aisdr-vs-human-sdr-performance-teardown/',
+  // Cannibalisation cleanup (2026-11-29): redirected duplicates that were
+  // missing here, so the sitemap kept listing them. The Stripe and CRAG
+  // 301s already exist in next.config.ts; the namespaces 301 is added
+  // with this change.
+  'what-stripe-takes-from-100-payment': 'https://whoisalfaz.me/blog/how-stripe-quietly-takes-more-fees-than-advertised/',
+  'corrective-rag-crag-n8n-blueprint': 'https://whoisalfaz.me/blog/corrective-rag-crag-blueprint-n8n-tavily-fallback/',
+  'pinecone-namespaces-vs-qdrant-payload-filters-comparison': 'https://whoisalfaz.me/blog/pinecone-serverless-vs-qdrant-vultr-latency-benchmark/',
 };
 
 export const NON_CANONICAL_SLUGS = new Set(Object.keys(CANONICAL_OVERRIDES));

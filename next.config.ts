@@ -265,6 +265,19 @@ const nextConfig: NextConfig = {
         destination: '/blog/corrective-rag-crag-blueprint-n8n-tavily-fallback/',
         permanent: true,
       },
+      // Cannibalisation cleanup (2026-11-29): namespaces page merged into the
+      // serverless latency benchmark (its one unique FAQ section moved there;
+      // canonical override added in lib/seo-constants.ts).
+      {
+        source: '/blog/pinecone-namespaces-vs-qdrant-payload-filters-comparison/:path*',
+        destination: '/blog/pinecone-serverless-vs-qdrant-vultr-latency-benchmark/',
+        permanent: true,
+      },
+      {
+        source: '/blog/pinecone-namespaces-vs-qdrant-payload-filters-comparison',
+        destination: '/blog/pinecone-serverless-vs-qdrant-vultr-latency-benchmark/',
+        permanent: true,
+      },
       {
         source: '/blog/n8n-cloud-vs-self-hosted/:path*',
         destination: '/blog/what-is-n8n-by-alfaz-mahmud-rizve/',
