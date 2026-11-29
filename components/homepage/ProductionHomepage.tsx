@@ -16,7 +16,6 @@ import {
   ChevronRight,
   Sliders,
   UserCheck,
-  Sparkles,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -322,7 +321,7 @@ export default function ProductionHomepage({ posts }: Props) {
 
               {/* Editorial Headline with Refined Typography & Kinetic Motion */}
               <h1 
-                className={`text-3xl sm:text-5xl md:text-6xl lg:text-[4.25rem] xl:text-[4.75rem] font-urbanist font-black uppercase tracking-[-0.035em] leading-[1.02] sm:leading-[0.96] mb-8 ${
+                className={`text-3xl sm:text-5xl md:text-6xl lg:text-[4.25rem] xl:text-[4.75rem] font-urbanist font-medium tracking-[-0.035em] leading-[1.02] sm:leading-[0.96] mb-8 ${
                   isLight ? 'text-slate-900' : 'text-white'
                 }`}
               >
@@ -345,7 +344,7 @@ export default function ProductionHomepage({ posts }: Props) {
                     className={`inline-block ${
                       isLight 
                         ? 'text-slate-500' 
-                        : 'text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-400'
+                        : 'text-slate-200'
                     }`}
                   >
                     that bring you more clients
@@ -365,7 +364,7 @@ export default function ProductionHomepage({ posts }: Props) {
                       className={`inline-block cursor-default ${
                         isLight 
                           ? 'text-teal-700' 
-                          : 'text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-emerald-300 to-teal-400'
+                          : 'text-teal-400'
                       }`}
                     >
                       without the busywork.
@@ -383,7 +382,7 @@ export default function ProductionHomepage({ posts }: Props) {
                   isLight ? 'text-slate-600' : 'text-slate-300'
                 }`}
               >
-                Stop losing potential clients to slow websites, missed inquiries, and manual data entry. We build lightning-fast web applications, rank your business on Google, and automate your lead follow-ups so you convert more buyers 24/7.
+                Stop losing potential clients to slow websites, missed inquiries, and manual data entry. We build fast web applications, rank your business on Google, and automate your lead follow-ups so you convert more buyers 24/7.
               </m.p>
 
               {/* Action Buttons */}
@@ -437,7 +436,7 @@ export default function ProductionHomepage({ posts }: Props) {
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                     </span>
-                    <p className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
+                    <p className="text-xs font-mono font-bold normal-case tracking-normal text-slate-500 dark:text-slate-400">
                       Engineered with Modern Revenue Infrastructure
                     </p>
                   </div>
@@ -522,17 +521,17 @@ export default function ProductionHomepage({ posts }: Props) {
                 }`}
               >
                 <div>
-                  <h2 className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-urbanist font-black uppercase tracking-[-0.03em] leading-[0.96] ${
+                  <h2 className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-urbanist font-medium tracking-[-0.03em] leading-[0.96] ${
                     isLight ? 'text-slate-900' : 'text-white'
                   }`}>
                     Everything your business needs to grow <br className="hidden lg:block" />
-                    <span className={isLight ? 'text-teal-600' : 'text-teal-400'}>— under one roof.</span>
+                    — under one roof.
                   </h2>
                 </div>
                 <p className={`text-sm sm:text-base max-w-md leading-relaxed font-normal ${
                   isLight ? 'text-slate-600' : 'text-slate-300'
                 }`}>
-                  Most companies have great products but lose clients because of slow websites and delayed responses. We build the three systems that fix this permanently.
+                  Most companies have great products but lose clients because of slow websites and delayed responses. We build the three systems that fix this.
                 </p>
               </m.div>
 
@@ -558,7 +557,7 @@ export default function ProductionHomepage({ posts }: Props) {
                   {/* Left Column */}
                   <div className="lg:w-7/12 flex flex-col justify-between">
                     <div>
-                      <h3 className={`text-2xl sm:text-4xl font-urbanist font-black uppercase tracking-tight mb-4 ${
+                      <h3 className={`text-2xl sm:text-4xl font-urbanist font-medium tracking-tight mb-4 ${
                         isLight ? 'text-slate-900 group-hover:text-teal-700' : 'text-white group-hover:text-teal-400'
                       } transition-colors`}>
                         Get Found by Ready-to-Buy Clients on Google
@@ -617,32 +616,20 @@ export default function ProductionHomepage({ posts }: Props) {
                         <span className={`font-bold ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>COMPOUNDING REACH</span>
                       </div>
 
-                      {/* Growth Sparkline with PathLength Animation */}
-                      <div className="relative h-24 w-full flex items-end my-2">
-                        <svg className="w-full h-full overflow-visible" viewBox="0 0 240 70" fill="none">
-                          <defs>
-                            <linearGradient id="curveLight1" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="0%" stopColor="#0d9488" stopOpacity="0.25" />
-                              <stop offset="100%" stopColor="#0d9488" stopOpacity="0.0" />
-                            </linearGradient>
-                          </defs>
-                          <m.path
-                            initial={{ pathLength: 0 }}
-                            whileInView={{ pathLength: 1 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 1.6, ease: "easeInOut" }}
-                            d="M 0 62 C 40 60, 70 54, 110 40 C 150 26, 180 14, 240 6"
-                            stroke={isLight ? '#0d9488' : '#2dd4bf'}
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                          />
-                          <path
-                            d="M 0 62 C 40 60, 70 54, 110 40 C 150 26, 180 14, 240 6 L 240 70 L 0 70 Z"
-                            fill="url(#curveLight1)"
-                          />
-                          <circle cx="240" cy="6" r="4.5" fill={isLight ? '#0d9488' : '#2dd4bf'} className="animate-ping" />
-                          <circle cx="240" cy="6" r="3.5" fill={isLight ? '#0d9488' : '#2dd4bf'} />
-                        </svg>
+                      {/* What the engine covers — real list from the page's own copy */}
+                      <div className={`space-y-2 my-2 text-xs ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+                        <div className={`flex items-center justify-between p-2 rounded-lg ${isLight ? 'bg-white border border-slate-200' : 'bg-white/[0.04]'}`}>
+                          <span>Programmatic search architecture</span>
+                          <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>Built for Google</span>
+                        </div>
+                        <div className={`flex items-center justify-between p-2 rounded-lg ${isLight ? 'bg-white border border-slate-200' : 'bg-white/[0.04]'}`}>
+                          <span>Topical authority systems</span>
+                          <span className={`font-bold ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>High-intent buyers</span>
+                        </div>
+                        <div className={`flex items-center justify-between p-2 rounded-lg ${isLight ? 'bg-white border border-slate-200' : 'bg-white/[0.04]'}`}>
+                          <span>Qualified inbound inquiries</span>
+                          <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>Zero ad spend</span>
+                        </div>
                       </div>
 
                       <div className={`space-y-2 mt-4 text-xs ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
@@ -685,7 +672,7 @@ export default function ProductionHomepage({ posts }: Props) {
                   {/* Left Column */}
                   <div className="lg:w-7/12 flex flex-col justify-between">
                     <div>
-                      <h3 className={`text-2xl sm:text-4xl font-urbanist font-black uppercase tracking-tight mb-4 ${
+                      <h3 className={`text-2xl sm:text-4xl font-urbanist font-medium tracking-tight mb-4 ${
                         isLight ? 'text-slate-900 group-hover:text-purple-700' : 'text-white group-hover:text-purple-400'
                       } transition-colors`}>
                         Websites That Load in Under 1 Second and Convert
@@ -807,7 +794,7 @@ export default function ProductionHomepage({ posts }: Props) {
                   {/* Left Column */}
                   <div className="lg:w-7/12 flex flex-col justify-between">
                     <div>
-                      <h3 className={`text-2xl sm:text-4xl font-urbanist font-black uppercase tracking-tight mb-4 ${
+                      <h3 className={`text-2xl sm:text-4xl font-urbanist font-medium tracking-tight mb-4 ${
                         isLight ? 'text-slate-900 group-hover:text-amber-700' : 'text-white group-hover:text-amber-400'
                       } transition-colors`}>
                         Follow Up With Every Lead in Seconds — Automatically
@@ -827,7 +814,7 @@ export default function ProductionHomepage({ posts }: Props) {
                       }`}>
                         <div>
                           <div className="text-2xl sm:text-3xl font-urbanist font-black text-amber-600 dark:text-amber-400">Sub-10s</div>
-                          <div className={`text-xs font-semibold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Automated Triage</div>
+                          <div className={`text-xs font-semibold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Automated Triage Target</div>
                         </div>
                         <div>
                           <div className={`text-2xl sm:text-3xl font-urbanist font-black ${isLight ? 'text-slate-900' : 'text-white'}`}>Instant</div>
@@ -932,7 +919,7 @@ export default function ProductionHomepage({ posts }: Props) {
                   isLight ? 'border-slate-200' : 'border-white/[0.08]'
                 }`}>
                   <div>
-                    <h3 className={`text-xl sm:text-2xl font-urbanist font-black uppercase tracking-tight ${
+                    <h3 className={`text-xl sm:text-2xl font-urbanist font-medium tracking-tight ${
                       isLight ? 'text-slate-900' : 'text-white'
                     }`}>
                       What We Build for Your Business
@@ -998,7 +985,7 @@ export default function ProductionHomepage({ posts }: Props) {
                           <span className={`w-8 shrink-0 flex items-center justify-center ${
                             isLight ? 'text-teal-700' : 'text-teal-400'
                           }`}>
-                            <Sparkles size={16} />
+                            <Zap size={16} />
                           </span>
                           <div>
                             <h4 className={`text-base sm:text-lg font-bold mb-1 transition-colors ${
@@ -1065,7 +1052,7 @@ export default function ProductionHomepage({ posts }: Props) {
                 transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
                 className="max-w-3xl mb-12"
               >
-                <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-black uppercase tracking-tight mb-4 ${
+                <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-medium tracking-tight mb-4 ${
                   isLight ? 'text-slate-900' : 'text-white'
                 }`}>
                   The 3 Costly Bottlenecks in Most Sales Funnels
@@ -1103,7 +1090,7 @@ export default function ProductionHomepage({ posts }: Props) {
                       </div>
                     </div>
 
-                    <h3 className={`text-xl font-urbanist font-black uppercase mb-3 ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                    <h3 className={`text-xl font-urbanist font-medium mb-3 ${isLight ? 'text-slate-900' : 'text-white'}`}>
                       Slow replies cause leads to go cold
                     </h3>
 
@@ -1144,7 +1131,7 @@ export default function ProductionHomepage({ posts }: Props) {
                       </div>
                     </div>
 
-                    <h3 className={`text-xl font-urbanist font-black uppercase mb-3 ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                    <h3 className={`text-xl font-urbanist font-medium mb-3 ${isLight ? 'text-slate-900' : 'text-white'}`}>
                       Your team is buried in manual copy-pasting
                     </h3>
 
@@ -1185,12 +1172,12 @@ export default function ProductionHomepage({ posts }: Props) {
                       </div>
                     </div>
 
-                    <h3 className={`text-xl font-urbanist font-black uppercase mb-3 ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                    <h3 className={`text-xl font-urbanist font-medium mb-3 ${isLight ? 'text-slate-900' : 'text-white'}`}>
                       Paid ads get more expensive every month
                     </h3>
 
                     <p className={`text-sm leading-relaxed mb-6 font-normal ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
-                      Paid acquisition costs continue to rise across major advertising platforms. The moment you pause your ad budget, your pipeline stops immediately. Building high-ranking, programmatic search assets creates compounding organic demand that you permanently own.
+                      Paid acquisition costs continue to rise across major advertising platforms. The moment you pause your ad budget, your pipeline stops immediately. Building high-ranking, programmatic search assets creates compounding organic demand that you own.
                     </p>
                   </div>
 
@@ -1233,7 +1220,7 @@ export default function ProductionHomepage({ posts }: Props) {
               }`}
             >
               <div>
-                <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-black uppercase tracking-tight ${
+                <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-medium tracking-tight ${
                   isLight ? 'text-slate-900' : 'text-white'
                 }`}>
                   Saving $2,000 Per Station + 3% Order Commission
@@ -1305,7 +1292,7 @@ export default function ProductionHomepage({ posts }: Props) {
               <div className="lg:col-span-6 flex flex-col justify-between">
                 
                 <div className="space-y-6 mb-8">
-                  <h3 className={`text-2xl sm:text-3xl font-urbanist font-black uppercase ${
+                  <h3 className={`text-2xl sm:text-3xl font-urbanist font-medium ${
                     isLight ? 'text-slate-900' : 'text-white'
                   }`}>
                     The Challenge: Trapped in Proprietary Hardware &amp; Commission Fees
@@ -1380,13 +1367,13 @@ export default function ProductionHomepage({ posts }: Props) {
               transition={{ duration: 0.65 }}
               className="max-w-3xl mb-14"
             >
-              <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-black uppercase tracking-tight mb-4 ${
+              <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-medium tracking-tight mb-4 ${
                 isLight ? 'text-slate-900' : 'text-white'
               }`}>
                 What Happens in the First 60 Seconds of a Lead Arriving?
               </h2>
               <p className={`text-sm sm:text-base ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
-                Compare a slow manual agency process with our automated RevOps pipeline. The difference is measured in thousands of dollars in closed revenue.
+                Compare a slow manual agency process with our automated RevOps pipeline. The difference is measured in closed revenue.
               </p>
             </m.div>
 
@@ -1448,7 +1435,7 @@ export default function ProductionHomepage({ posts }: Props) {
                       {t.time}
                     </span>
                   </div>
-                  <div className={`text-base font-urbanist font-black uppercase mb-1.5 ${
+                  <div className={`text-base font-urbanist font-medium mb-1.5 ${
                     isLight ? 'text-slate-900' : 'text-white'
                   }`}>
                     {t.title}
@@ -1476,10 +1463,10 @@ export default function ProductionHomepage({ posts }: Props) {
                 }`}>
                   The Business Reality:
                 </div>
-                <div className={`text-lg sm:text-xl font-urbanist font-black uppercase ${
+                <div className={`text-lg sm:text-xl font-urbanist font-medium ${
                   isLight ? 'text-slate-900' : 'text-white'
                 }`}>
-                  You reply in 5 seconds while your competitors take 8 to 24 hours.
+                  You reply in 5 seconds while most teams take hours.
                 </div>
                 <p className={`text-xs mt-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
                   Rapid first-touch automation gives service businesses an immediate competitive edge when handling high-intent inbound inquiries.
@@ -1518,7 +1505,7 @@ export default function ProductionHomepage({ posts }: Props) {
               transition={{ duration: 0.65 }}
               className="text-center mb-16"
             >
-              <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-black uppercase tracking-tight mb-4 ${
+              <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-medium tracking-tight mb-4 ${
                 isLight ? 'text-slate-900' : 'text-white'
               }`}>
                 Calculate How Much Manual Work Costs Your Business
@@ -1714,7 +1701,7 @@ export default function ProductionHomepage({ posts }: Props) {
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.65 }}
             >
-              <h2 className={`text-3xl sm:text-4xl lg:text-5xl font-urbanist font-black mb-3 uppercase tracking-tight ${
+              <h2 className={`text-3xl sm:text-4xl lg:text-5xl font-urbanist font-medium mb-3 tracking-tight ${
                 isLight ? 'text-slate-900' : 'text-white'
               }`}>
                 How We Work With You
@@ -1747,7 +1734,7 @@ export default function ProductionHomepage({ posts }: Props) {
               transition={{ duration: 0.65 }}
               className="text-center mb-12"
             >
-              <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-black uppercase tracking-tight mb-3 ${
+              <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-medium tracking-tight mb-3 ${
                 isLight ? 'text-slate-900' : 'text-white'
               }`}>
                 Is Your Website Losing You Customers?
@@ -1796,10 +1783,10 @@ export default function ProductionHomepage({ posts }: Props) {
               }`}
             >
               <div>
-                <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-black uppercase tracking-tight ${
+                <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-medium tracking-tight ${
                   isLight ? 'text-slate-900' : 'text-white'
                 }`}>
-                  Recent <span className={isLight ? 'text-purple-700' : 'text-purple-400'}>Insights</span>
+                  Recent Insights
                 </h2>
               </div>
 
@@ -1875,7 +1862,7 @@ export default function ProductionHomepage({ posts }: Props) {
 
                       {/* Content */}
                       <div className="p-6 flex flex-col flex-grow">
-                        <h3 className={`font-urbanist font-black text-lg mb-2 transition-colors uppercase tracking-tight leading-snug ${
+                        <h3 className={`font-urbanist font-medium text-lg mb-2 transition-colors tracking-tight leading-snug ${
                           isLight ? 'text-slate-900 group-hover:text-teal-700' : 'text-white group-hover:text-teal-400'
                         }`}>
                           {post.title}
@@ -1927,11 +1914,11 @@ export default function ProductionHomepage({ posts }: Props) {
               <Mail size={26} />
             </m.div>
 
-            <h2 className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-urbanist font-black uppercase tracking-[-0.03em] leading-[1.02] sm:leading-[0.98] mb-6 ${
+            <h2 className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-urbanist font-medium tracking-[-0.03em] leading-[1.02] sm:leading-[0.98] mb-6 ${
               isLight ? 'text-slate-900' : 'text-white'
             }`}>
               Ready to scale <br />
-              <span className={isLight ? 'text-teal-600' : 'text-teal-400'}>your revenue?</span>
+              your revenue?
             </h2>
 
             <p className={`text-base sm:text-lg max-w-xl mx-auto leading-relaxed mb-12 font-normal ${
@@ -1979,12 +1966,12 @@ export default function ProductionHomepage({ posts }: Props) {
                 : 'bg-[#111622] border-white/10 shadow-[0_10px_35px_rgba(0,0,0,0.5)] text-white'
             }`}>
               <div className="text-center mb-6">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest mb-3 bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20">
-                  <Sparkles size={12} className="text-teal-600 dark:text-teal-400" />
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-mono font-bold normal-case tracking-normal mb-3 bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20">
+                  <Mail size={12} className="text-teal-600 dark:text-teal-400" />
                   <span>Weekly Growth Blueprints</span>
                 </div>
                 
-                <h3 className={`text-2xl sm:text-3xl font-urbanist font-black uppercase tracking-tight ${
+                <h3 className={`text-2xl sm:text-3xl font-urbanist font-medium tracking-tight ${
                   isLight ? 'text-slate-900' : 'text-white'
                 }`}>
                   Actionable Growth Systems in Your Inbox
@@ -2017,7 +2004,7 @@ export default function ProductionHomepage({ posts }: Props) {
                 <span>•</span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 size={13} className="text-emerald-500" />
-                  <span>100% Free Forever</span>
+                  <span>Free</span>
                 </span>
               </div>
             </div>
@@ -2042,7 +2029,7 @@ export default function ProductionHomepage({ posts }: Props) {
               </div>
 
               <div className="flex items-center gap-2">
-                <Sparkles size={15} className="text-amber-500" />
+                <ShieldCheck size={15} className="text-amber-500" />
                 <span>Zero-Obligation Advisory</span>
               </div>
             </div>
