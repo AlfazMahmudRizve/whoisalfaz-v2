@@ -4,7 +4,6 @@ import React, { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
-import { m, type Variants } from 'framer-motion';
 import {
   ArrowRight,
   Zap,
@@ -16,9 +15,6 @@ import {
   ChevronRight,
   Sliders,
   UserCheck,
-  Sparkles,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 
 import WorkflowSteps from '@/components/WorkflowSteps';
@@ -39,30 +35,6 @@ interface Post {
 interface Props {
   posts: Post[];
 }
-
-// Framer Motion Animation Variants
-const fadeInUp: Variants = {
-  hidden: { opacity: 0, y: 35 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.65,
-      ease: [0.16, 1, 0.3, 1] as const
-    }
-  }
-};
-
-const staggerContainer: Variants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.14,
-      delayChildren: 0.1
-    }
-  }
-};
 
 interface TechPartner {
   name: string;
@@ -152,7 +124,6 @@ export default function ProductionHomepage({ posts }: Props) {
     () => true,
     () => false
   );
-  const [soundEnabled, setSoundEnabled] = useState(true);
   const [activeTimelineStep, setActiveTimelineStep] = useState<number>(1);
 
   // Business ROI Calculator State
@@ -170,39 +141,15 @@ export default function ProductionHomepage({ posts }: Props) {
 
   const runLatencyBenchmark = async () => {
     setLatencyTesting(true);
-    playSound(880, 'sine', 0.04);
     try {
       const start = performance.now();
       await fetch('/favicon.ico', { method: 'HEAD', cache: 'no-store' });
       const duration = Math.max(8, Math.round(performance.now() - start));
       setLiveLatency(duration);
-      playSound(1200, 'triangle', 0.08);
     } catch {
       setLiveLatency(null);
     } finally {
       setLatencyTesting(false);
-    }
-  };
-
-  // Micro audio synthesis helper
-  const playSound = (freq = 880, type: OscillatorType = 'sine', duration = 0.04) => {
-    if (!soundEnabled || typeof window === 'undefined') return;
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(0.03, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + duration);
-    } catch {
-      // AudioContext blocked
     }
   };
 
@@ -216,62 +163,15 @@ export default function ProductionHomepage({ posts }: Props) {
   return (
     <div className={`min-h-screen transition-colors duration-300 font-sans overflow-x-hidden relative ${
       isLight 
-        ? 'bg-slate-50 text-slate-900 selection:bg-teal-500/20 selection:text-teal-900' 
-        : 'bg-[#0a0a0a] text-slate-100 selection:bg-teal-500/30 selection:text-teal-200'
+        ? 'bg-[var(--surface-raised)] text-[var(--foreground)]' 
+        : 'bg-[var(--background)] text-[var(--foreground)]'
     }`}>
       
-      {/* FLOATING AMBIENT GLOW ORBS */}
-      <m.div 
-        animate={{ 
-          x: [0, 35, 0], 
-          y: [0, -25, 0],
-          scale: [1, 1.15, 1] 
-        }}
-        transition={{ 
-          duration: 12, 
-          repeat: Infinity, 
-          ease: "easeInOut" 
-        }}
-        className={`absolute -top-24 -left-24 w-[500px] h-[500px] rounded-full blur-[140px] pointer-events-none -z-10 ${
-          isLight ? 'bg-teal-500/10' : 'bg-teal-500/15'
-        }`}
-      />
-      <m.div 
-        animate={{ 
-          x: [0, -35, 0], 
-          y: [0, 30, 0],
-          scale: [1, 1.2, 1] 
-        }}
-        transition={{ 
-          duration: 14, 
-          repeat: Infinity, 
-          ease: "easeInOut" 
-        }}
-        className={`absolute top-1/3 -right-24 w-[550px] h-[550px] rounded-full blur-[150px] pointer-events-none -z-10 ${
-          isLight ? 'bg-purple-500/10' : 'bg-purple-500/15'
-        }`}
-      />
-      <m.div 
-        animate={{ 
-          x: [0, 25, 0], 
-          y: [0, -20, 0],
-          scale: [1, 1.1, 1] 
-        }}
-        transition={{ 
-          duration: 16, 
-          repeat: Infinity, 
-          ease: "easeInOut" 
-        }}
-        className={`absolute bottom-1/4 -left-32 w-[600px] h-[600px] rounded-full blur-[160px] pointer-events-none -z-10 ${
-          isLight ? 'bg-teal-500/5' : 'bg-teal-500/10'
-        }`}
-      />
-
       {/* Skip Link for Accessibility */}
       <a 
         href="#main-content" 
-        className={`sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:outline-none rounded-lg ${
-          isLight ? 'focus:bg-teal-600 focus:text-white' : 'focus:bg-teal-400 focus:text-slate-950'
+        className={`sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:outline-none rounded-lg ${
+          isLight ? 'focus:bg-teal-700 focus:text-white' : 'focus:bg-[#efe9de] focus:text-[#161513]'
         }`}
       >
         Skip to main content
@@ -285,226 +185,125 @@ export default function ProductionHomepage({ posts }: Props) {
         {/* ======================================================================= */}
         {/* SECTION 1: SOLUTION-LED HERO                                            */}
         {/* ======================================================================= */}
-        <section className="px-4 sm:px-8 lg:px-12 pt-8 sm:pt-12 pb-16 relative">
-          
-          <div className="max-w-[1536px] mx-auto">
+        <section className="px-4 sm:px-8 lg:px-12 pt-8 sm:pt-12 pb-24 relative">
+
+          <div className="max-w-7xl mx-auto">
             
-            {/* Hero Island Card */}
-            <m.div 
-              initial={{ opacity: 0, y: 30, scale: 0.99 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className={`rounded-[2.5rem] p-8 sm:p-14 md:p-16 transition-all duration-300 relative overflow-hidden mb-12 ${
-                isLight 
-                  ? 'bg-white border border-slate-200/90 shadow-[0_4px_35px_rgba(0,0,0,0.03)] text-slate-900' 
-                  : 'bg-[#111622] border border-white/10 shadow-[0_4px_35px_rgba(0,0,0,0.6)] text-white'
-              }`}
-            >
-              
-              {/* Top Credibility Trust Row (Clean, No Repetitive Badges) */}
-              <m.div 
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15, duration: 0.5 }}
-                className="flex flex-wrap items-center gap-3.5 mb-8"
-              >
-                <VerifiedN8nBadge variant="full" className="shadow-xs" />
-                
-                <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-semibold transition-all ${
-                  isLight 
-                    ? 'bg-slate-100/90 border border-slate-200 text-slate-800' 
-                    : 'bg-white/5 border border-white/10 text-slate-200'
-                }`}>
-                  <span className={`w-2 h-2 rounded-full ${isLight ? 'bg-teal-600' : 'bg-teal-400'}`} />
-                  <span>Web Development • Organic SEO • RevOps Automation</span>
-                </div>
-              </m.div>
+            {/* Hero — asymmetric split: copy left, route ticket right */}
+            <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center mb-16">
+              <div className="lg:col-span-6">
+                <h1 className="font-urbanist font-medium text-[2.75rem] sm:text-[3.5rem] leading-[1.05] tracking-[-0.02em] text-[#1f1b16] dark:text-[#efe9de] mb-6">
+                  <span className="block">Websites and automations</span>
+                  <span className="block">that bring you more clients</span>
+                  <span className="block">without the busywork.</span>
+                </h1>
 
-              {/* Editorial Headline with Refined Typography & Kinetic Motion */}
-              <h1 
-                className={`text-3xl sm:text-5xl md:text-6xl lg:text-[4.25rem] xl:text-[4.75rem] font-urbanist font-black uppercase tracking-[-0.035em] leading-[1.02] sm:leading-[0.96] mb-8 ${
-                  isLight ? 'text-slate-900' : 'text-white'
-                }`}
-              >
-                <span className="block overflow-hidden">
-                  <m.span
-                    initial={{ y: 40, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-                    className="inline-block"
-                  >
-                    Websites and automations
-                  </m.span>
-                </span>
-                
-                <span className="block overflow-hidden">
-                  <m.span
-                    initial={{ y: 40, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.32 }}
-                    className={`inline-block ${
-                      isLight 
-                        ? 'text-slate-500' 
-                        : 'text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-400'
-                    }`}
-                  >
-                    that bring you more clients
-                  </m.span>
-                </span>
+                <p className="text-base sm:text-lg leading-relaxed max-w-xl text-[#5e554a] dark:text-[#aaa398] mb-8">
+                  Stop losing potential clients to slow websites, missed inquiries, and manual data entry. We build fast web applications, rank your business on Google, and automate your lead follow-ups so you convert more buyers 24/7.
+                </p>
 
-                <span className="block overflow-hidden">
-                  <m.span
-                    initial={{ y: 40, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.44 }}
-                    className="inline-block"
-                  >
-                    <m.span
-                      whileHover={{ scale: 1.02, x: 4 }}
-                      transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                      className={`inline-block cursor-default ${
-                        isLight 
-                          ? 'text-teal-700' 
-                          : 'text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-emerald-300 to-teal-400'
-                      }`}
-                    >
-                      without the busywork.
-                    </m.span>
-                  </m.span>
-                </span>
-              </h1>
-
-              {/* Conversational Plain English Subtitle */}
-              <m.p 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.52, duration: 0.55 }}
-                className={`text-base sm:text-lg md:text-xl max-w-3xl leading-relaxed mb-10 font-normal ${
-                  isLight ? 'text-slate-600' : 'text-slate-300'
-                }`}
-              >
-                Stop losing potential clients to slow websites, missed inquiries, and manual data entry. We build lightning-fast web applications, rank your business on Google, and automate your lead follow-ups so you convert more buyers 24/7.
-              </m.p>
-
-              {/* Action Buttons */}
-              <m.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6, duration: 0.5 }}
-                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4 w-full sm:w-auto"
-              >
-                <m.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <Link
                     href="/contact/"
-                    onMouseEnter={() => playSound(980, 'sine', 0.04)}
-                    className={`w-full sm:w-auto px-8 py-4 font-bold text-xs uppercase tracking-wider rounded-full transition-all duration-200 flex items-center justify-center gap-2 group text-center ${
-                      isLight 
-                        ? 'bg-teal-600 hover:bg-teal-700 text-white shadow-lg shadow-teal-600/20' 
-                        : 'bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold shadow-[0_0_30px_rgba(45,212,191,0.25)]'
-                    }`}
+                    className="h-12 px-6 inline-flex items-center justify-center gap-2 bg-teal-700 hover:bg-teal-800 dark:bg-[#efe9de] dark:hover:bg-white text-white dark:text-[#161513] text-sm font-medium rounded-lg transition-colors active:scale-[0.98]"
                   >
-                    <span>BOOK A FREE STRATEGY CALL</span>
-                    <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                    <span>Book a free strategy call</span>
+                    <ArrowRight size={16} />
                   </Link>
-                </m.div>
 
-                <m.div whileHover={{ scale: 1.02, y: -1 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
                   <a
                     href="#solutions"
-                    onMouseEnter={() => playSound(640, 'triangle', 0.04)}
-                    className={`w-full sm:w-auto px-7 py-4 text-xs font-semibold uppercase tracking-wider rounded-full transition-all flex items-center justify-center gap-2 text-center ${
-                      isLight 
-                        ? 'bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200' 
-                        : 'bg-white/[0.04] hover:bg-white/[0.08] text-white border border-white/10'
-                    }`}
+                    className="h-12 px-6 inline-flex items-center justify-center gap-2 border border-black/10 dark:border-white/10 text-sm font-medium text-[#1f1b16] dark:text-[#efe9de] rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors active:scale-[0.98]"
                   >
-                    <span>EXPLORE THREE SOLUTIONS</span>
-                    <ChevronRight size={14} className={isLight ? 'text-teal-600' : 'text-teal-400'} />
+                    <span>Explore three solutions</span>
+                    <ChevronRight size={16} className="text-teal-700 dark:text-teal-400" />
                   </a>
-                </m.div>
-              </m.div>
-
-              {/* ======================================================================= */}
-              {/* UPGRADED MARQUEE: TECH STACK & ENTERPRISE INTEGRATION ECOSYSTEM          */}
-              {/* ======================================================================= */}
-              <div className={`mt-10 sm:mt-14 pt-8 border-t transition-colors ${
-                isLight ? 'border-slate-200/90' : 'border-white/10'
-              }`}>
-                {/* Header row with live status beacon */}
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                  <div className="flex items-center gap-2.5">
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                    </span>
-                    <p className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-                      Engineered with Modern Revenue Infrastructure
-                    </p>
-                  </div>
-                  
-                  <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-slate-400 dark:text-slate-500">
-                    <span>12 Native Integrations</span>
-                    <span className="text-slate-300 dark:text-white/20">•</span>
-                    <span className="text-teal-700 dark:text-teal-400 font-semibold">Zero Vendor Lock-In</span>
-                  </div>
                 </div>
 
-                {/* Marquee Container with Fluid Edge-Fade Feathering */}
-                <div className="relative overflow-hidden w-full -mx-4 sm:-mx-8 md:-mx-12 lg:-mx-16 px-4 sm:px-8 md:px-12 lg:px-16">
-                  {/* Left Edge Mask */}
-                  <div className={`absolute left-0 top-0 bottom-0 w-16 sm:w-28 z-20 pointer-events-none transition-colors ${
-                    isLight 
-                      ? 'bg-gradient-to-r from-white via-white/80 to-transparent' 
-                      : 'bg-gradient-to-r from-[#111622] via-[#111622]/80 to-transparent'
-                  }`} />
-
-                  {/* Right Edge Mask */}
-                  <div className={`absolute right-0 top-0 bottom-0 w-16 sm:w-28 z-20 pointer-events-none transition-colors ${
-                    isLight 
-                      ? 'bg-gradient-to-l from-white via-white/80 to-transparent' 
-                      : 'bg-gradient-to-l from-[#111622] via-[#111622]/80 to-transparent'
-                  }`} />
-
-                  {/* Infinite Smooth Scrolling Track */}
-                  <div className="flex gap-3 sm:gap-4 items-center justify-start animate-marquee hover:[animation-play-state:paused] w-max py-1.5">
-                    {[...TECH_PARTNERS, ...TECH_PARTNERS].map((partner, index) => (
-                      <div
-                        key={`${partner.name}-${index}`}
-                        onMouseEnter={() => playSound(800 + (index % 6) * 45, 'sine', 0.02)}
-                        className={`group flex items-center gap-2.5 px-4 py-2 sm:px-4.5 sm:py-2.5 rounded-full border transition-all duration-200 shrink-0 cursor-default select-none ${
-                          isLight
-                            ? 'bg-slate-50/90 border-slate-200 text-slate-700 hover:text-slate-900 hover:border-teal-400 hover:bg-white hover:shadow-md hover:-translate-y-0.5'
-                            : 'bg-white/[0.03] border-white/10 text-slate-300 hover:text-white hover:border-teal-400/50 hover:bg-white/[0.07] hover:shadow-[0_0_20px_rgba(45,212,191,0.15)] hover:-translate-y-0.5'
-                        }`}
-                      >
-                        <svg
-                          role="img"
-                          viewBox="0 0 24 24"
-                          className={`w-4 h-4 fill-current transition-colors shrink-0 ${
-                            isLight 
-                              ? 'text-slate-600 group-hover:text-teal-600' 
-                              : 'text-slate-400 group-hover:text-teal-400'
-                          }`}
-                        >
-                          <path d={partner.customPath} />
-                        </svg>
-                        <span className="text-xs sm:text-sm font-bold tracking-tight whitespace-nowrap uppercase font-sans">
-                          {partner.name}
-                        </span>
-                        <span className={`text-[10px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full shrink-0 transition-colors ${
-                          isLight 
-                            ? 'bg-slate-200/70 text-slate-600 group-hover:bg-teal-50 group-hover:text-teal-700' 
-                            : 'bg-white/10 text-slate-400 group-hover:bg-teal-400/10 group-hover:text-teal-300'
-                        }`}>
-                          {partner.role}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                <div className="mt-10 flex flex-wrap items-center gap-4">
+                  <VerifiedN8nBadge variant="compact" />
+                  <span className="font-mono text-xs text-[#7b7266] dark:text-[#8a847a]">
+                    Web Development — Organic SEO — RevOps Automation
+                  </span>
                 </div>
               </div>
 
-            </m.div>
+              {/* Route ticket — one lead's job sheet, stamped at each step */}
+              <div className="lg:col-span-6">
+                <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-[#fdfbf7] dark:bg-[#1c1a18] p-6 sm:p-8">
+                  <div className="flex items-center justify-between mb-6">
+                    <span className="font-mono text-xs text-[#7b7266] dark:text-[#8a847a]">Route ticket</span>
+                    <span className="font-mono text-xs text-[#7b7266] dark:text-[#8a847a] tnum">No. 001</span>
+                  </div>
+
+                  <ol className="relative space-y-6 border-l border-black/10 dark:border-white/10 pl-6 ml-1">
+                    <li className="relative">
+                      <span className="absolute -left-7 top-1 w-2 h-2 rounded-full bg-teal-700 dark:bg-teal-400" />
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className="font-mono text-xs px-2 py-1 rounded-md border border-black/10 dark:border-white/10 text-[#1f1b16] dark:text-[#efe9de]">Received</span>
+                        <span className="font-mono text-xs text-[#7b7266] dark:text-[#8a847a]">Lead form</span>
+                      </div>
+                      <p className="text-sm text-[#5e554a] dark:text-[#aaa398] leading-relaxed">A buyer finds the site on Google and asks about a project.</p>
+                    </li>
+                    <li className="relative">
+                      <span className="absolute -left-7 top-1 w-2 h-2 rounded-full bg-teal-700 dark:bg-teal-400" />
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className="font-mono text-xs px-2 py-1 rounded-md border border-black/10 dark:border-white/10 text-[#1f1b16] dark:text-[#efe9de]">Enriched</span>
+                        <span className="font-mono text-xs text-[#7b7266] dark:text-[#8a847a]">Apollo + HubSpot</span>
+                      </div>
+                      <p className="text-sm text-[#5e554a] dark:text-[#aaa398] leading-relaxed">The company, role and budget are filled in from the enrichment tools.</p>
+                    </li>
+                    <li className="relative">
+                      <span className="absolute -left-7 top-1 w-2 h-2 rounded-full bg-teal-700 dark:bg-teal-400" />
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className="font-mono text-xs px-2 py-1 rounded-md border border-teal-700/40 dark:border-teal-400/40 text-teal-700 dark:text-teal-400">Booked</span>
+                        <span className="font-mono text-xs text-[#7b7266] dark:text-[#8a847a]">Calendar</span>
+                      </div>
+                      <p className="text-sm text-[#5e554a] dark:text-[#aaa398] leading-relaxed">The call is on the calendar before anyone lifts a finger.</p>
+                    </li>
+                  </ol>
+
+                  <div className="mt-8 pt-6 border-t border-dashed border-black/15 dark:border-white/15 flex items-center justify-between gap-4">
+                    <span className="font-mono text-xs text-[#7b7266] dark:text-[#8a847a]">Lead form → Enriched → Booked</span>
+                    <span className="text-sm text-[#1f1b16] dark:text-[#efe9de]">No manual steps</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+              {/* Integration index — the same 12 tools, as a static ledger */}
+              <div className="mt-4 pt-8 border-t border-black/10 dark:border-white/10">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                  <p className="font-mono text-xs text-[#7b7266] dark:text-[#8a847a]">
+                    Engineered with modern revenue infrastructure
+                  </p>
+                  <span className="font-mono text-xs text-[#7b7266] dark:text-[#8a847a]">12 native integrations</span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-px bg-black/10 dark:bg-white/10 border border-black/10 dark:border-white/10 rounded-2xl overflow-hidden">
+                  {TECH_PARTNERS.map((partner) => (
+                    <div
+                      key={partner.name}
+                      className="flex items-center gap-3 px-4 py-4 bg-[#fdfbf7] dark:bg-[#1c1a18]"
+                    >
+                      <svg
+                        role="img"
+                        viewBox="0 0 24 24"
+                        className="w-4 h-4 fill-current shrink-0 text-[#5e554a] dark:text-[#aaa398]"
+                        aria-label={partner.name}
+                      >
+                        <path d={partner.customPath} />
+                      </svg>
+                      <span className="text-sm font-medium text-[#1f1b16] dark:text-[#efe9de] whitespace-nowrap">
+                        {partner.name}
+                      </span>
+                      <span className="text-xs text-[#7b7266] dark:text-[#8a847a] whitespace-nowrap hidden sm:inline">
+                        {partner.role}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
             {/* ========================================================================= */}
             {/* THREE CORE SOLUTIONS // FULL-WIDTH SPLIT SHOWCASE CARDS                   */}
@@ -512,29 +311,22 @@ export default function ProductionHomepage({ posts }: Props) {
             <div id="solutions" className="pt-6 scroll-mt-24">
               
               {/* Section Header (No repetitive pill tag above heading) */}
-              <m.div 
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                className={`flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b ${
-                  isLight ? 'border-slate-200' : 'border-white/10'
-                }`}
-              >
+              <div className={`flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b ${
+                  isLight ? 'border-black/10' : 'border-white/10'
+                }`}>
                 <div>
-                  <h2 className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-urbanist font-black uppercase tracking-[-0.03em] leading-[0.96] ${
-                    isLight ? 'text-slate-900' : 'text-white'
+                  <h2 className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-medium leading-[0.96] ${
+                    isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'
                   }`}>
-                    Everything your business needs to grow <br className="hidden lg:block" />
-                    <span className={isLight ? 'text-teal-600' : 'text-teal-400'}>— under one roof.</span>
+                    Everything your business needs to grow — under one roof.
                   </h2>
                 </div>
                 <p className={`text-sm sm:text-base max-w-md leading-relaxed font-normal ${
-                  isLight ? 'text-slate-600' : 'text-slate-300'
+                  isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'
                 }`}>
-                  Most companies have great products but lose clients because of slow websites and delayed responses. We build the three systems that fix this permanently.
+                  Most companies have great products but lose clients because of slow websites and delayed responses. We build the three systems that fix this.
                 </p>
-              </m.div>
+              </div>
 
               {/* THE 3 CORE SOLUTIONS */}
               <div className="space-y-8 mb-12">
@@ -542,30 +334,22 @@ export default function ProductionHomepage({ posts }: Props) {
                 {/* ----------------------------------------------------------------------- */}
                 {/* SHOWCASE 1: ORGANIC SEARCH (No "Organic Demand Capture" pill)            */}
                 {/* ----------------------------------------------------------------------- */}
-                <m.div 
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-70px" }}
-                  transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                  whileHover={{ y: -6, transition: { duration: 0.25 } }}
-                  onMouseEnter={() => playSound(640, 'sine', 0.03)}
-                  className={`group rounded-[2.25rem] p-8 sm:p-12 transition-all duration-300 flex flex-col lg:flex-row gap-10 items-stretch ${
+                <div className={`group rounded-2xl p-8 sm:p-12 transition-colors duration-300 flex flex-col lg:flex-row gap-10 items-stretch ${
                     isLight 
-                      ? 'bg-white border border-slate-200/90 shadow-[0_4px_30px_rgba(0,0,0,0.02)] hover:shadow-xl hover:border-teal-300' 
-                      : 'bg-[#111622] border border-white/10 hover:border-teal-400/50 shadow-[0_20px_50px_rgba(0,0,0,0.8)]'
-                  }`}
-                >
+                      ? 'bg-[var(--surface-card)] border border-black/10' 
+                      : 'bg-[var(--surface-card)] border border-white/10'
+                  }`}>
                   {/* Left Column */}
                   <div className="lg:w-7/12 flex flex-col justify-between">
                     <div>
-                      <h3 className={`text-2xl sm:text-4xl font-urbanist font-black uppercase tracking-tight mb-4 ${
-                        isLight ? 'text-slate-900 group-hover:text-teal-700' : 'text-white group-hover:text-teal-400'
+                      <h3 className={`text-2xl sm:text-4xl font-medium mb-4 ${
+                        isLight ? 'text-[var(--foreground)] group-hover:text-teal-700' : 'text-[var(--foreground)] group-hover:text-teal-400'
                       } transition-colors`}>
-                        Get Found by Ready-to-Buy Clients on Google
+                        Get found by ready-to-buy clients on Google
                       </h3>
 
                       <p className={`text-sm sm:text-base leading-relaxed mb-8 font-normal max-w-xl ${
-                        isLight ? 'text-slate-600' : 'text-slate-300'
+                        isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'
                       }`}>
                         Stop relying solely on rising paid ad auctions. We build programmatic search architectures and targeted topical authority systems that capture high-intent buyers — bringing qualified inbound inquiries directly to you with zero ongoing ad spend.
                       </p>
@@ -574,30 +358,30 @@ export default function ProductionHomepage({ posts }: Props) {
                     <div>
                       {/* Metric Proof Row */}
                       <div className={`grid grid-cols-3 gap-3 py-4 px-4 sm:px-6 rounded-2xl mb-6 ${
-                        isLight ? 'bg-slate-50 border border-slate-200' : 'bg-black/50 border border-white/[0.08]'
+                        isLight ? 'bg-[var(--surface-raised)] border border-black/10' : 'bg-[var(--surface-raised)] border border-white/[0.08]'
                       }`}>
                         <div>
-                          <div className={`text-2xl sm:text-3xl font-urbanist font-black ${isLight ? 'text-slate-900' : 'text-white'}`}>Page 1</div>
-                          <div className={`text-xs font-semibold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Target Rankings</div>
+                          <div className={`text-2xl sm:text-3xl font-mono font-medium tnum ${isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'}`}>Page 1</div>
+                          <div className={`text-xs font-medium ${isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'}`}>Target ranking</div>
                         </div>
                         <div>
-                          <div className={`text-2xl sm:text-3xl font-urbanist font-black ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>Intent</div>
-                          <div className={`text-xs font-semibold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>High-Value Keywords</div>
+                          <div className={`text-2xl sm:text-3xl font-mono font-medium tnum ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>Intent</div>
+                          <div className={`text-xs font-medium ${isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'}`}>High-value keyword focus</div>
                         </div>
                         <div>
-                          <div className={`text-2xl sm:text-3xl font-urbanist font-black ${isLight ? 'text-slate-900' : 'text-white'}`}>$0</div>
-                          <div className={`text-xs font-semibold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Ongoing Ad Spend</div>
+                          <div className={`text-2xl sm:text-3xl font-mono font-medium tnum ${isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'}`}>$0</div>
+                          <div className={`text-xs font-medium ${isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'}`}>Ad spend target</div>
                         </div>
                       </div>
 
                       <Link
                         href="/services/seo-organic-growth/"
-                        className={`inline-flex items-center justify-between w-full text-xs font-bold uppercase tracking-wider transition-colors hover:underline ${
-                          isLight ? 'text-slate-900 group-hover:text-teal-700' : 'text-white group-hover:text-teal-400'
+                        className={`inline-flex items-center justify-between w-full text-xs font-medium transition-colors hover:underline ${
+                          isLight ? 'text-[var(--foreground)] group-hover:text-teal-700' : 'text-[var(--foreground)] group-hover:text-teal-400'
                         }`}
                       >
-                        <span>Explore SEO Architecture</span>
-                        <div className="flex items-center gap-1 group-hover:translate-x-2 transition-transform duration-200">
+                        <span>Explore SEO architecture</span>
+                        <div className="flex items-center gap-1 duration-200">
                           <ArrowRight size={16} />
                         </div>
                       </Link>
@@ -606,93 +390,73 @@ export default function ProductionHomepage({ posts }: Props) {
 
                   {/* Right Column: Live Interactive Visual */}
                   <div className={`lg:w-5/12 rounded-2xl p-6 sm:p-7 flex flex-col justify-between border ${
-                    isLight ? 'bg-slate-50/90 border-slate-200' : 'bg-black/60 border-white/[0.08]'
+                    isLight ? 'bg-[var(--surface-raised)]/90 border-black/10' : 'bg-[var(--surface-raised)] border-white/[0.08]'
                   }`}>
                     <div>
                       <div className="flex items-center justify-between text-xs mb-4">
-                        <div className={`flex items-center gap-1.5 font-bold ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>
-                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                          <span>TOPICAL AUTHORITY ENGINE</span>
+                        <div className={`flex items-center gap-2 font-medium ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>
+                          <span className="w-2 h-2 rounded-full bg-[#16a34a]" />
+                          <span>Topical authority engine</span>
                         </div>
-                        <span className={`font-bold ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>COMPOUNDING REACH</span>
+                        <span className={`font-medium ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>Compounding reach</span>
                       </div>
 
-                      {/* Growth Sparkline with PathLength Animation */}
-                      <div className="relative h-24 w-full flex items-end my-2">
-                        <svg className="w-full h-full overflow-visible" viewBox="0 0 240 70" fill="none">
-                          <defs>
-                            <linearGradient id="curveLight1" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="0%" stopColor="#0d9488" stopOpacity="0.25" />
-                              <stop offset="100%" stopColor="#0d9488" stopOpacity="0.0" />
-                            </linearGradient>
-                          </defs>
-                          <m.path
-                            initial={{ pathLength: 0 }}
-                            whileInView={{ pathLength: 1 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 1.6, ease: "easeInOut" }}
-                            d="M 0 62 C 40 60, 70 54, 110 40 C 150 26, 180 14, 240 6"
-                            stroke={isLight ? '#0d9488' : '#2dd4bf'}
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                          />
-                          <path
-                            d="M 0 62 C 40 60, 70 54, 110 40 C 150 26, 180 14, 240 6 L 240 70 L 0 70 Z"
-                            fill="url(#curveLight1)"
-                          />
-                          <circle cx="240" cy="6" r="4.5" fill={isLight ? '#0d9488' : '#2dd4bf'} className="animate-ping" />
-                          <circle cx="240" cy="6" r="3.5" fill={isLight ? '#0d9488' : '#2dd4bf'} />
-                        </svg>
-                      </div>
+                      {/* What the engine covers — a real list, not a decorative curve */}
+                      <ul className="space-y-2 my-4 text-sm text-[#5e554a] dark:text-[#aaa398]">
+                        <li className="flex items-center gap-2">
+                          <CheckCircle2 size={16} className="text-teal-700 dark:text-teal-400 shrink-0" />
+                          High-intent commercial searches, mapped to pages
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle2 size={16} className="text-teal-700 dark:text-teal-400 shrink-0" />
+                          Topical clusters that build authority over time
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle2 size={16} className="text-teal-700 dark:text-teal-400 shrink-0" />
+                          Internal links between related pages
+                        </li>
+                      </ul>
 
-                      <div className={`space-y-2 mt-4 text-xs ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                        <div className={`flex items-center justify-between p-2 rounded-lg ${isLight ? 'bg-white border border-slate-200' : 'bg-white/[0.04]'}`}>
+                      <div className={`space-y-2 mt-4 text-xs ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-muted)]'}`}>
+                        <div className={`flex items-center justify-between p-2 rounded-lg ${isLight ? 'bg-[var(--surface-card)] border border-black/10' : 'bg-white/[0.04]'}`}>
                           <span>High-Intent Commercial Searches</span>
-                          <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>Page 1 Target</span>
+                          <span className={`font-medium ${isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'}`}>Page 1 target</span>
                         </div>
-                        <div className={`flex items-center justify-between p-2 rounded-lg ${isLight ? 'bg-white border border-slate-200' : 'bg-white/[0.04]'}`}>
-                          <span>Target Audience Reach</span>
-                          <span className={`font-bold ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>Active Buyers</span>
+                        <div className={`flex items-center justify-between p-2 rounded-lg ${isLight ? 'bg-[var(--surface-card)] border border-black/10' : 'bg-white/[0.04]'}`}>
+                          <span>Target audience reach</span>
+                          <span className={`font-medium ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>Active buyers</span>
                         </div>
                       </div>
                     </div>
 
                     <div className={`mt-4 pt-4 border-t text-xs flex items-center justify-between ${
-                      isLight ? 'border-slate-200 text-slate-600' : 'border-white/[0.06] text-slate-400'
+                      isLight ? 'border-black/10 text-[var(--foreground-secondary)]' : 'border-white/[0.06] text-[var(--foreground-muted)]'
                     }`}>
-                      <span>Monthly Traffic Lift</span>
-                      <span className={`font-bold ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>COMPOUNDING OVER TIME</span>
+                      <span>Monthly traffic lift</span>
+                      <span className={`font-medium ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>Compounding over time</span>
                     </div>
                   </div>
-                </m.div>
+                </div>
 
                 {/* ----------------------------------------------------------------------- */}
                 {/* SHOWCASE 2: WEB PLATFORMS (No "Sub-Second Performance" pill)             */}
                 {/* ----------------------------------------------------------------------- */}
-                <m.div 
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-70px" }}
-                  transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                  whileHover={{ y: -6, transition: { duration: 0.25 } }}
-                  onMouseEnter={() => playSound(720, 'sine', 0.03)}
-                  className={`group rounded-[2.25rem] p-8 sm:p-12 transition-all duration-300 flex flex-col lg:flex-row gap-10 items-stretch ${
+                <div className={`group rounded-2xl p-8 sm:p-12 transition-colors duration-300 flex flex-col lg:flex-row gap-10 items-stretch ${
                     isLight 
-                      ? 'bg-white border border-slate-200/90 shadow-[0_4px_30px_rgba(0,0,0,0.02)] hover:shadow-xl hover:border-purple-300' 
-                      : 'bg-[#111622] border border-white/10 hover:border-purple-400/50 shadow-[0_20px_50px_rgba(0,0,0,0.8)]'
-                  }`}
-                >
+                      ? 'bg-[var(--surface-card)] border border-black/10' 
+                      : 'bg-[var(--surface-card)] border border-white/10'
+                  }`}>
                   {/* Left Column */}
                   <div className="lg:w-7/12 flex flex-col justify-between">
                     <div>
-                      <h3 className={`text-2xl sm:text-4xl font-urbanist font-black uppercase tracking-tight mb-4 ${
-                        isLight ? 'text-slate-900 group-hover:text-purple-700' : 'text-white group-hover:text-purple-400'
+                      <h3 className={`text-2xl sm:text-4xl font-medium mb-4 ${
+                        isLight ? 'text-[var(--foreground)] group-hover:text-[#0f766e]' : 'text-[var(--foreground)] group-hover:text-[#2dd4bf]'
                       } transition-colors`}>
-                        Websites That Load in Under 1 Second and Convert
+                        Websites that load in under 1 second and convert
                       </h3>
 
                       <p className={`text-sm sm:text-base leading-relaxed mb-8 font-normal max-w-xl ${
-                        isLight ? 'text-slate-600' : 'text-slate-300'
+                        isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'
                       }`}>
                         Slow page loads create friction and dropoffs before prospects ever engage. We build custom Next.js platforms engineered for sub-second delivery across the globe, providing an instant experience that protects conversions and inbound ad spend.
                       </p>
@@ -701,30 +465,30 @@ export default function ProductionHomepage({ posts }: Props) {
                     <div>
                       {/* Metric Proof Row */}
                       <div className={`grid grid-cols-3 gap-3 py-4 px-4 sm:px-6 rounded-2xl mb-6 ${
-                        isLight ? 'bg-slate-50 border border-slate-200' : 'bg-black/50 border border-white/[0.08]'
+                        isLight ? 'bg-[var(--surface-raised)] border border-black/10' : 'bg-[var(--surface-raised)] border border-white/[0.08]'
                       }`}>
                         <div>
-                          <div className="text-2xl sm:text-3xl font-urbanist font-black text-purple-600 dark:text-purple-400">Sub-1s</div>
-                          <div className={`text-xs font-semibold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Edge Delivery Target</div>
+                          <div className="text-2xl sm:text-3xl font-mono font-medium tnum text-[#0f766e] dark:text-[#2dd4bf]">Sub-1s</div>
+                          <div className={`text-xs font-medium ${isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'}`}>Edge delivery target</div>
                         </div>
                         <div>
-                          <div className={`text-2xl sm:text-3xl font-urbanist font-black ${isLight ? 'text-slate-900' : 'text-white'}`}>Optimized</div>
-                          <div className={`text-xs font-semibold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Core Web Vitals</div>
+                          <div className={`text-2xl sm:text-3xl font-mono font-medium tnum ${isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'}`}>Optimized</div>
+                          <div className={`text-xs font-medium ${isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'}`}>Core Web Vitals target</div>
                         </div>
                         <div>
-                          <div className={`text-2xl sm:text-3xl font-urbanist font-black ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>High</div>
-                          <div className={`text-xs font-semibold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Inbound Retention</div>
+                          <div className={`text-2xl sm:text-3xl font-mono font-medium tnum ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>High</div>
+                          <div className={`text-xs font-medium ${isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'}`}>Inbound retention target</div>
                         </div>
                       </div>
 
                       <Link
                         href="/services/custom-full-stack/"
-                        className={`inline-flex items-center justify-between w-full text-xs font-bold uppercase tracking-wider transition-colors hover:underline ${
-                          isLight ? 'text-slate-900 group-hover:text-purple-700' : 'text-white group-hover:text-purple-400'
+                        className={`inline-flex items-center justify-between w-full text-xs font-medium transition-colors hover:underline ${
+                          isLight ? 'text-[var(--foreground)] group-hover:text-[#0f766e]' : 'text-[var(--foreground)] group-hover:text-[#2dd4bf]'
                         }`}
                       >
-                        <span>Explore Web Platforms</span>
-                        <div className="flex items-center gap-1 group-hover:translate-x-2 transition-transform duration-200">
+                        <span>Explore web platforms</span>
+                        <div className="flex items-center gap-1 duration-200">
                           <ArrowRight size={16} />
                         </div>
                       </Link>
@@ -733,88 +497,74 @@ export default function ProductionHomepage({ posts }: Props) {
 
                   {/* Right Column: Live Latency Benchmark */}
                   <div className={`lg:w-5/12 rounded-2xl p-6 sm:p-7 flex flex-col justify-between border ${
-                    isLight ? 'bg-slate-50/90 border-slate-200' : 'bg-black/60 border-white/[0.08]'
+                    isLight ? 'bg-[var(--surface-raised)]/90 border-black/10' : 'bg-[var(--surface-raised)] border-white/[0.08]'
                   }`}>
                     <div>
                       <div className="flex items-center justify-between text-xs mb-4">
-                        <div className={`flex items-center gap-1.5 font-bold ${isLight ? 'text-purple-700' : 'text-purple-400'}`}>
-                          <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse" />
-                          <span>EDGE LATENCY AUDIT</span>
+                        <div className={`flex items-center gap-2 font-medium ${isLight ? 'text-[#0f766e]' : 'text-[#2dd4bf]'}`}>
+                          <span className="w-2 h-2 rounded-full bg-[#0f766e]" />
+                          <span>Edge latency audit</span>
                         </div>
-                        <span className={`font-bold ${isLight ? 'text-purple-700' : 'text-purple-400'}`}>NEXT.js 16 EDGE</span>
+                        <span className={`font-medium ${isLight ? 'text-[#0f766e]' : 'text-[#2dd4bf]'}`}>NEXT.js 16 EDGE</span>
                       </div>
 
                       {/* Interactive Latency Trigger Button */}
                       <div className={`p-4 rounded-xl border mb-4 ${
-                        isLight ? 'bg-white border-slate-200' : 'bg-white/[0.03] border-white/10'
+                        isLight ? 'bg-[var(--surface-card)] border-black/10' : 'bg-white/[0.03] border-white/10'
                       }`}>
                         <div className="flex items-center justify-between mb-2">
-                          <span className={`text-xs font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Time to First Byte (TTFB):</span>
-                          <span className={`text-sm font-urbanist font-black ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                          <span className={`text-xs font-medium ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-muted)]'}`}>Time to First Byte (TTFB):</span>
+                          <span className={`text-sm font-medium ${isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'}`}>
                             {liveLatency !== null ? `${liveLatency} ms` : 'Ready to benchmark'}
                           </span>
                         </div>
-                        <div className="w-full bg-slate-200 dark:bg-neutral-800 h-2 rounded-full overflow-hidden">
+                        <div className="w-full bg-[#e7e1d5] dark:bg-white/10 h-2 rounded-full overflow-hidden">
                           <div 
-                            className={`h-full bg-purple-600 dark:bg-purple-400 transition-all duration-500 ${
-                              latencyTesting ? 'w-full animate-pulse' : (liveLatency !== null ? 'w-[92%]' : 'w-0')
+                            className={`h-full bg-[#0f766e] dark:bg-[#2dd4bf] transition-[width] duration-500 ${
+                              latencyTesting ? 'w-full' : (liveLatency !== null ? 'w-[92%]' : 'w-0')
                             }`} 
                           />
                         </div>
                       </div>
 
-                      <m.button
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={runLatencyBenchmark}
-                        disabled={latencyTesting}
-                        className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                      <button onClick={runLatencyBenchmark} disabled={latencyTesting} className={`w-full py-3 px-4 rounded-xl text-xs font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                           isLight 
-                            ? 'bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-200' 
-                            : 'bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30'
-                        }`}
-                      >
-                        <Zap size={14} className={latencyTesting ? 'animate-spin' : ''} />
+                            ? 'bg-[#efe9df] hover:bg-[#e7e1d5] text-[#1f1b16] border border-[#e7e1d5]' 
+                            : 'bg-[#0f766e]/10 hover:bg-[#0f766e]/20 text-[#2dd4bf] border border-[#0f766e]/30'
+                        }`}>
+                        <Zap size={16} className={latencyTesting ? 'animate-spin' : ''} />
                         <span>{latencyTesting ? 'Measuring Edge Node...' : 'Test Live Server Speed'}</span>
-                      </m.button>
+                      </button>
                     </div>
 
                     <div className={`mt-4 pt-4 border-t text-xs flex items-center justify-between ${
-                      isLight ? 'border-slate-200 text-slate-600' : 'border-white/[0.06] text-slate-400'
+                      isLight ? 'border-black/10 text-[var(--foreground-secondary)]' : 'border-white/[0.06] text-[var(--foreground-muted)]'
                     }`}>
-                      <span>Edge Cache Architecture</span>
-                      <span className="text-purple-700 dark:text-purple-400 font-bold">OPTIMIZED GLOBAL CDN</span>
+                      <span>Edge cache architecture</span>
+                      <span className="text-[#0f766e] dark:text-[#2dd4bf] font-medium">Optimized global CDN</span>
                     </div>
                   </div>
-                </m.div>
+                </div>
 
                 {/* ----------------------------------------------------------------------- */}
                 {/* SHOWCASE 3: REVOPS AUTOMATION                                            */}
                 {/* ----------------------------------------------------------------------- */}
-                <m.div 
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-70px" }}
-                  transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                  whileHover={{ y: -6, transition: { duration: 0.25 } }}
-                  onMouseEnter={() => playSound(800, 'sine', 0.03)}
-                  className={`group rounded-[2.25rem] p-8 sm:p-12 transition-all duration-300 flex flex-col lg:flex-row gap-10 items-stretch ${
+                <div className={`group rounded-2xl p-8 sm:p-12 transition-colors duration-300 flex flex-col lg:flex-row gap-10 items-stretch ${
                     isLight 
-                      ? 'bg-white border border-slate-200/90 shadow-[0_4px_30px_rgba(0,0,0,0.02)] hover:shadow-xl hover:border-amber-300' 
-                      : 'bg-[#111622] border border-white/10 hover:border-amber-400/50 shadow-[0_20px_50px_rgba(0,0,0,0.8)]'
-                  }`}
-                >
+                      ? 'bg-[var(--surface-card)] border border-black/10' 
+                      : 'bg-[var(--surface-card)] border border-white/10'
+                  }`}>
                   {/* Left Column */}
                   <div className="lg:w-7/12 flex flex-col justify-between">
                     <div>
-                      <h3 className={`text-2xl sm:text-4xl font-urbanist font-black uppercase tracking-tight mb-4 ${
-                        isLight ? 'text-slate-900 group-hover:text-amber-700' : 'text-white group-hover:text-amber-400'
+                      <h3 className={`text-2xl sm:text-4xl font-medium mb-4 ${
+                        isLight ? 'text-[var(--foreground)] group-hover:text-[#0f766e]' : 'text-[var(--foreground)] group-hover:text-[#2dd4bf]'
                       } transition-colors`}>
-                        Follow Up With Every Lead in Seconds — Automatically
+                        Follow up with every lead in seconds — automatically
                       </h3>
 
                       <p className={`text-sm sm:text-base leading-relaxed mb-8 font-normal max-w-xl ${
-                        isLight ? 'text-slate-600' : 'text-slate-300'
+                        isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'
                       }`}>
                         Replace manual copy-pasting with self-healing automation. When someone fills out your contact form, our workflows instantly qualify their inquiry, update your CRM, and send a calendar booking link within seconds — while your competitors are still checking their inboxes.
                       </p>
@@ -823,30 +573,30 @@ export default function ProductionHomepage({ posts }: Props) {
                     <div>
                       {/* Metric Proof Row */}
                       <div className={`grid grid-cols-3 gap-3 py-4 px-4 sm:px-6 rounded-2xl mb-6 ${
-                        isLight ? 'bg-slate-50 border border-slate-200' : 'bg-black/50 border border-white/[0.08]'
+                        isLight ? 'bg-[var(--surface-raised)] border border-black/10' : 'bg-[var(--surface-raised)] border border-white/[0.08]'
                       }`}>
                         <div>
-                          <div className="text-2xl sm:text-3xl font-urbanist font-black text-amber-600 dark:text-amber-400">Sub-10s</div>
-                          <div className={`text-xs font-semibold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Automated Triage</div>
+                          <div className="text-2xl sm:text-3xl font-mono font-medium tnum text-[#0f766e] dark:text-[#2dd4bf]">Sub-10s</div>
+                          <div className={`text-xs font-medium ${isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'}`}>Triage time target</div>
                         </div>
                         <div>
-                          <div className={`text-2xl sm:text-3xl font-urbanist font-black ${isLight ? 'text-slate-900' : 'text-white'}`}>Instant</div>
-                          <div className={`text-xs font-semibold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Lead Triage &amp; Sync</div>
+                          <div className={`text-2xl sm:text-3xl font-mono font-medium tnum ${isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'}`}>Instant</div>
+                          <div className={`text-xs font-medium ${isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'}`}>Lead sync target</div>
                         </div>
                         <div>
-                          <div className={`text-2xl sm:text-3xl font-urbanist font-black ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>0</div>
-                          <div className={`text-xs font-semibold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Manual Data Entry</div>
+                          <div className={`text-2xl sm:text-3xl font-mono font-medium tnum ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>0</div>
+                          <div className={`text-xs font-medium ${isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'}`}>Manual data entry</div>
                         </div>
                       </div>
 
                       <Link
                         href="/services/n8n-automation/"
-                        className={`inline-flex items-center justify-between w-full text-xs font-bold uppercase tracking-wider transition-colors hover:underline ${
-                          isLight ? 'text-slate-900 group-hover:text-amber-700' : 'text-white group-hover:text-amber-400'
+                        className={`inline-flex items-center justify-between w-full text-xs font-medium transition-colors hover:underline ${
+                          isLight ? 'text-[var(--foreground)] group-hover:text-[#0f766e]' : 'text-[var(--foreground)] group-hover:text-[#2dd4bf]'
                         }`}
                       >
-                        <span>Explore Automation Pipelines</span>
-                        <div className="flex items-center gap-1 group-hover:translate-x-2 transition-transform duration-200">
+                        <span>Explore automation pipelines</span>
+                        <div className="flex items-center gap-1 duration-200">
                           <ArrowRight size={16} />
                         </div>
                       </Link>
@@ -855,95 +605,88 @@ export default function ProductionHomepage({ posts }: Props) {
 
                   {/* Right Column: Live Micro-Workflow Pulse */}
                   <div className={`lg:w-5/12 rounded-2xl p-6 sm:p-7 flex flex-col justify-between border ${
-                    isLight ? 'bg-slate-50/90 border-slate-200' : 'bg-black/60 border-white/[0.08]'
+                    isLight ? 'bg-[var(--surface-raised)]/90 border-black/10' : 'bg-[var(--surface-raised)] border-white/[0.08]'
                   }`}>
                     <div>
                       <div className="flex items-center justify-between text-xs mb-4">
-                        <div className={`flex items-center gap-1.5 font-bold ${isLight ? 'text-amber-700' : 'text-amber-400'}`}>
-                          <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                          <span>SPEED-TO-LEAD PIPELINE</span>
+                        <div className={`flex items-center gap-2 font-medium ${isLight ? 'text-[#0f766e]' : 'text-[#2dd4bf]'}`}>
+                          <span className="w-2 h-2 rounded-full bg-[#0f766e]" />
+                          <span>Speed-to-lead pipeline</span>
                         </div>
-                        <span className={`font-bold ${isLight ? 'text-amber-700' : 'text-amber-400'}`}>AUTOMATED DISPATCH</span>
+                        <span className={`font-medium ${isLight ? 'text-[#0f766e]' : 'text-[#2dd4bf]'}`}>Automated dispatch</span>
                       </div>
 
                       {/* Step Flow Wire */}
                       <div className="flex items-center justify-between gap-2 py-4 px-1 relative">
-                        <div className="flex flex-col items-center gap-1.5 text-center">
-                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold ${
-                            isLight ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                        <div className="flex flex-col items-center gap-2 text-center">
+                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-medium ${
+                            isLight ? 'bg-[#efe9df] text-[#1f1b16] border border-[#2dd4bf]' : 'bg-[#0f766e]/20 text-[#2dd4bf] border border-[#0f766e]/40'
                           }`}>
                             <Mail size={16} />
                           </div>
-                          <span className={`text-xs font-semibold ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Lead Form</span>
+                          <span className={`text-xs font-medium ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'}`}>Lead form</span>
                         </div>
 
-                        <div className="flex-1 h-0.5 bg-gradient-to-r from-amber-500/40 to-teal-500/40 relative">
-                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 absolute -top-[4px] left-1/2 -translate-x-1/2 animate-ping" />
+                        <div className="flex-1 h-1 relative">
                         </div>
 
-                        <div className="flex flex-col items-center gap-1.5 text-center">
-                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold ${
-                            isLight ? 'bg-teal-100 text-teal-800 border border-teal-300' : 'bg-teal-500/20 text-teal-400 border border-teal-500/40'
+                        <div className="flex flex-col items-center gap-2 text-center">
+                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-medium ${
+                            isLight ? 'bg-teal-500/10 text-teal-700 border border-teal-500/20' : 'bg-teal-500/10 text-teal-400 border border-teal-500/40'
                           }`}>
                             <UserCheck size={16} />
                           </div>
-                          <span className={`text-xs font-semibold ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Enriched</span>
+                          <span className={`text-xs font-medium ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'}`}>Enriched</span>
                         </div>
 
-                        <div className="flex-1 h-0.5 bg-gradient-to-r from-teal-500/40 to-emerald-500/40 relative" />
+                        <div className="flex-1 h-1 relative" />
 
-                        <div className="flex flex-col items-center gap-1.5 text-center">
-                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold ${
-                            isLight ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/50'
+                        <div className="flex flex-col items-center gap-2 text-center">
+                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-medium ${
+                            isLight ? 'bg-[#16a34a]/10 text-[#14532d] border border-[#4cc38a]' : 'bg-[#16a34a]/20 text-[#4cc38a] border border-[#16a34a]/50'
                           }`}>
                             <CheckCircle2 size={16} />
                           </div>
-                          <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">Booked</span>
+                          <span className="text-xs font-medium text-[#15803d] dark:text-[#4cc38a]">Booked</span>
                         </div>
                       </div>
                     </div>
 
                     <div className={`mt-4 pt-4 border-t text-xs flex items-center justify-between ${
-                      isLight ? 'border-slate-200 text-slate-600' : 'border-white/[0.06] text-slate-400'
+                      isLight ? 'border-black/10 text-[var(--foreground-secondary)]' : 'border-white/[0.06] text-[var(--foreground-muted)]'
                     }`}>
-                      <span>Manual Human Delay</span>
-                      <span className="text-emerald-700 dark:text-emerald-400 font-bold">ELIMINATED VIA WEBHOOK</span>
+                      <span>Manual human delay</span>
+                      <span className="text-[#15803d] dark:text-[#4cc38a] font-medium">Eliminated via webhook</span>
                     </div>
                   </div>
-                </m.div>
+                </div>
 
               </div>
 
               {/* ========================================================================= */}
               {/* DIRECT CAPABILITIES DIRECTORY (No "Specialized Capabilities" label)       */}
               {/* ========================================================================= */}
-              <m.div 
-                initial={{ opacity: 0, y: 35 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                className={`rounded-[2.25rem] p-6 sm:p-10 mb-8 transition-all ${
+              <div className={`rounded-2xl p-6 sm:p-10 mb-8 transition-colors ${
                   isLight 
-                    ? 'bg-white border border-slate-200/90 shadow-[0_4px_30px_rgba(0,0,0,0.02)] text-slate-900' 
-                    : 'bg-[#111622] border border-white/[0.08] text-white'
-                }`}
-              >
+                    ? 'bg-[var(--surface-card)] border border-black/10 text-[var(--foreground)]' 
+                    : 'bg-[var(--surface-card)] border border-white/[0.08] text-[var(--foreground)]'
+                }`}>
                 <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b ${
-                  isLight ? 'border-slate-200' : 'border-white/[0.08]'
+                  isLight ? 'border-black/10' : 'border-white/[0.08]'
                 }`}>
                   <div>
-                    <h3 className={`text-xl sm:text-2xl font-urbanist font-black uppercase tracking-tight ${
-                      isLight ? 'text-slate-900' : 'text-white'
+                    <h3 className={`text-xl sm:text-2xl font-medium ${
+                      isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'
                     }`}>
-                      What We Build for Your Business
+                      What we build for your business
                     </h3>
                   </div>
-                  <span className={`text-xs font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                    5 Core Services • Production-Grade Code
+                  <span className={`text-xs font-medium ${isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'}`}>
+                    5 core services — Production-grade code
                   </span>
                 </div>
 
-                <div className={`divide-y ${isLight ? 'divide-slate-200' : 'divide-white/[0.06]'}`}>
+                <div className={`divide-y ${isLight ? 'divide-black/10' : 'divide-white/[0.06]'}`}>
                   {[
                     {
                       name: 'Fast Modern Websites & Web Applications',
@@ -981,233 +724,201 @@ export default function ProductionHomepage({ posts }: Props) {
                       href={service.link}
                       className="block group"
                     >
-                      <m.div
-                        whileHover={{ x: 6, transition: { duration: 0.2 } }}
-                        onMouseEnter={() => {
+                      <div onMouseEnter={() => {
                           setHoveredService(idx);
-                          playSound(600 + idx * 60, 'sine', 0.02);
                         }}
                         onMouseLeave={() => setHoveredService(null)}
-                        className={`py-5 sm:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all duration-200 px-3 sm:px-4 rounded-xl cursor-pointer ${
+                        className={`py-5 sm:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors duration-200 px-3 sm:px-4 rounded-xl cursor-pointer ${
                           hoveredService === idx
-                            ? (isLight ? 'bg-slate-100/80 shadow-sm' : 'bg-white/[0.04]')
-                            : (isLight ? 'hover:bg-slate-50' : 'hover:bg-white/[0.02]')
+                            ? (isLight ? 'bg-[var(--surface-raised)]/80 shadow-sm' : 'bg-white/[0.04]')
+                            : (isLight ? 'hover:bg-[var(--surface-raised)]' : 'hover:bg-white/[0.02]')
                         }`}
                       >
                         <div className="flex items-start md:items-center gap-4 sm:gap-6 flex-1">
-                          <span className={`w-8 shrink-0 flex items-center justify-center ${
-                            isLight ? 'text-teal-700' : 'text-teal-400'
-                          }`}>
-                            <Sparkles size={16} />
-                          </span>
                           <div>
-                            <h4 className={`text-base sm:text-lg font-bold mb-1 transition-colors ${
-                              isLight ? 'text-slate-900 group-hover:text-teal-700' : 'text-white group-hover:text-teal-400'
+                            <h4 className={`text-base sm:text-lg font-medium mb-1 transition-colors ${
+                              isLight ? 'text-[var(--foreground)] group-hover:text-teal-700' : 'text-[var(--foreground)] group-hover:text-teal-400'
                             }`}>
                               {service.name}
                             </h4>
                             <p className={`text-xs sm:text-sm leading-relaxed max-w-2xl ${
-                              isLight ? 'text-slate-600' : 'text-slate-400'
+                              isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-muted)]'
                             }`}>
                               {service.description}
                             </p>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-4 shrink-0 pl-12 md:pl-0">
-                          <span className={`text-xs px-3 py-1 rounded-full font-semibold ${
+                        <div className="flex items-center gap-4 shrink-0">
+                          <span className={`text-xs px-3 py-1 rounded-lg font-medium ${
                             isLight 
-                              ? 'bg-slate-100 text-slate-700 border border-slate-200' 
-                              : 'bg-white/5 text-slate-300 border border-white/10'
+                              ? 'bg-[var(--surface-raised)] text-[var(--foreground-secondary)] border border-black/10' 
+                              : 'bg-white/5 text-[var(--foreground-secondary)] border border-white/10'
                           }`}>
                             {service.tag}
                           </span>
-                          <ChevronRight size={16} className={`transition-transform duration-200 group-hover:translate-x-1 ${
+                          <ChevronRight size={16} className={` duration-200 ${
                             isLight ? 'text-teal-700' : 'text-teal-400'
                           }`} />
                         </div>
-                      </m.div>
+                      </div>
                     </Link>
                   ))}
                 </div>
 
                 {/* Explore All Solutions Link */}
                 <div className={`mt-8 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4 ${
-                  isLight ? 'border-slate-200' : 'border-white/[0.08]'
+                  isLight ? 'border-black/10' : 'border-white/[0.08]'
                 }`}>
-                  <p className={`text-xs font-mono uppercase tracking-wider ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+                  <p className={`text-xs font-mono ${isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'}`}>
                     Looking for a tailored architecture or enterprise scope?
                   </p>
                   <Link
                     href="/services/"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold font-mono uppercase tracking-wider text-teal-700 dark:text-teal-400 hover:underline"
+                    className="inline-flex items-center gap-2 text-xs font-medium font-mono text-teal-700 dark:text-teal-400 hover:underline"
                   >
-                    <span>Explore Complete Solutions Matrix</span>
+                    <span>Explore complete solutions matrix</span>
                     <span>→</span>
                   </Link>
                 </div>
-              </m.div>
+              </div>
 
             </div>
 
             {/* ========================================================================= */}
             {/* SECTION 2: THE PIPELINE GAP (No badge pills)                              */}
             {/* ========================================================================= */}
-            <div id="pipeline-gap" className={`rounded-[2.5rem] p-8 sm:p-14 md:p-16 mb-8 transition-all ${
+            <div id="pipeline-gap" className={`rounded-2xl p-8 sm:p-14 md:p-16 mb-8 transition-colors ${
               isLight 
-                ? 'bg-white border border-slate-200/90 shadow-sm text-slate-900' 
-                : 'bg-[#111622] border border-white/[0.08] text-white'
+                ? 'bg-[var(--surface-card)] border border-black/10 shadow-sm text-[var(--foreground)]' 
+                : 'bg-[var(--surface-card)] border border-white/[0.08] text-[var(--foreground)]'
             }`}>
-              <m.div 
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                className="max-w-3xl mb-12"
-              >
-                <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-black uppercase tracking-tight mb-4 ${
-                  isLight ? 'text-slate-900' : 'text-white'
+              <div className="max-w-3xl mb-12">
+                <h2 className={`text-3xl sm:text-4xl md:text-5xl font-medium mb-4 ${
+                  isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'
                 }`}>
-                  The 3 Costly Bottlenecks in Most Sales Funnels
+                  The 3 costly bottlenecks in most sales funnels
                 </h2>
-                <p className={`text-sm sm:text-base leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
+                <p className={`text-sm sm:text-base leading-relaxed ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'}`}>
                   If your website is slow, you rely heavily on expensive ads, or your team spends hours copy-pasting customer details, you are quietly paying a heavy penalty on every marketing dollar.
                 </p>
-              </m.div>
+              </div>
 
               {/* 3 Eye-Catching Cards (No Numbers, No Badges) */}
-              <m.div 
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true, margin: "-60px" }}
-                variants={staggerContainer}
-                className="grid grid-cols-1 md:grid-cols-3 gap-6"
-              >
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 
                 {/* Card 1: Delayed Responses */}
-                <m.div 
-                  variants={fadeInUp}
-                  whileHover={{ y: -8, scale: 1.015, transition: { duration: 0.25 } }}
-                  className={`p-8 rounded-3xl border transition-all duration-300 flex flex-col justify-between ${
+                <div className={`p-8 rounded-2xl border transition-colors duration-300 flex flex-col justify-between ${
                     isLight 
-                      ? 'bg-slate-50/90 border-slate-200 hover:border-amber-300 hover:shadow-xl' 
-                      : 'bg-black/40 border-white/[0.08] hover:border-amber-500/40 hover:shadow-2xl'
-                  }`}
-                >
+                      ? 'bg-[var(--surface-raised)]/90 border-black/10' 
+                      : 'bg-black/40 border-white/[0.08]'
+                  }`}>
                   <div>
                     <div className="flex items-center justify-between mb-5">
                       <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                        isLight ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                        isLight ? 'bg-[#efe9df] text-[#1f1b16] border border-[#e7e1d5]' : 'bg-[#0f766e]/10 text-[#2dd4bf] border border-[#0f766e]/20'
                       }`}>
-                        <Clock size={22} />
+                        <Clock size={20} />
                       </div>
                     </div>
 
-                    <h3 className={`text-xl font-urbanist font-black uppercase mb-3 ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                    <h3 className={`text-xl font-medium mb-3 ${isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'}`}>
                       Slow replies cause leads to go cold
                     </h3>
 
-                    <p className={`text-sm leading-relaxed mb-6 font-normal ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
+                    <p className={`text-sm leading-relaxed mb-6 font-normal ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'}`}>
                       When an interested buyer submits an inquiry, rapid response is critical. In competitive B2B markets, inbound inquiries lose momentum with every hour of delay. Automated dispatch connects you with prospects while intent is at its peak, preventing leads from drifting to competitors.
                     </p>
                   </div>
 
                   <div className={`p-4 rounded-2xl border ${
-                    isLight ? 'bg-white border-slate-200 text-slate-700' : 'bg-white/[0.04] border-white/10 text-slate-300'
+                    isLight ? 'bg-[var(--surface-card)] border-black/10 text-[var(--foreground-secondary)]' : 'bg-white/[0.04] border-white/10 text-[var(--foreground-secondary)]'
                   }`}>
-                    <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-                      <span className="text-rose-600 dark:text-rose-400">Typical Delay: ~4-12 hours</span>
-                      <span className="text-emerald-700 dark:text-emerald-400 font-bold">With Us: 5 seconds</span>
+                    <div className="flex items-center justify-between text-xs font-medium mb-2">
+                      <span className="text-[#dc2626] dark:text-[#f87171]">Typical Delay: ~4-12 hours</span>
+                      <span className="text-[#15803d] dark:text-[#4cc38a] font-medium">With us: 5 seconds</span>
                     </div>
-                    <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    <p className="text-xs leading-relaxed text-[var(--foreground-muted)] dark:text-[var(--foreground-muted)]">
                       <strong>The Fix:</strong> Instant automated qualification and calendar links sent before they leave your website.
                     </p>
                   </div>
-                </m.div>
+                </div>
 
                 {/* Card 2: Manual Busywork */}
-                <m.div 
-                  variants={fadeInUp}
-                  whileHover={{ y: -8, scale: 1.015, transition: { duration: 0.25 } }}
-                  className={`p-8 rounded-3xl border transition-all duration-300 flex flex-col justify-between ${
+                <div className={`p-8 rounded-2xl border transition-colors duration-300 flex flex-col justify-between ${
                     isLight 
-                      ? 'bg-slate-50/90 border-slate-200 hover:border-purple-300 hover:shadow-xl' 
-                      : 'bg-black/40 border-white/[0.08] hover:border-purple-500/40 hover:shadow-2xl'
-                  }`}
-                >
+                      ? 'bg-[var(--surface-raised)]/90 border-black/10' 
+                      : 'bg-black/40 border-white/[0.08]'
+                  }`}>
                   <div>
                     <div className="flex items-center justify-between mb-5">
                       <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                        isLight ? 'bg-purple-100 text-purple-800 border border-purple-200' : 'bg-purple-500/10 text-purple-400 border border-purple-500/20'
+                        isLight ? 'bg-[#efe9df] text-[#1f1b16] border border-[#e7e1d5]' : 'bg-[#0f766e]/10 text-[#2dd4bf] border border-[#0f766e]/20'
                       }`}>
-                        <Sliders size={22} />
+                        <Sliders size={20} />
                       </div>
                     </div>
 
-                    <h3 className={`text-xl font-urbanist font-black uppercase mb-3 ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                    <h3 className={`text-xl font-medium mb-3 ${isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'}`}>
                       Your team is buried in manual copy-pasting
                     </h3>
 
-                    <p className={`text-sm leading-relaxed mb-6 font-normal ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
-                      Your talented sales and marketing staff should be talking to prospects and closing deals, not copying emails between spreadsheets, CRM records, and invoicing tools. Manual busywork drains 10 to 15 hours per employee every single week.
+                    <p className={`text-sm leading-relaxed mb-6 font-normal ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'}`}>
+                      Your talented sales and marketing staff should be talking to prospects and closing deals, not copying emails between spreadsheets, CRM records, and invoicing tools. Manual busywork drains hours from every employee, every single week.
                     </p>
                   </div>
 
                   <div className={`p-4 rounded-2xl border ${
-                    isLight ? 'bg-white border-slate-200 text-slate-700' : 'bg-white/[0.04] border-white/10 text-slate-300'
+                    isLight ? 'bg-[var(--surface-card)] border-black/10 text-[var(--foreground-secondary)]' : 'bg-white/[0.04] border-white/10 text-[var(--foreground-secondary)]'
                   }`}>
-                    <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-                      <span className="text-rose-600 dark:text-rose-400">Manual Loss: 12 hrs / wk</span>
-                      <span className="text-emerald-700 dark:text-emerald-400 font-bold">With Us: 0 hrs (100% auto)</span>
+                    <div className="flex items-center justify-between text-xs font-medium mb-2">
+                      <span className="text-[#dc2626] dark:text-[#f87171]">Manual loss: 12 hrs / wk</span>
+                      <span className="text-[#15803d] dark:text-[#4cc38a] font-medium">With Us: 0 hrs (100% auto)</span>
                     </div>
-                    <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    <p className="text-xs leading-relaxed text-[var(--foreground-muted)] dark:text-[var(--foreground-muted)]">
                       <strong>The Fix:</strong> Official Verified n8n automations that silently sync data across your forms, CRM, and tools in the background.
                     </p>
                   </div>
-                </m.div>
+                </div>
 
                 {/* Card 3: Rising Ad Costs */}
-                <m.div 
-                  variants={fadeInUp}
-                  whileHover={{ y: -8, scale: 1.015, transition: { duration: 0.25 } }}
-                  className={`p-8 rounded-3xl border transition-all duration-300 flex flex-col justify-between ${
+                <div className={`p-8 rounded-2xl border transition-colors duration-300 flex flex-col justify-between ${
                     isLight 
-                      ? 'bg-slate-50/90 border-slate-200 hover:border-teal-300 hover:shadow-xl' 
-                      : 'bg-black/40 border-white/[0.08] hover:border-teal-500/40 hover:shadow-2xl'
-                  }`}
-                >
+                      ? 'bg-[var(--surface-raised)]/90 border-black/10' 
+                      : 'bg-black/40 border-white/[0.08]'
+                  }`}>
                   <div>
                     <div className="flex items-center justify-between mb-5">
                       <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                        isLight ? 'bg-teal-100 text-teal-800 border border-teal-200' : 'bg-teal-500/10 text-teal-400 border border-teal-500/20'
+                        isLight ? 'bg-teal-500/10 text-teal-700 border border-teal-500/20' : 'bg-teal-500/10 text-teal-400 border border-teal-500/20'
                       }`}>
-                        <TrendingUp size={22} />
+                        <TrendingUp size={20} />
                       </div>
                     </div>
 
-                    <h3 className={`text-xl font-urbanist font-black uppercase mb-3 ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                    <h3 className={`text-xl font-medium mb-3 ${isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'}`}>
                       Paid ads get more expensive every month
                     </h3>
 
-                    <p className={`text-sm leading-relaxed mb-6 font-normal ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
-                      Paid acquisition costs continue to rise across major advertising platforms. The moment you pause your ad budget, your pipeline stops immediately. Building high-ranking, programmatic search assets creates compounding organic demand that you permanently own.
+                    <p className={`text-sm leading-relaxed mb-6 font-normal ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'}`}>
+                      Paid acquisition costs continue to rise across major advertising platforms. The moment you pause your ad budget, your pipeline stops immediately. Building high-ranking, programmatic search assets creates compounding organic demand that you own.
                     </p>
                   </div>
 
                   <div className={`p-4 rounded-2xl border ${
-                    isLight ? 'bg-white border-slate-200 text-slate-700' : 'bg-white/[0.04] border-white/10 text-slate-300'
+                    isLight ? 'bg-[var(--surface-card)] border-black/10 text-[var(--foreground-secondary)]' : 'bg-white/[0.04] border-white/10 text-[var(--foreground-secondary)]'
                   }`}>
-                    <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-                      <span className="text-rose-600 dark:text-rose-400">Ad Dependency: Monthly cash drain</span>
-                      <span className="text-emerald-700 dark:text-emerald-400 font-bold">With Us: Evergreen leads</span>
+                    <div className="flex items-center justify-between text-xs font-medium mb-2">
+                      <span className="text-[#dc2626] dark:text-[#f87171]">Ad dependency: Monthly cash drain</span>
+                      <span className="text-[#15803d] dark:text-[#4cc38a] font-medium">With us: Evergreen leads</span>
                     </div>
-                    <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    <p className="text-xs leading-relaxed text-[var(--foreground-muted)] dark:text-[var(--foreground-muted)]">
                       <strong>The Fix:</strong> Search-ranking content assets that bring qualified buyers from Google for free, month after month.
                     </p>
                   </div>
-                </m.div>
+                </div>
 
-              </m.div>
+              </div>
 
             </div>
 
@@ -1218,51 +929,35 @@ export default function ProductionHomepage({ posts }: Props) {
         {/* SECTION 3: SYSTEM ARCHITECTURE (ZERO-HARDWARE KITCHEN OS)                */}
         {/* ======================================================================= */}
         <section id="case-study" className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
-          isLight ? 'border-slate-200 bg-white' : 'border-white/10 bg-[#07080a]'
+          isLight ? 'border-black/10 bg-[var(--surface-card)]' : 'border-white/10 bg-[var(--background)]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <div className="max-w-7xl mx-auto">
             
             {/* Header (No "Verified Client Outcome" pill) */}
-            <m.div 
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.65 }}
-              className={`flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-16 pb-6 border-b ${
-                isLight ? 'border-slate-200' : 'border-white/10'
-              }`}
-            >
+            <div className={`flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-16 pb-6 border-b ${
+                isLight ? 'border-black/10' : 'border-white/10'
+              }`}>
               <div>
-                <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-black uppercase tracking-tight ${
-                  isLight ? 'text-slate-900' : 'text-white'
+                <h2 className={`text-3xl sm:text-4xl md:text-5xl font-medium ${
+                  isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'
                 }`}>
-                  Saving $2,000 Per Station + 3% Order Commission
+                  Saving $2,000 per station + 3% order commission
                 </h2>
               </div>
-              <div className={`text-xs font-medium uppercase tracking-wider ${
-                isLight ? 'text-slate-500' : 'text-slate-400'
+              <div className={`text-xs font-medium ${
+                isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'
               }`}>
                 System Architecture Blueprint (Kitchen OS Showcase)
               </div>
-            </m.div>
+            </div>
 
-            <m.div 
-              initial={{ opacity: 0, y: 35 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.7 }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center"
-            >
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
               
               {/* Left 6 Cols: Photo & Hard Numbers */}
               <div className="lg:col-span-6 space-y-6">
-                <m.div 
-                  whileHover={{ scale: 1.015 }}
-                  transition={{ duration: 0.3 }}
-                  className={`relative aspect-[16/10] rounded-2xl overflow-hidden border shadow-xl ${
-                    isLight ? 'border-slate-200 bg-slate-100' : 'border-white/10 bg-[#0d1015]'
-                  }`}
-                >
+                <div className={`relative aspect-[16/10] rounded-2xl overflow-hidden border ${
+                    isLight ? 'border-black/10 bg-[var(--surface-raised)]' : 'border-white/10 bg-[var(--background)]'
+                  }`}>
                   <Image
                     src="/images/blog/case-study-urban-cafe-foodtech-platform-featured.webp"
                     alt="Kitchen OS Client Outcome"
@@ -1270,33 +965,33 @@ export default function ProductionHomepage({ posts }: Props) {
                     sizes="(max-width: 1024px) 100vw, 750px"
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-70" />
+                  <div className="absolute inset-0 opacity-70" />
                   <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs">
-                    <span className="px-3 py-1 rounded-full bg-teal-500 text-slate-950 font-bold">
+                    <span className="px-3 py-1 rounded-lg bg-teal-700 text-[#161513] font-medium">
                       $2,000 HARDWARE EXPENSE ELIMINATED
                     </span>
-                    <span className="text-white font-semibold">0% PLATFORM COMMISSIONS</span>
+                    <span className="text-white font-medium">0% PLATFORM COMMISSIONS</span>
                   </div>
-                </m.div>
+                </div>
 
                 <div className="grid grid-cols-3 gap-4 text-center">
                   <div className={`p-4 rounded-xl border ${
-                    isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#111622] border-white/[0.08]'
+                    isLight ? 'bg-[var(--surface-raised)] border-black/10' : 'bg-[var(--surface-card)] border-white/[0.08]'
                   }`}>
-                    <div className={`text-2xl font-urbanist font-black ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>$0</div>
-                    <div className={`text-xs font-medium uppercase mt-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Hardware Cost</div>
+                    <div className={`text-2xl font-medium ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>$0</div>
+                    <div className={`text-xs font-medium mt-1 ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-muted)]'}`}>Hardware cost</div>
                   </div>
                   <div className={`p-4 rounded-xl border ${
-                    isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#111622] border-white/[0.08]'
+                    isLight ? 'bg-[var(--surface-raised)] border-black/10' : 'bg-[var(--surface-card)] border-white/[0.08]'
                   }`}>
-                    <div className={`text-2xl font-urbanist font-black ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>0%</div>
-                    <div className={`text-xs font-medium uppercase mt-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Order Fee</div>
+                    <div className={`text-2xl font-medium ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>0%</div>
+                    <div className={`text-xs font-medium mt-1 ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-muted)]'}`}>Order fee</div>
                   </div>
                   <div className={`p-4 rounded-xl border ${
-                    isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#111622] border-white/[0.08]'
+                    isLight ? 'bg-[var(--surface-raised)] border-black/10' : 'bg-[var(--surface-card)] border-white/[0.08]'
                   }`}>
-                    <div className={`text-2xl font-urbanist font-black ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>&lt; 0.1s</div>
-                    <div className={`text-xs font-medium uppercase mt-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Sync Speed</div>
+                    <div className={`text-2xl font-medium ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>&lt; 0.1s</div>
+                    <div className={`text-xs font-medium mt-1 ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-muted)]'}`}>Sync speed</div>
                   </div>
                 </div>
               </div>
@@ -1305,62 +1000,61 @@ export default function ProductionHomepage({ posts }: Props) {
               <div className="lg:col-span-6 flex flex-col justify-between">
                 
                 <div className="space-y-6 mb-8">
-                  <h3 className={`text-2xl sm:text-3xl font-urbanist font-black uppercase ${
-                    isLight ? 'text-slate-900' : 'text-white'
+                  <h3 className={`text-2xl sm:text-3xl font-medium ${
+                    isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'
                   }`}>
-                    The Challenge: Trapped in Proprietary Hardware &amp; Commission Fees
+                    The challenge: trapped in proprietary hardware &amp; commission fees
                   </h3>
 
                   <p className={`text-sm sm:text-base leading-relaxed ${
-                    isLight ? 'text-slate-600' : 'text-slate-300'
+                    isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'
                   }`}>
                     Urban Cafe was facing a massive scaling hurdle. Every new location demanded $2,000+ in proprietary POS tablets, plus a 3% slice of every order taken. On top of that, commercial tablets routinely froze in hot kitchen environments during dinner rushes.
                   </p>
 
-                  <h4 className={`text-lg font-urbanist font-bold uppercase ${
+                  <h4 className={`text-lg font-medium ${
                     isLight ? 'text-teal-700' : 'text-teal-400'
                   }`}>
                     The Solution: A Browser-Native Kitchen OS
                   </h4>
 
                   <p className={`text-sm sm:text-base leading-relaxed ${
-                    isLight ? 'text-slate-600' : 'text-slate-300'
+                    isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'
                   }`}>
                     Instead of buying locked-down hardware, I engineered a browser-native Progressive Web App that runs on any standard tablet. Orders sync across stations in under 100 milliseconds using instant WebSockets, with voice-activated alerts that ring through loud kitchen noise.
                   </p>
                 </div>
 
                 <div className={`p-6 rounded-2xl border mb-8 ${
-                  isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#111622] border-white/10'
+                  isLight ? 'bg-[var(--surface-raised)] border-black/10' : 'bg-[var(--surface-card)] border-white/10'
                 }`}>
-                  <div className={`text-xs uppercase font-bold mb-2 ${
-                    isLight ? 'text-teal-800' : 'text-teal-400'
+                  <div className={`text-xs font-medium mb-2 ${
+                    isLight ? 'text-teal-700' : 'text-teal-400'
                   }`}>
                     The Business Bottom Line:
                   </div>
                   <p className={`text-sm leading-relaxed ${
-                    isLight ? 'text-slate-700' : 'text-slate-300'
+                    isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'
                   }`}>
                     This architecture allows restaurant operators to deploy kitchen display stations on standard consumer tablets, eliminating the $2,000 upfront hardware expense per station and avoiding the recurring 3% platform commission.
                   </p>
                 </div>
 
-                <m.div whileHover={{ x: 4 }}>
+                <div>
                   <Link
                     href="/blog/case-study-urban-cafe-foodtech-platform/"
-                    onMouseEnter={() => playSound(880, 'sine', 0.04)}
-                    className={`inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider hover:underline ${
+                    className={`inline-flex items-center gap-2 text-xs font-medium hover:underline ${
                       isLight ? 'text-teal-700' : 'text-teal-400'
                     }`}
                   >
-                    <span>READ THE DETAILED BREAKDOWN</span>
-                    <ArrowRight size={14} />
+                    <span>Read the detailed breakdown</span>
+                    <ArrowRight size={16} />
                   </Link>
-                </m.div>
+                </div>
 
               </div>
 
-            </m.div>
+            </div>
 
           </div>
         </section>
@@ -1368,137 +1062,120 @@ export default function ProductionHomepage({ posts }: Props) {
         {/* ======================================================================= */}
         {/* SECTION 4: SPEED TO LEAD (No "The Speed-to-Lead Advantage" pill)         */}
         {/* ======================================================================= */}
-        <section id="speed-to-lead" className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
-          isLight ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-[#0a0a0a]'
+        <section id="speed-" className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
+          isLight ? 'border-black/10 bg-[var(--surface-raised)]' : 'border-white/10 bg-[var(--background)]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <div className="max-w-7xl mx-auto">
             
-            <m.div 
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.65 }}
-              className="max-w-3xl mb-14"
-            >
-              <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-black uppercase tracking-tight mb-4 ${
-                isLight ? 'text-slate-900' : 'text-white'
+            <div className="max-w-3xl mb-14">
+              <h2 className={`text-3xl sm:text-4xl md:text-5xl font-medium mb-4 ${
+                isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'
               }`}>
-                What Happens in the First 60 Seconds of a Lead Arriving?
+                What happens in the first 60 seconds of a lead arriving?
               </h2>
-              <p className={`text-sm sm:text-base ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
-                Compare a slow manual agency process with our automated RevOps pipeline. The difference is measured in thousands of dollars in closed revenue.
+              <p className={`text-sm sm:text-base ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'}`}>
+                Compare a slow manual agency process with our automated RevOps pipeline. The difference is closed revenue.
               </p>
-            </m.div>
+            </div>
 
             {/* Interactive Timeline Tabs */}
             <div className="flex flex-col md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
               {[
                 {
                   step: 1,
-                  time: '00:00 SECONDS',
+                  time: '00:00 seconds',
                   title: 'Inbound Ingest',
                   desc: 'A prospect fills a website form, sends an email inquiry, or reaches out via chat.'
                 },
                 {
                   step: 2,
-                  time: '00:02 SECONDS',
+                  time: '00:02 seconds',
                   title: 'Data Enrichment',
                   desc: 'Background engine instantly checks company size, industry, and estimates project scope.'
                 },
                 {
                   step: 3,
-                  time: '00:05 SECONDS',
+                  time: '00:05 seconds',
                   title: 'Instant Calendar Link',
                   desc: 'Qualified leads receive a booking link right in their inbox before they leave your page.'
                 },
                 {
                   step: 4,
-                  time: '00:10 SECONDS',
+                  time: '00:10 seconds',
                   title: 'Team Alert Sent',
                   desc: 'Your team receives a complete lead notification in Slack or CRM with full context.'
                 }
               ].map((t) => (
-                <m.button
-                  key={t.step}
-                  whileHover={{ scale: 1.02, y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => {
+                <button key={t.step} onClick={() => {
                     setActiveTimelineStep(t.step);
-                    playSound(600 + t.step * 100, 'sine', 0.03);
                   }}
-                  className={`text-left p-5 sm:p-6 rounded-2xl border transition-all cursor-pointer w-full ${
+                  className={`text-left p-5 sm:p-6 rounded-2xl border transition-colors cursor-pointer w-full ${
                     activeTimelineStep === t.step
                       ? isLight 
-                        ? 'bg-white border-teal-600 shadow-md text-slate-900 ring-2 ring-teal-500/20' 
-                        : 'bg-white/[0.08] border-teal-400 shadow-[0_0_20px_rgba(45,212,191,0.2)] text-white ring-2 ring-teal-400/20'
+                        ? 'bg-[var(--surface-card)] border-teal-700 text-[var(--foreground)] ring-2 ring-teal-500/20' 
+                        : 'bg-white/[0.08] border-teal-400 text-[var(--foreground)] ring-2 ring-teal-400/20'
                       : isLight 
-                        ? 'bg-white/80 border-slate-200 text-slate-700 hover:border-slate-300' 
-                        : 'bg-black/30 border-white/[0.06] hover:border-white/20 text-slate-300'
+                        ? 'bg-[var(--surface-card)]/80 border-black/10 text-[var(--foreground-secondary)]' 
+                        : 'bg-white/[0.03] border-white/[0.06] text-[var(--foreground-secondary)]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
-                      isLight ? 'bg-teal-50 text-teal-700 border border-teal-200' : 'bg-teal-500/10 text-teal-400 border border-teal-500/30'
+                    <span className={`text-xs font-medium px-2 py-1 rounded-md ${
+                      isLight ? 'bg-teal-500/10 text-teal-700 border border-teal-500/20' : 'bg-teal-500/10 text-teal-400 border border-teal-500/30'
                     }`}>
-                      STEP 0{t.step}
+                      Step 0{t.step}
                     </span>
-                    <span className={`text-xs font-mono font-bold ${
+                    <span className={`text-xs font-mono font-medium ${
                       isLight ? 'text-teal-700' : 'text-teal-400'
                     }`}>
                       {t.time}
                     </span>
                   </div>
-                  <div className={`text-base font-urbanist font-black uppercase mb-1.5 ${
-                    isLight ? 'text-slate-900' : 'text-white'
+                  <div className={`text-base font-medium mb-2 ${
+                    isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'
                   }`}>
                     {t.title}
                   </div>
-                  <p className={`text-xs leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+                  <p className={`text-xs leading-relaxed ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-muted)]'}`}>
                     {t.desc}
                   </p>
-                </m.button>
+                </button>
               ))}
             </div>
 
             {/* Comparative Summary Box */}
-            <m.div 
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className={`p-8 rounded-3xl border flex flex-col md:flex-row items-center justify-between gap-6 ${
-                isLight ? 'bg-white border-slate-200/90 shadow-sm' : 'bg-[#111622] border-white/10'
-              }`}
-            >
+            <div className={`p-8 rounded-2xl border flex flex-col md:flex-row items-center justify-between gap-6 ${
+                isLight ? 'bg-[var(--surface-card)] border-black/10 shadow-sm' : 'bg-[var(--surface-card)] border-white/10'
+              }`}>
               <div>
-                <div className={`text-xs uppercase tracking-wider font-bold mb-1 ${
+                <div className={`text-xs font-medium mb-1 ${
                   isLight ? 'text-teal-700' : 'text-teal-400'
                 }`}>
                   The Business Reality:
                 </div>
-                <div className={`text-lg sm:text-xl font-urbanist font-black uppercase ${
-                  isLight ? 'text-slate-900' : 'text-white'
+                <div className={`text-lg sm:text-xl font-medium ${
+                  isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'
                 }`}>
-                  You reply in 5 seconds while your competitors take 8 to 24 hours.
+                  You reply in 5 seconds while most teams take hours.
                 </div>
-                <p className={`text-xs mt-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+                <p className={`text-xs mt-1 ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-muted)]'}`}>
                   Rapid first-touch automation gives service businesses an immediate competitive edge when handling high-intent inbound inquiries.
                 </p>
               </div>
 
-              <m.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }} className="shrink-0">
+              <div className="shrink-0">
                 <Link
                   href="/contact/"
-                  className={`px-6 py-3.5 font-bold text-xs uppercase tracking-wider rounded-xl transition-all block text-center ${
+                  className={`px-6 py-4 font-medium text-xs rounded-xl transition-colors block text-center ${
                     isLight 
-                      ? 'bg-teal-600 hover:bg-teal-700 text-white shadow-sm' 
-                      : 'bg-teal-400 hover:bg-teal-300 text-slate-950 shadow-sm'
+                      ? 'bg-teal-700 hover:bg-teal-800 text-white shadow-sm' 
+                      : 'bg-[#efe9de] hover:bg-white text-[#161513] shadow-sm'
                   }`}
                 >
                   AUTOMATE YOUR INBOUND PIPELINE ↗
                 </Link>
-              </m.div>
-            </m.div>
+              </div>
+            </div>
 
           </div>
         </section>
@@ -1507,46 +1184,34 @@ export default function ProductionHomepage({ posts }: Props) {
         {/* SECTION 5: ROI CALCULATOR (No "Executive Value Calculator" pill)          */}
         {/* ======================================================================= */}
         <section id="roi-calculator" className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
-          isLight ? 'border-slate-200 bg-white' : 'border-white/10 bg-[#07080a]'
+          isLight ? 'border-black/10 bg-[var(--surface-card)]' : 'border-white/10 bg-[var(--background)]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <div className="max-w-7xl mx-auto">
             
-            <m.div 
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.65 }}
-              className="text-center mb-16"
-            >
-              <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-black uppercase tracking-tight mb-4 ${
-                isLight ? 'text-slate-900' : 'text-white'
+            <div className="text-center mb-16">
+              <h2 className={`text-3xl sm:text-4xl md:text-5xl font-medium mb-4 ${
+                isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'
               }`}>
-                Calculate How Much Manual Work Costs Your Business
+                Calculate how much manual work costs your business
               </h2>
               <p className={`text-sm sm:text-base max-w-xl mx-auto font-normal ${
-                isLight ? 'text-slate-600' : 'text-slate-300'
+                isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'
               }`}>
                 Adjust the sliders below to see the estimated payroll hours and software fees you can eliminate with custom automations.
               </p>
-            </m.div>
+            </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               
               {/* Left 6 Cols: Interactive Sliders */}
-              <m.div 
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.65 }}
-                className={`lg:col-span-6 border rounded-3xl p-6 sm:p-10 space-y-8 ${
-                  isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#111622] border-white/10'
-                }`}
-              >
+              <div className={`lg:col-span-6 border rounded-2xl p-6 sm:p-10 space-y-8 ${
+                  isLight ? 'bg-[var(--surface-raised)] border-black/10' : 'bg-[var(--surface-card)] border-white/10'
+                }`}>
                 
                 <div>
                   <div className="flex items-center justify-between text-xs mb-2">
-                    <span className={`font-semibold ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>TEAM MEMBERS HANDLING MANUAL TASKS:</span>
-                    <span className={`font-bold text-base ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>{teamMembers} PEOPLE</span>
+                    <span className={`font-medium ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'}`}>Team members handling manual tasks:</span>
+                    <span className={`font-medium text-base tnum ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>{teamMembers} people</span>
                   </div>
                   <input
                     type="range"
@@ -1557,20 +1222,19 @@ export default function ProductionHomepage({ posts }: Props) {
                     aria-label="Team members handling manual tasks"
                     onChange={(e) => {
                       setTeamMembers(Number(e.target.value));
-                      playSound(400 + Number(e.target.value) * 30, 'sine', 0.02);
                     }}
-                    className={`w-full cursor-pointer ${isLight ? 'accent-teal-600' : 'accent-teal-400'}`}
+                    className={`w-full cursor-pointer ${isLight ? 'accent-teal-700' : 'accent-teal-400'}`}
                   />
-                  <div className={`flex justify-between text-xs mt-1 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                    <span>1 Person</span>
-                    <span>15 People</span>
+                  <div className={`flex justify-between text-xs mt-1 ${isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'}`}>
+                    <span>1 person</span>
+                    <span>15 people</span>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between text-xs mb-2">
-                    <span className={`font-semibold ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>HOURS SPENT ON BUSYWORK PER PERSON / WEEK:</span>
-                    <span className={`font-bold text-base ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>{hoursWastedPerWeek} HRS / WEEK</span>
+                    <span className={`font-medium ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'}`}>Hours spent on busywork per person / week:</span>
+                    <span className={`font-medium text-base tnum ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>{hoursWastedPerWeek} hrs / week</span>
                   </div>
                   <input
                     type="range"
@@ -1581,20 +1245,19 @@ export default function ProductionHomepage({ posts }: Props) {
                     aria-label="Hours spent on busywork per person per week"
                     onChange={(e) => {
                       setHoursWastedPerWeek(Number(e.target.value));
-                      playSound(500 + Number(e.target.value) * 20, 'sine', 0.02);
                     }}
-                    className={`w-full cursor-pointer ${isLight ? 'accent-teal-600' : 'accent-teal-400'}`}
+                    className={`w-full cursor-pointer ${isLight ? 'accent-teal-700' : 'accent-teal-400'}`}
                   />
-                  <div className={`flex justify-between text-xs mt-1 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                    <span>2 Hours</span>
-                    <span>25 Hours</span>
+                  <div className={`flex justify-between text-xs mt-1 ${isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'}`}>
+                    <span>2 hours</span>
+                    <span>25 hours</span>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between text-xs mb-2">
-                    <span className={`font-semibold ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>AVERAGE HOURLY COST:</span>
-                    <span className={`font-bold text-base ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>${avgHourlyCost} / HR</span>
+                    <span className={`font-medium ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'}`}>Average hourly cost:</span>
+                    <span className={`font-medium text-base tnum ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>${avgHourlyCost} / hr</span>
                   </div>
                   <input
                     type="range"
@@ -1605,95 +1268,84 @@ export default function ProductionHomepage({ posts }: Props) {
                     aria-label="Average hourly employee cost"
                     onChange={(e) => {
                       setAvgHourlyCost(Number(e.target.value));
-                      playSound(600 + Number(e.target.value) * 3, 'sine', 0.02);
                     }}
-                    className={`w-full cursor-pointer ${isLight ? 'accent-teal-600' : 'accent-teal-400'}`}
+                    className={`w-full cursor-pointer ${isLight ? 'accent-teal-700' : 'accent-teal-400'}`}
                   />
-                  <div className={`flex justify-between text-xs mt-1 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+                  <div className={`flex justify-between text-xs mt-1 ${isLight ? 'text-[var(--foreground-muted)]' : 'text-[var(--foreground-muted)]'}`}>
                     <span>$25/hr</span>
                     <span>$120/hr</span>
                   </div>
                 </div>
 
-              </m.div>
+              </div>
 
               {/* Right 6 Cols: Result Cards */}
-              <m.div 
-                initial={{ opacity: 0, x: 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.65 }}
-                className="lg:col-span-6 space-y-6"
-              >
+              <div className="lg:col-span-6 space-y-6">
                 
-                <m.div 
-                  whileHover={{ scale: 1.015 }}
-                  transition={{ duration: 0.3 }}
-                  className={`p-8 sm:p-10 rounded-3xl border shadow-sm ${
+                <div className={`p-8 sm:p-10 rounded-2xl border shadow-sm ${
                     isLight 
-                      ? 'bg-teal-50/60 border-teal-200/90 text-slate-900' 
-                      : 'bg-[#111622] border-teal-400/30 text-white shadow-[0_0_30px_rgba(45,212,191,0.1)]'
-                  }`}
-                >
-                  <div className={`text-xs uppercase font-bold tracking-wider mb-2 ${
-                    isLight ? 'text-teal-800' : 'text-teal-400'
+                      ? 'bg-teal-500/10/60 border-teal-500/20/90 text-[var(--foreground)]' 
+                      : 'bg-[var(--surface-card)] border-teal-400/30 text-[var(--foreground)]'
                   }`}>
-                    Estimated Annual Value Reclaimed
+                  <div className={`text-xs font-medium mb-2 ${
+                    isLight ? 'text-teal-700' : 'text-teal-400'
+                  }`}>
+                    Estimated annual value reclaimed
                   </div>
                   
-                  <div className="text-5xl sm:text-6xl font-urbanist font-black mb-4">
+                  <div className="text-5xl sm:text-6xl font-medium tnum mb-4">
                     ${totalAnnualSavings.toLocaleString()}
-                    <span className={`text-lg font-normal ${isLight ? 'text-slate-600' : 'text-slate-400'}`}> / YEAR</span>
+                    <span className={`text-lg font-normal ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-muted)]'}`}> / yr</span>
                   </div>
 
                   <p className={`text-sm leading-relaxed mb-6 font-normal ${
-                    isLight ? 'text-slate-600' : 'text-slate-300'
+                    isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'
                   }`}>
                     This represents direct payroll recovered from repetitive administrative tasks, combined with software fee savings by consolidating expensive third-party tools into self-hosted automations.
                   </p>
 
                   <div className={`grid grid-cols-2 gap-4 border-t pt-4 text-xs ${
-                    isLight ? 'border-teal-200' : 'border-white/10'
+                    isLight ? 'border-teal-500/20' : 'border-white/10'
                   }`}>
                     <div>
-                      <span className={`block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>TIME RECLAIMED:</span>
-                      <span className={`font-bold text-sm ${isLight ? 'text-teal-800' : 'text-teal-400'}`}>{annualHoursWasted} HOURS / YR</span>
+                      <span className={`block mb-1 ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-muted)]'}`}>Time reclaimed:</span>
+                      <span className={`font-medium text-sm tnum ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>{annualHoursWasted} hrs / yr</span>
                     </div>
                     <div>
-                      <span className={`block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>SOFTWARE SAVINGS:</span>
-                      <span className={`font-bold text-sm ${isLight ? 'text-teal-800' : 'text-teal-400'}`}>${estimatedSaaSSaved.toLocaleString()} / YR</span>
+                      <span className={`block mb-1 ${isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-muted)]'}`}>Software savings:</span>
+                      <span className={`font-medium text-sm tnum ${isLight ? 'text-teal-700' : 'text-teal-400'}`}>${estimatedSaaSSaved.toLocaleString()} / yr</span>
                     </div>
                   </div>
-                </m.div>
-
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <m.div whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.98 }} className="w-full">
-                    <Link
-                      href="/contact/"
-                      className={`w-full py-4 font-bold text-xs uppercase tracking-wider rounded-xl transition-all block text-center ${
-                        isLight 
-                          ? 'bg-teal-600 hover:bg-teal-700 text-white shadow-sm' 
-                          : 'bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold shadow-sm'
-                      }`}
-                    >
-                      RECOVER THIS REVENUE FOR YOUR BUSINESS ↗
-                    </Link>
-                  </m.div>
-                  <m.div whileHover={{ scale: 1.02, y: -1 }} whileTap={{ scale: 0.98 }} className="w-full">
-                    <Link
-                      href="/services/n8n-automation/"
-                      className={`w-full py-4 text-xs font-semibold uppercase tracking-wider rounded-xl transition-all block text-center ${
-                        isLight 
-                          ? 'bg-white hover:bg-slate-100 text-slate-800 border border-slate-200' 
-                          : 'bg-white/[0.04] hover:bg-white/[0.08] text-white border border-white/10'
-                      }`}
-                    >
-                      EXPLORE AUTOMATION PACKAGES
-                    </Link>
-                  </m.div>
                 </div>
 
-              </m.div>
+                <div className="flex flex-col sm:flex-row items-center gap-4">
+                  <div className="w-full">
+                    <Link
+                      href="/contact/"
+                      className={`w-full h-12 inline-flex items-center justify-center text-sm font-medium rounded-lg transition-colors ${
+                        isLight 
+                          ? 'bg-teal-700 hover:bg-teal-800 text-white shadow-sm' 
+                          : 'bg-[#efe9de] hover:bg-white text-[#161513] font-medium shadow-sm'
+                      }`}
+                    >
+                      Recover this revenue for your business
+                    </Link>
+                  </div>
+                  <div className="w-full">
+                    <Link
+                      href="/services/n8n-automation/"
+                      className={`w-full h-12 inline-flex items-center justify-center text-sm font-medium rounded-lg transition-colors ${
+                        isLight 
+                          ? 'bg-[var(--surface-card)] hover:bg-[var(--surface-raised)] text-[var(--foreground)] border border-black/10' 
+                          : 'bg-white/[0.04] hover:bg-white/[0.08] text-[var(--foreground)] border border-white/10'
+                      }`}
+                    >
+                      Explore automation packages
+                    </Link>
+                  </div>
+                </div>
+
+              </div>
 
             </div>
 
@@ -1704,28 +1356,23 @@ export default function ProductionHomepage({ posts }: Props) {
         {/* SECTION 6: HOW WE WORK (No "Zero Friction Delivery" pill)                */}
         {/* ======================================================================= */}
         <section id="process" className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
-          isLight ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-[#090b0f]'
+          isLight ? 'border-black/10 bg-[var(--surface-raised)]' : 'border-white/10 bg-[var(--background)]'
         }`}>
-          <div className="max-w-[1536px] mx-auto text-center">
+          <div className="max-w-7xl mx-auto text-center">
             
-            <m.div 
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.65 }}
-            >
-              <h2 className={`text-3xl sm:text-4xl lg:text-5xl font-urbanist font-black mb-3 uppercase tracking-tight ${
-                isLight ? 'text-slate-900' : 'text-white'
+            <div>
+              <h2 className={`text-3xl sm:text-4xl lg:text-5xl font-medium mb-3 ${
+                isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'
               }`}>
-                How We Work With You
+                How we work with you
               </h2>
 
               <p className={`text-sm sm:text-base max-w-xl mx-auto mb-14 font-normal ${
-                isLight ? 'text-slate-600' : 'text-slate-300'
+                isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'
               }`}>
                 A disciplined four-step execution process designed to identify bottlenecks, architect custom solutions, and deploy systems that run autonomously.
               </p>
-            </m.div>
+            </div>
 
             <WorkflowSteps />
 
@@ -1736,44 +1383,32 @@ export default function ProductionHomepage({ posts }: Props) {
         {/* SECTION 7: AUDIT TOOL (No "Free Instant Diagnostic" pill)                */}
         {/* ======================================================================= */}
         <section id="audit-tool" className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
-          isLight ? 'border-slate-200 bg-white' : 'border-white/10 bg-[#07080a]'
+          isLight ? 'border-black/10 bg-[var(--surface-card)]' : 'border-white/10 bg-[var(--background)]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <div className="max-w-7xl mx-auto">
             
-            <m.div 
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.65 }}
-              className="text-center mb-12"
-            >
-              <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-black uppercase tracking-tight mb-3 ${
-                isLight ? 'text-slate-900' : 'text-white'
+            <div className="text-center mb-12">
+              <h2 className={`text-3xl sm:text-4xl md:text-5xl font-medium mb-3 ${
+                isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'
               }`}>
-                Is Your Website Losing You Customers?
+                Is your website losing you customers?
               </h2>
 
               <p className={`text-sm sm:text-base max-w-xl mx-auto font-normal ${
-                isLight ? 'text-slate-600' : 'text-slate-300'
+                isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'
               }`}>
-                Run an instant diagnostic on your domain to inspect page speed, security headers, Core Web Vitals, and indexing health using our browser-native{' '}
-                <Link href="/blog/screaming-frog-alternatives-free-seo-audit-tools/" className="text-teal-700 dark:text-teal-400 font-bold hover:underline">
+                Run a diagnostic on your domain to inspect page speed, security headers, Core Web Vitals, and indexing health using our browser-native{' '}
+                <Link href="/blog/screaming-frog-alternatives-free-seo-audit-tools/" className="text-teal-700 dark:text-teal-400 font-medium hover:underline">
                   free SEO audit tool
                 </Link>.
               </p>
-            </m.div>
+            </div>
 
-            <m.div 
-              initial={{ opacity: 0, y: 35 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-              className={`rounded-3xl p-4 sm:p-8 border shadow-xl ${
-                isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#111622] border-white/10'
-              }`}
-            >
+            <div className={`rounded-2xl p-4 sm:p-8 border ${
+                isLight ? 'bg-[var(--surface-raised)] border-black/10' : 'bg-[var(--surface-card)] border-white/10'
+              }`}>
               <LazyAuditTool />
-            </m.div>
+            </div>
 
           </div>
         </section>
@@ -1782,92 +1417,73 @@ export default function ProductionHomepage({ posts }: Props) {
         {/* SECTION 8: RECENT ARTICLES (No "Knowledgebase & Playbooks" pill)         */}
         {/* ======================================================================= */}
         <section id="dispatches" className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
-          isLight ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-[#090b0f]'
+          isLight ? 'border-black/10 bg-[var(--surface-raised)]' : 'border-white/10 bg-[var(--background)]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <div className="max-w-7xl mx-auto">
             
-            <m.div 
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.65 }}
-              className={`flex flex-col md:flex-row justify-between items-end mb-14 gap-6 pb-6 border-b ${
-                isLight ? 'border-slate-200' : 'border-white/10'
-              }`}
-            >
+            <div className={`flex flex-col md:flex-row justify-between items-end mb-14 gap-6 pb-6 border-b ${
+                isLight ? 'border-black/10' : 'border-white/10'
+              }`}>
               <div>
-                <h2 className={`text-3xl sm:text-4xl md:text-5xl font-urbanist font-black uppercase tracking-tight ${
-                  isLight ? 'text-slate-900' : 'text-white'
+                <h2 className={`text-3xl sm:text-4xl md:text-5xl font-medium ${
+                  isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'
                 }`}>
-                  Recent <span className={isLight ? 'text-purple-700' : 'text-purple-400'}>Insights</span>
+                  Recent insights
                 </h2>
               </div>
 
               <Link
                 href="/blog/"
-                className={`text-xs font-bold uppercase tracking-wider flex items-center gap-2 group hover:underline ${
-                  isLight ? 'text-purple-700' : 'text-purple-400'
+                className={`text-xs font-medium flex items-center gap-2 group hover:underline ${
+                  isLight ? 'text-[#0f766e]' : 'text-[#2dd4bf]'
                 }`}
               >
-                <span>READ ALL INSIGHTS</span>
-                <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                <span>Read all insights</span>
+                <ArrowRight size={16} className="" />
               </Link>
-            </m.div>
+            </div>
 
-            <m.div 
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, margin: "-60px" }}
-              variants={staggerContainer}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
-            >
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {(posts && posts.length > 0 ? posts.slice(0, 3) : []).map((post, i) => (
-                <m.div 
-                  key={post.slug?.current || i}
-                  variants={fadeInUp}
-                  whileHover={{ y: -8, scale: 1.015, transition: { duration: 0.25 } }}
-                  className="h-full"
-                >
+                <div key={post.slug?.current || i} className="h-full">
                   <Link
                     href={`/blog/${post.slug?.current}/`}
                     prefetch={false}
-                    onMouseEnter={() => playSound(700 + i * 80, 'sine', 0.03)}
                     className="group h-full block"
                   >
-                    <article className={`h-full rounded-2xl overflow-hidden border transition-all duration-300 flex flex-col ${
+                    <article className={`h-full rounded-2xl overflow-hidden border transition-colors duration-300 flex flex-col ${
                       isLight 
-                        ? 'bg-white border-slate-200 shadow-sm hover:shadow-xl' 
-                        : 'bg-[#111622] border-white/10 hover:border-purple-500/50 hover:shadow-2xl'
+                        ? 'bg-[var(--surface-card)] border-black/10 shadow-sm' 
+                        : 'bg-[var(--surface-card)] border-white/10'
                     }`}>
                       
                       {/* Top Image */}
-                      <div className="h-52 sm:h-48 bg-slate-800 relative overflow-hidden p-4 flex flex-col justify-start">
+                      <div className="h-52 sm:h-48 bg-[var(--surface-raised)] relative overflow-hidden p-4 flex flex-col justify-start">
                         {post.image ? (
                           <Image
                             src={post.image}
                             alt={post.title}
                             fill
                             sizes="(max-width: 768px) 100vw, 500px"
-                            className="object-cover transition-transform duration-700 group-hover:scale-105"
+                            className="object-cover"
                           />
                         ) : (
-                          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-teal-500/20" />
+                          <div className="absolute inset-0" />
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-20 transition-opacity duration-300" />
                         
                         <div className="relative z-10 flex flex-wrap gap-2">
                           {post.categories && post.categories.length > 0 ? (
                             post.categories.slice(0, 2).map((cat) => (
                               <span
                                 key={cat}
-                                className="px-2.5 py-1 bg-black/80 backdrop-blur-md border border-white/20 rounded-md text-[9px] font-bold uppercase tracking-wider text-white"
+                                className="px-3 py-1 bg-black/80 border border-white/20 rounded-md text-xs font-medium text-white"
                               >
                                 {cat}
                               </span>
                             ))
                           ) : (
-                            <span className="px-2.5 py-1 bg-black/80 backdrop-blur-md border border-white/20 rounded-md text-[9px] font-bold uppercase tracking-wider text-white">
-                              PLAYBOOK
+                            <span className="px-3 py-1 bg-black/80 border border-white/20 rounded-md text-xs font-medium text-white">
+                              Playbook
                             </span>
                           )}
                         </div>
@@ -1875,29 +1491,29 @@ export default function ProductionHomepage({ posts }: Props) {
 
                       {/* Content */}
                       <div className="p-6 flex flex-col flex-grow">
-                        <h3 className={`font-urbanist font-black text-lg mb-2 transition-colors uppercase tracking-tight leading-snug ${
-                          isLight ? 'text-slate-900 group-hover:text-teal-700' : 'text-white group-hover:text-teal-400'
+                        <h3 className={`font-medium text-lg mb-2 transition-colors leading-snug ${
+                          isLight ? 'text-[var(--foreground)] group-hover:text-teal-700' : 'text-[var(--foreground)] group-hover:text-teal-400'
                         }`}>
                           {post.title}
                         </h3>
                         <p className={`text-xs line-clamp-3 mb-6 flex-grow font-normal leading-relaxed ${
-                          isLight ? 'text-slate-600' : 'text-slate-400'
+                          isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-muted)]'
                         }`}>
                           {post.description}
                         </p>
-                        <div className={`text-xs font-bold uppercase tracking-wider flex justify-end items-center gap-1.5 transition-colors ${
-                          isLight ? 'text-teal-700 group-hover:text-teal-800' : 'text-teal-400 group-hover:text-teal-300'
+                        <div className={`text-xs font-medium flex justify-end items-center gap-2 transition-colors ${
+                          isLight ? 'text-teal-700 group-hover:text-teal-700' : 'text-teal-400 group-hover:text-teal-400'
                         }`}>
-                          <span>READ PLAYBOOK</span>
-                          <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
+                          <span>Read playbook</span>
+                          <ArrowRight size={16} className="" />
                         </div>
                       </div>
 
                     </article>
                   </Link>
-                </m.div>
+                </div>
               ))}
-            </m.div>
+            </div>
 
           </div>
         </section>
@@ -1906,130 +1522,110 @@ export default function ProductionHomepage({ posts }: Props) {
         {/* SECTION 9: FINALE CALL TO ACTION (No "Let's Work Together" pill)         */}
         {/* ======================================================================= */}
         <section className={`py-28 px-4 sm:px-8 lg:px-12 relative overflow-hidden text-center border-b ${
-          isLight ? 'bg-slate-100/90 border-slate-200 text-slate-900' : 'bg-[#040507] border-white/10 text-white'
+          isLight ? 'bg-[var(--surface-raised)]/90 border-black/10 text-[var(--foreground)]' : 'bg-[var(--background)] border-white/10 text-[var(--foreground)]'
         }`}>
           
-          <m.div 
-            initial={{ opacity: 0, y: 35 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.7 }}
-            className="max-w-4xl mx-auto relative z-10"
-          >
-            
-            <m.div 
-              whileHover={{ scale: 1.1, rotate: 5 }}
-              transition={{ duration: 0.2 }}
-              className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 ${
-                isLight ? 'bg-teal-100 text-teal-800 border border-teal-200' : 'bg-teal-500/10 text-teal-400 border border-teal-500/20'
-              }`}
-            >
-              <Mail size={26} />
-            </m.div>
+          <div className="max-w-4xl mx-auto relative z-10">
 
-            <h2 className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-urbanist font-black uppercase tracking-[-0.03em] leading-[1.02] sm:leading-[0.98] mb-6 ${
-              isLight ? 'text-slate-900' : 'text-white'
+            <h2 className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-medium leading-[1.02] sm:leading-[0.98] mb-6 ${
+              isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'
             }`}>
-              Ready to scale <br />
-              <span className={isLight ? 'text-teal-600' : 'text-teal-400'}>your revenue?</span>
+              Ready to scale your revenue?
             </h2>
 
             <p className={`text-base sm:text-lg max-w-xl mx-auto leading-relaxed mb-12 font-normal ${
-              isLight ? 'text-slate-600' : 'text-slate-300'
+              isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-secondary)]'
             }`}>
-              Book a free 30-minute growth architecture review. We will inspect your current website, identify lead leaks, and show you where automation can save your business thousands.
+              Book a free 30-minute growth architecture review. We will inspect your current website, identify lead leaks, and show you where automation can save your business time.
             </p>
 
             {/* Direct Booking Actions */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto mb-16">
-              <m.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
+              <div className="w-full sm:w-auto">
                 <Link
                   href="/contact/"
-                  onMouseEnter={() => playSound(1080, 'sine', 0.05)}
-                  className={`w-full sm:w-auto px-8 py-4 font-bold text-xs uppercase tracking-wider rounded-full transition-all duration-200 flex items-center justify-center gap-2 group ${
+                  className={`h-12 px-6 inline-flex items-center justify-center gap-2 text-sm font-medium rounded-lg transition-colors active:scale-[0.98] ${
                     isLight 
-                      ? 'bg-teal-600 hover:bg-teal-700 text-white shadow-lg shadow-teal-600/20' 
-                      : 'bg-teal-400 hover:bg-teal-300 text-slate-950 shadow-[0_0_30px_rgba(45,212,191,0.3)]'
+                      ? 'bg-teal-700 hover:bg-teal-800 text-white' 
+                      : 'bg-[#efe9de] hover:bg-white text-[#161513]'
                   }`}
                 >
-                  <span>BOOK STRATEGY CALL</span>
-                  <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                  <span>Book strategy call</span>
+                  <ArrowRight size={16} className="" />
                 </Link>
-              </m.div>
+              </div>
 
-              <m.div whileHover={{ scale: 1.02, y: -1 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
+              <div className="w-full sm:w-auto">
                 <Link
                   href="/about/"
-                  onMouseEnter={() => playSound(720, 'triangle', 0.04)}
-                  className={`w-full sm:w-auto px-8 py-4 text-xs font-semibold uppercase tracking-wider rounded-full transition-all block text-center ${
+                  className={`h-12 px-6 inline-flex items-center justify-center text-sm font-medium rounded-lg transition-colors active:scale-[0.98] ${
                     isLight 
-                      ? 'bg-white hover:bg-slate-200 text-slate-800 border border-slate-200' 
-                      : 'bg-white/[0.04] hover:bg-white/[0.08] text-white border border-white/10'
+                      ? 'bg-[var(--surface-card)] hover:bg-[#e7e1d5] text-[var(--foreground)] border border-black/10' 
+                      : 'bg-white/[0.04] hover:bg-white/[0.08] text-[var(--foreground)] border border-white/10'
                   }`}
                 >
-                  ABOUT ALFAZ
+                  About Alfaz
                 </Link>
-              </m.div>
+              </div>
             </div>
 
             {/* Redesigned Sleek Value Card (No Clunky Double-Box) */}
-            <div className={`rounded-[2.5rem] p-7 sm:p-10 border max-w-2xl mx-auto mb-14 shadow-xl transition-all ${
+            <div className={`rounded-2xl p-7 sm:p-10 border max-w-2xl mx-auto mb-14 transition-colors ${
               isLight 
-                ? 'bg-white border-slate-200/90 shadow-[0_10px_35px_rgba(0,0,0,0.04)] text-slate-900' 
-                : 'bg-[#111622] border-white/10 shadow-[0_10px_35px_rgba(0,0,0,0.5)] text-white'
+                ? 'bg-[var(--surface-card)] border-black/10 text-[var(--foreground)]' 
+                : 'bg-[var(--surface-card)] border-white/10 text-[var(--foreground)]'
             }`}>
               <div className="text-center mb-6">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest mb-3 bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20">
-                  <Sparkles size={12} className="text-teal-600 dark:text-teal-400" />
-                  <span>Weekly Growth Blueprints</span>
+                <div className="inline-flex items-center gap-2 px-4 py-1 rounded-lg text-xs font-mono font-medium mb-3 bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20">
+                  <span>Weekly growth blueprints</span>
                 </div>
                 
-                <h3 className={`text-2xl sm:text-3xl font-urbanist font-black uppercase tracking-tight ${
-                  isLight ? 'text-slate-900' : 'text-white'
+                <h3 className={`text-2xl sm:text-3xl font-medium ${
+                  isLight ? 'text-[var(--foreground)]' : 'text-[var(--foreground)]'
                 }`}>
-                  Actionable Growth Systems in Your Inbox
+                  Actionable growth systems in your inbox
                 </h3>
                 
                 <p className={`text-xs sm:text-sm mt-2 max-w-md mx-auto leading-relaxed ${
-                  isLight ? 'text-slate-600' : 'text-slate-400'
+                  isLight ? 'text-[var(--foreground-secondary)]' : 'text-[var(--foreground-muted)]'
                 }`}>
-                  Every two weeks, I send battle-tested n8n automation blueprints, SEO architectures, and lead generation frameworks. No spam, ever.
+                  Every two weeks, I send n8n automation blueprints, SEO architectures, and lead generation frameworks. No spam, ever.
                 </p>
               </div>
 
               <NewsletterForm 
                 source="home_finale_newsletter" 
                 variant="inline"
-                buttonText="Get Free Playbooks"
-                placeholder="Enter your work email address..."
+                buttonText="Get free playbooks"
+                placeholder="Work email"
               />
 
-              <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-5 text-[11px] font-mono text-slate-400 dark:text-slate-500">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 size={13} className="text-emerald-500" />
-                  <span>Zero Spam</span>
+              <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-5 text-[11px] font-mono text-[var(--foreground-muted)] dark:text-[var(--foreground-muted)]">
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 size={16} className="text-[#16a34a]" />
+                  <span>Zero spam</span>
                 </span>
-                <span>•</span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 size={13} className="text-emerald-500" />
-                  <span>1-Click Unsubscribe</span>
+                <span>·</span>
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 size={16} className="text-[#16a34a]" />
+                  <span>1-click unsubscribe</span>
                 </span>
-                <span>•</span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 size={13} className="text-emerald-500" />
-                  <span>100% Free Forever</span>
+                <span>·</span>
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 size={16} className="text-[#16a34a]" />
+                  <span>Free</span>
                 </span>
               </div>
             </div>
 
             {/* Clean Direct Contact & Confidence Trust Bar (No Location / No Fixed Services) */}
-            <div className={`pt-10 border-t flex flex-wrap items-center justify-center gap-6 sm:gap-12 text-xs font-mono uppercase tracking-wider ${
-              isLight ? 'border-slate-200 text-slate-600' : 'border-white/10 text-slate-400'
+            <div className={`pt-10 border-t flex flex-wrap items-center justify-center gap-6 sm:gap-12 text-xs font-mono ${
+              isLight ? 'border-black/10 text-[var(--foreground-secondary)]' : 'border-white/10 text-[var(--foreground-muted)]'
             }`}>
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-slate-500 dark:text-slate-400">Direct Inquiries:</span>
-                <a href="mailto:contact@whoisalfaz.me" className={`font-bold hover:underline ${
+                <span className="w-2 h-2 rounded-full bg-[#16a34a]" />
+                <span className="text-[var(--foreground-muted)] dark:text-[var(--foreground-muted)]">Direct inquiries:</span>
+                <a href="mailto:contact@whoisalfaz.me" className={`font-medium hover:underline ${
                   isLight ? 'text-teal-700' : 'text-teal-400'
                 }`}>
                   contact@whoisalfaz.me
@@ -2037,47 +1633,19 @@ export default function ProductionHomepage({ posts }: Props) {
               </div>
 
               <div className="flex items-center gap-2">
-                <ShieldCheck size={15} className={isLight ? 'text-teal-700' : 'text-teal-400'} />
-                <span>24-Hour Response Time</span>
+                <ShieldCheck size={16} className={isLight ? 'text-teal-700' : 'text-teal-400'} />
+                <span>24-hour response time</span>
               </div>
 
               <div className="flex items-center gap-2">
-                <Sparkles size={15} className="text-amber-500" />
-                <span>Zero-Obligation Advisory</span>
+                <span>Zero-obligation advisory</span>
               </div>
             </div>
 
-          </m.div>
+          </div>
 
         </section>
 
-      </div>
-
-      {/* Floating Audio Sound Effects Toggle Pill */}
-      <div className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40">
-        <button
-          onClick={() => {
-            const next = !soundEnabled;
-            setSoundEnabled(next);
-            if (next) playSound(1080, 'sine', 0.05);
-          }}
-          className={`flex items-center gap-2 p-2 sm:px-3.5 sm:py-2 rounded-full border text-xs font-mono transition-all backdrop-blur-md shadow-lg cursor-pointer ${
-            soundEnabled
-              ? (isLight ? 'bg-white/95 text-teal-800 border-teal-200 hover:bg-white' : 'bg-slate-900/95 text-teal-300 border-teal-500/40 hover:bg-slate-900')
-              : (isLight ? 'bg-slate-100/95 text-slate-500 border-slate-300 hover:bg-slate-200' : 'bg-neutral-900/95 text-neutral-500 border-white/10 hover:bg-neutral-800')
-          }`}
-          aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
-          title={soundEnabled ? 'Sound ON (Click to mute)' : 'Sound OFF (Click to unmute)'}
-        >
-          {soundEnabled ? (
-            <Volume2 size={16} className="text-teal-500 shrink-0" />
-          ) : (
-            <VolumeX size={16} className="shrink-0" />
-          )}
-          <span className="text-[10px] uppercase font-bold tracking-wider hidden sm:inline">
-            {soundEnabled ? 'Audio ON' : 'Audio Muted'}
-          </span>
-        </button>
       </div>
 
       {/* ========================================================================= */}
