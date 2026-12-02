@@ -24,10 +24,10 @@ Specs (1080x1920, 30fps, durations exact), audio (no silence), FPMOVEMENT overla
 - **Caption layer (T1, BKP (a), T3, T4, T6, T7):** the emphasized pop-word sits too big and too low — it clips at the bottom and left/right edges. Re-render it smaller and/or higher, with a safe margin on all four edges, fully inside the 1080x1920 frame. T5 has NO caption defect — no caption fix needed there.
 - **T7:** trim the mid-sentence tail so the clip ends on "I guess you can't kill Bigfoot" (@~31.6 s); extend the 1.28x zoom (or reframe) so cinema bars do not return @~2.0 s under the SKUNK MONSTER graphic.
 
-## Letterboxing — Sheriff's call, pending
+## Letterboxing — DECIDED: WAIVED (Sheriff, 2 Dec ~21:05, on Mikey's recommendation)
 
-All 7 Foltyn clips carry source-inherited black bands (18–56% of frames). If Sheriff waives it, **T5 passes as-is** (letterboxing-only) and the other six still need the caption re-render above. If he does not waive, reframe shot-by-shot. Do the caption fixes now either way; T5 needs no work unless Sheriff says reframe.
+All 7 Foltyn clips carry source-inherited black bands (18–56% of frames). Sheriff waived it: **T5 passes as-is** (letterboxing-only, no work needed) and the other six keep the caption re-render above — no reframing on any clip. Do not zoom/crop to fill the frame; the bars stay.
 
 ## F1 — PASS, no action
 
-Only polish notes, not blockers: guide caption drops "— here's how $59 works"; $100K pricing card half-cut at right edge on screenshare frames; giant karaoke word "imagine" clipped at left edge @0.5 s (transient). Leave as-is unless re-rendering anyway. F1 posts on Sheriff's separate call, not with this fix batch.
+Only polish notes, not blockers: guide caption drops "— here's how $59 works"; $100K pricing card half-cut at right edge on screenshare frames; giant karaoke word "imagine" clipped at left edge @0.5 s (transient). Left as-is. F1 POSTED + SUBMITTED 2 Dec 20:33–20:47 (IG https://www.instagram.com/reel/Dgcxt5QTvyY/, YT https://www.youtube.com/shorts/X7jNGQC6X_k, TT https://www.tiktok.com/@clip.editt/video/7714716571729513735 — all Pending). No action needed on F1.
