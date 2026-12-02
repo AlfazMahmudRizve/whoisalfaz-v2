@@ -278,6 +278,19 @@ const nextConfig: NextConfig = {
         destination: '/blog/pinecone-serverless-vs-qdrant-vultr-latency-benchmark/',
         permanent: true,
       },
+      // Phase 3 O2 (2026-12-02): n8n multi-tenant vector schema guide merged
+      // into the multi-tenant vector search blueprint (schema sections folded
+      // into the keeper; this URL now redirects there).
+      {
+        source: '/blog/n8n-multi-tenant-vector-schema/:path*',
+        destination: '/blog/building-multi-tenant-vector-search-n8n-qdrant/',
+        permanent: true,
+      },
+      {
+        source: '/blog/n8n-multi-tenant-vector-schema',
+        destination: '/blog/building-multi-tenant-vector-search-n8n-qdrant/',
+        permanent: true,
+      },
       {
         source: '/blog/n8n-cloud-vs-self-hosted/:path*',
         destination: '/blog/what-is-n8n-by-alfaz-mahmud-rizve/',
