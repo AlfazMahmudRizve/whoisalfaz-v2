@@ -560,6 +560,28 @@ const nextConfig: NextConfig = {
         destination: '/blog/apollo-brevo-n8n-outbound-pipeline/',
         permanent: true,
       },
+      // Phase 3 O6 (2026-12-02): Apollo posts merged into the keeper
+      // /blog/apollo-n8n-outreach/ — Brevo/outbound + enrichment angles folded in.
+      {
+        source: '/blog/apollo-brevo-n8n-outbound-pipeline/:path*',
+        destination: '/blog/apollo-n8n-outreach/',
+        permanent: true,
+      },
+      {
+        source: '/blog/apollo-brevo-n8n-outbound-pipeline',
+        destination: '/blog/apollo-n8n-outreach/',
+        permanent: true,
+      },
+      {
+        source: '/blog/n8n-apollo-lead-enrichment-pipeline/:path*',
+        destination: '/blog/apollo-n8n-outreach/',
+        permanent: true,
+      },
+      {
+        source: '/blog/n8n-apollo-lead-enrichment-pipeline',
+        destination: '/blog/apollo-n8n-outreach/',
+        permanent: true,
+      },
       {
         source: '/blog/aisdr-vs-human-sdr-unit-economics-benchmark/:path*',
         destination: '/blog/aisdr-vs-human-sdr-performance-teardown/',
