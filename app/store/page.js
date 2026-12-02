@@ -432,96 +432,200 @@ export default async function StorePage({ searchParams }) {
                     </section>
                 </div>
             ) : (
-                /* ═══════════════════════════════════════════════════════ */
-                /* PUBLIC COMING SOON / GATED PORTAL MODE                  */
-                /* ═══════════════════════════════════════════════════════ */
-                <div className="max-w-4xl mx-auto px-6 text-center mt-6 md:mt-12 space-y-12">
-                    <div className="bg-white dark:bg-[#0c0c0c] border border-slate-200 dark:border-white/10 rounded-[2.5rem] p-8 md:p-14 shadow-2xl relative overflow-hidden backdrop-blur-2xl">
-                        {/* Subtle ambient lighting */}
-                        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-teal-500/15 via-purple-500/10 to-amber-500/10 rounded-full blur-3xl pointer-events-none -translate-y-1/3 translate-x-1/3" />
-                        <div className="absolute bottom-0 left-0 w-72 h-72 bg-teal-500/10 rounded-full blur-3xl pointer-events-none translate-y-1/3 -translate-x-1/3" />
+                <div className="max-w-4xl mx-auto px-6 space-y-16">
+                    {/* §1 — INTRO */}
+                    <section className="space-y-5">
+                        <h1 className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white uppercase tracking-tight leading-none">
+                            Vault
+                        </h1>
+                        <p className="text-slate-600 dark:text-slate-300 text-base md:text-lg leading-relaxed">
+                            The Vault is the store for whoisalfaz.me. It holds three things: 18 n8n workflow blueprints you can import and run yourself, 6 turnkey web platforms you can buy with full source code, and done-for-you automation and development services.
+                        </p>
+                        <p className="text-slate-600 dark:text-slate-300 text-base md:text-lg leading-relaxed">
+                            Access is currently on a waitlist while commercial licensing and live sandbox environments are finished. Join the list below and you will be emailed when a batch opens. Nothing on this page is a subscription: the blueprints and platforms are one-off purchases, and you own the code you buy.
+                        </p>
+                    </section>
 
-                        <div className="relative z-10 space-y-8">
-                            {/* Icon & Status Pill */}
-                            <div className="flex flex-col items-center gap-4">
-                                <div className="w-16 h-16 rounded-2xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-600 dark:text-teal-400 shadow-inner">
-                                    <Lock size={28} />
-                                </div>
-
-                                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-mono uppercase tracking-widest">
-                                    <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                                    VAULT // COMING SOON
-                                </div>
-                            </div>
-
-                            {/* Headline */}
-                            <div className="space-y-4 max-w-2xl mx-auto">
-                                <h1 className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white uppercase tracking-tight leading-none">
-                                    Vault
-                                </h1>
-                                <p className="text-slate-600 dark:text-slate-400 text-base md:text-lg leading-relaxed">
-                                    Curated turnkey web platforms, flagship concept builds, and battle-tested n8n automation blueprints. Access is currently in private staging while commercial licensing frameworks and live sandbox environments undergo final calibration.
+                    {/* §2 — WHAT IS IN THE VAULT */}
+                    <section className="space-y-5">
+                        <h2 className="text-2xl md:text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
+                            What is in the Vault
+                        </h2>
+                        <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                            There are three tiers, and they solve different problems.
+                        </p>
+                        <div className="space-y-4">
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Tier 1 — n8n workflow blueprints</h3>
+                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    18 workflow files for n8n. Each one is a JSON file you import into your own n8n instance. They cover AI and RAG pipelines, outbound prospecting, inbound lead capture, and RevOps reporting. Prices are $19 or $49 per workflow, or $149 for all 18 as one bundle.
                                 </p>
                             </div>
-
-                            {/* Waitlist Form */}
-                            <div className="w-full max-w-md mx-auto space-y-3 pt-2">
-                                <NewsletterForm source="vault_waitlist" />
-                                <p className="text-[11px] font-mono text-slate-400 uppercase tracking-widest">
-                                    Enter your email for priority batch deployment notification
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Tier 2 — Turnkey web platforms</h3>
+                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    6 finished web applications, built as concept builds and demos on this site. Each one comes with the full repository, the database schema, and deployment to your own accounts. Prices run from $950 to $2,200, depending on the platform.
                                 </p>
                             </div>
-
-                            {/* Teaser Feature Cards */}
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-8 border-t border-slate-200/80 dark:border-white/10 text-left">
-                                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
-                                    <div className="w-8 h-8 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
-                                        <Cpu size={16} />
-                                    </div>
-                                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                                        Turnkey Web Platforms
-                                    </h3>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                                        Full-stack systems (Heaven Atelier, Urban Cafe OS, Veloryc, Spectre 3D, CashOps, CareerOps) with full source rights &amp; deployment.
-                                    </p>
-                                </div>
-
-                                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
-                                    <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                                        <Zap size={16} />
-                                    </div>
-                                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                                        18 n8n Blueprints
-                                    </h3>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                                        Production-verified workflow JSON files for AI RAG, autonomous outreach, and self-healing RevOps telemetry.
-                                    </p>
-                                </div>
-
-                                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
-                                    <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-                                        <ShieldCheck size={16} />
-                                    </div>
-                                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                                        Zero Platform Rent
-                                    </h3>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                                        Direct code ownership. Deploy on your own Vercel, Supabase, and self-hosted n8n infrastructure without monthly vendor fees.
-                                    </p>
-                                </div>
-                            </div>
-
-                            {/* Footer Links */}
-                            <div className="pt-6 border-t border-slate-200/60 dark:border-white/5 flex items-center justify-center text-xs font-medium text-slate-500 dark:text-slate-400">
-                                <Link 
-                                    href="/" 
-                                    className="hover:text-teal-600 dark:hover:text-white transition-colors uppercase tracking-wider font-bold"
-                                >
-                                    ← Back to Homepage
-                                </Link>
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Tier 3 — Done-for-you services</h3>
+                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Custom n8n builds, growth consulting, and custom full-stack applications, priced separately. These are for work that does not fit a fixed template.
+                                </p>
                             </div>
                         </div>
-                    </div>
+                    </section>
+
+                    {/* §3 — THE 6 TURNKEY PLATFORMS */}
+                    <section className="space-y-6">
+                        <h2 className="text-2xl md:text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
+                            The 6 turnkey platforms
+                        </h2>
+                        <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Each platform below lists what it is, who it fits, what you get, the price, and the delivery time stated in the Vault catalogue. Every platform purchase includes the same four things: the full Git repository with no vendor lock-in, the PostgreSQL / Supabase schema with migrations and row-level security, white-glove deployment to your Vercel or Cloudflare account (DNS, SSL, environment secrets included), and a 30-day warranty with a 1-on-1 handover walkthrough. There is no monthly platform fee — you deploy on your own infrastructure.
+                        </p>
+                        <div className="space-y-6">
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Heaven Atelier — $1,850, 3–5 business days</h3>
+                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    A luxury interior and bespoke furniture studio site with an interactive timber and material lens, a consultation tray that dispatches over WhatsApp, and a production and fabrication CMS with payment reconciliation. Built with React 19, Tailwind CSS, and Supabase. Best for luxury ateliers, bespoke furniture makers, architectural joineries, and high-end design studios.
+                                </p>
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Urban Harvest Cafe — $1,400, 2–4 business days</h3>
+                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    A kitchen operating system and real-time food ordering PWA for solo cafe operations. It has hands-free voice order reading, Supabase Realtime kitchen dispatch with a 5-second polling fallback, Telegram order alerts, and menu, seat, and branding setup. Built with Next.js 14, TypeScript, and Zustand. Best for artisan cafes, cloud kitchens, bakeries, and fast-casual restaurant operators.
+                                </p>
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Veloryc — $1,650, 3–5 business days</h3>
+                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    A headless e-commerce storefront for premium skincare, with guest checkout, a headless command center for live order dispatch, a conversion-focused cart drawer, and dynamic product recommendations. Built with Next.js App Router and Supabase, with Edge Functions. Best for DTC skincare, cosmetic brands, boutique fashion, and luxury consumer goods.
+                                </p>
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Spectre — $2,200, 4–6 business days</h3>
+                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    An interactive 3D product showcase built with React Three Fiber and Three.js, with an exploded-view 3D disassembly, a progressive buffering engine that holds 60FPS scrolling, and mobile touch controls with a WebGL fallback. Best for consumer electronics, industrial hardware, luxury watches, and 3D product showcases.
+                                </p>
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">CashOps — $1,250, 2–4 business days</h3>
+                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    A personal finance and revenue telemetry dashboard with optimistic balance updates, a bulk CSV parser with schema validation, a multi-account transaction ledger in Supabase, and monthly reconciliation with cashflow projection. Built with Next.js, Server Actions, and Recharts. Best for founders, freelance consultants, agencies, and fintech telemetry dashboards.
+                                </p>
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">CareerOps — $950, 2–3 business days</h3>
+                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    A privacy-first AI career and resume tool. It parses resumes in the browser with no personal data retained, generates role-match dossiers through a webhook-driven n8n workflow, and exports PDFs with configurable scoring. Built with Next.js and TypeScript plus an n8n orchestration workflow. Best for recruiting agencies, career coaches, university portals, and HR tech startups.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* §4 — THE 18 N8N BLUEPRINTS */}
+                    <section className="space-y-6">
+                        <h2 className="text-2xl md:text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
+                            The 18 n8n blueprints
+                        </h2>
+                        <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                            All 18 are workflow JSON files for n8n, sold through Whop checkout. Each one lists the tools it connects to, so you can check before buying whether you already have the accounts it needs. You need your own n8n instance (self-hosted or cloud) and accounts for the third-party tools in each workflow; the workflow file itself is the product.
+                        </p>
+                        <div className="space-y-5">
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">AI and RAG — 5 workflows, $49 each</h3>
+                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    AI Lead Enrichment Pipeline (Apollo.io, OpenAI, HubSpot, Slack — enriches and scores B2B leads); RAG Knowledge Base Blueprint (Pinecone or Qdrant, OpenAI — semantic search and retrieval); Voice AI Sales Agent (Twilio, ElevenLabs, Google Calendar — a voice receptionist that qualifies leads and books appointments); n8n AI Agent Nodes &amp; Memory Buffer (OpenAI, Pinecone, Tavily — stateful multi-agent planning with memory windows); AdCreative.ai Automated Graphic Pipeline (AdCreative.ai, Airtable, Google Drive — automated banner ad design).
+                                </p>
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Outbound — 4 workflows</h3>
+                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Autonomous Cold Email Machine, $49 (Smartlead, Instantly, Apollo.io — automated cold email sequences); Outbound LinkedIn Prospecting, $49 (LinkedIn API, Apollo.io — connection invites and message sequences with warming throttles); Multi-Step AI Outreach Agent, $49 (OpenAI, Brevo — multi-step outreach with reply sentiment analysis); Apollo-to-Brevo CRM Sync, $19 (Apollo.io, Brevo — keeps prospecting lists and campaigns in sync).
+                                </p>
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Inbound — 3 workflows, $19 each</h3>
+                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    ManyChat Async Webhook Queue (ManyChat, webhooks — a high-throughput queue for traffic spikes); ManyChat WhatsApp Lead Capture (WhatsApp, ManyChat, Slack — lead capture, scoring, and alerts); ManyChat Instagram DM Funnel (ManyChat, Instagram DM — comment-to-message triggers, lead magnet delivery, and CRM logging).
+                                </p>
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">RevOps — 6 workflows</h3>
+                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    Self-Healing Error Handler, $49 (Slack and Discord webhooks — catches failed executions, logs them, alerts, and retries); monday.com RevOps Recipes, $19 (12 blueprints for lead onboarding, assignments, and deal logging); Databox RevOps Dashboard Pipeline, $19 (Databox, monday.com — pipeline velocity and deal values to dashboards); Trainual SOP Documenting Engine, $19 (Trainual, monday.com — documents workflows into training SOPs as you deploy them); Brevo CRM Automation Playbook, $19 (Brevo — campaigns and transactional list management); Living Operations Manual Sync, $19 (Trainual, monday.com — keeps manuals, wikis, and SOP portals in sync).
+                                </p>
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">The bundle — $149</h3>
+                                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    The 30-Day Automation Master Bundle includes all 18 workflows, plus private Discord community access, a 12-month guarantee, and lifetime updates. Bought separately, the 18 workflows cost $612 (nine at $49 and nine at $19), so the bundle saves $463 against the single prices.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* §5 — DONE-FOR-YOU SERVICES */}
+                    <section className="space-y-5">
+                        <h2 className="text-2xl md:text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
+                            Done-for-you services
+                        </h2>
+                        <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                            If a fixed template does not fit, there are three services. Custom Workflow Automation starts at $750: end-to-end n8n builds for your revenue stack. Strategy &amp; Growth Consulting is $200 an hour: process mapping, bottleneck finding, and an automation roadmap. Custom Full-Stack Applications start at $2,500: bespoke web applications, internal portals, and client dashboards built with Next.js, Supabase, and Vercel. Each service has its own page under /services/.
+                        </p>
+                        <div className="flex flex-wrap gap-3">
+                            {services.map((s) => (
+                                <Link
+                                    key={s.title}
+                                    href={s.slug}
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-white dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 transition-all"
+                                >
+                                    {s.title} — {s.price} <ArrowRight size={13} />
+                                </Link>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* §6 — HOW BUYING WORKS */}
+                    <section className="space-y-5">
+                        <h2 className="text-2xl md:text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
+                            How buying works, and what to expect
+                        </h2>
+                        <ol className="list-decimal list-inside space-y-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+                            <li>Join the waitlist below with your email. You will be notified when the Vault opens for your batch.</li>
+                            <li>When it opens, you buy a blueprint or a platform through checkout. Blueprints are delivered as workflow files; platforms are handed over as a repository transfer with deployment to your accounts.</li>
+                            <li>You deploy on your own infrastructure — your Vercel, Supabase, and n8n accounts. There is no monthly fee to the Vault after purchase.</li>
+                            <li>Platform purchases include a 30-day warranty and a handover walkthrough. Blueprint purchases include lifetime updates when bought as the bundle.</li>
+                        </ol>
+                        <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Two honest notes. First, the platforms started as concept builds and demos on this site; they are offered as turnkey code, not as software with an uptime promise. Second, the workflows connect to third-party tools with their own pricing — n8n, OpenAI, Apollo.io, Brevo, and the rest are not included in the workflow price, and you will need accounts with them where a workflow uses them.
+                        </p>
+                    </section>
+
+                    {/* WAITLIST — kept as-is */}
+                    <section className="space-y-4 border-t border-slate-200 dark:border-white/10 pt-10">
+                        <h2 className="text-2xl md:text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
+                            Join the waitlist
+                        </h2>
+                        <div className="w-full max-w-md space-y-3">
+                            <NewsletterForm source="vault_waitlist" />
+                            <p className="text-[11px] font-mono text-slate-400 uppercase tracking-widest">
+                                Enter your email for priority batch deployment notification
+                            </p>
+                        </div>
+                        <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Join the waitlist and you will be emailed when the next batch opens.
+                        </p>
+                        <div className="pt-4">
+                            <Link
+                                href="/"
+                                className="hover:text-teal-600 dark:hover:text-white transition-colors uppercase tracking-wider font-bold text-xs text-slate-500 dark:text-slate-400"
+                            >
+                                ← Back to Homepage
+                            </Link>
+                        </div>
+                    </section>
                 </div>
             )}
         </main>
