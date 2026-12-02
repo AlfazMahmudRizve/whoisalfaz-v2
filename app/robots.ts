@@ -12,9 +12,13 @@ export default function robots(): MetadataRoute.Robots {
     return {
         rules: [
             // Default rule for all web search engine crawlers
+            // Semrush D1 fix (2026-12-02): targeted Allow for /_next/image/ so
+            // Googlebot can fetch /_next/image/?url=... despite Disallow: /*?*.
+            // Longest-match wins, so this Allow beats /*?* for image URLs only.
+            // Do NOT lift /*?* wholesale and do NOT add Disallow: /_next/.
             {
                 userAgent: '*',
-                allow: '/',
+                allow: ['/', '/_next/image/'],
                 disallow: privateDisallows,
             },
 
