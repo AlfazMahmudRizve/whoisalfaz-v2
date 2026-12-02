@@ -301,6 +301,18 @@ const nextConfig: NextConfig = {
         destination: '/blog/what-is-n8n-by-alfaz-mahmud-rizve/',
         permanent: true,
       },
+      // Phase 3 (O7, 2026-12-02): lead-enrichment-with-n8n merged into the
+      // waterfall data enrichment pipeline guide (folded content kept there).
+      {
+        source: '/blog/lead-enrichment-with-n8n/:path*',
+        destination: '/blog/waterfall-data-enrichment-pipeline-n8n-guide/',
+        permanent: true,
+      },
+      {
+        source: '/blog/lead-enrichment-with-n8n',
+        destination: '/blog/waterfall-data-enrichment-pipeline-n8n-guide/',
+        permanent: true,
+      },
       {
         source: '/blog/outstanding-ideas-for-youtube-shorts',
         destination: '/blog/automated-youtube-shorts-generator/',
@@ -558,28 +570,6 @@ const nextConfig: NextConfig = {
       {
         source: '/blog/apollo-to-brevo-n8n-pipeline-guide',
         destination: '/blog/apollo-brevo-n8n-outbound-pipeline/',
-        permanent: true,
-      },
-      // Phase 3 O6 (2026-12-02): Apollo posts merged into the keeper
-      // /blog/apollo-n8n-outreach/ — Brevo/outbound + enrichment angles folded in.
-      {
-        source: '/blog/apollo-brevo-n8n-outbound-pipeline/:path*',
-        destination: '/blog/apollo-n8n-outreach/',
-        permanent: true,
-      },
-      {
-        source: '/blog/apollo-brevo-n8n-outbound-pipeline',
-        destination: '/blog/apollo-n8n-outreach/',
-        permanent: true,
-      },
-      {
-        source: '/blog/n8n-apollo-lead-enrichment-pipeline/:path*',
-        destination: '/blog/apollo-n8n-outreach/',
-        permanent: true,
-      },
-      {
-        source: '/blog/n8n-apollo-lead-enrichment-pipeline',
-        destination: '/blog/apollo-n8n-outreach/',
         permanent: true,
       },
       {
