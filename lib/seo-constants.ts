@@ -11,7 +11,7 @@ export const CANONICAL_OVERRIDES: Record<string, string> = {
   'self-hosted-qdrant-cluster-vultr-docker-sop': 'https://whoisalfaz.me/blog/the-ultimate-2026-self-hosted-ai-stack-vultr-qdrant-dify-n8n/',
   'n8n-ai-agent-memory-persistence-qdrant-vector-store': 'https://whoisalfaz.me/blog/n8n-vector-store-memory-management-production-guide/',
   // Deep-audit Phase 2 consolidations (2026-09-25): Apollo-Brevo + AiSDR pairs
-  'apollo-to-brevo-n8n-pipeline-guide': 'https://whoisalfaz.me/blog/apollo-brevo-n8n-outbound-pipeline/',
+  'apollo-to-brevo-n8n-pipeline-guide': 'https://whoisalfaz.me/blog/apollo-n8n-outreach/',
   'aisdr-vs-human-sdr-unit-economics-benchmark': 'https://whoisalfaz.me/blog/aisdr-vs-human-sdr-performance-teardown/',
   // Cannibalisation cleanup (2026-11-29): redirected duplicates that were
   // missing here, so the sitemap kept listing them. The Stripe and CRAG

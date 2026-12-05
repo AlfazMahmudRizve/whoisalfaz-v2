@@ -564,12 +564,12 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/blog/apollo-to-brevo-n8n-pipeline-guide/:path*',
-        destination: '/blog/apollo-brevo-n8n-outbound-pipeline/',
+        destination: '/blog/apollo-n8n-outreach/',
         permanent: true,
       },
       {
         source: '/blog/apollo-to-brevo-n8n-pipeline-guide',
-        destination: '/blog/apollo-brevo-n8n-outbound-pipeline/',
+        destination: '/blog/apollo-n8n-outreach/',
         permanent: true,
       },
       // Phase 3 O6 (2026-12-02): Apollo posts merged into the keeper
