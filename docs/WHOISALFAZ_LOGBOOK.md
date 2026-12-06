@@ -63,3 +63,12 @@
   - **Avatar & Persona:** Official grey-suit profile photo uploaded by Alfaz, rendering on profile and live answers.
   - **Answers Live:** 2 high-authority Q&A answers published.
   - **Strict Policy Note:** 2 consecutive answers contain outbound links. Next 4 answers must be pure zero-link answers to maintain the strict 5:1 anti-spam ratio.
+
+---
+
+## 4. Content Publishes (2026-12-06)
+
+* **n8n 3.0 stable review published (`https://whoisalfaz.me/blog/n8n-3-stable-review/`):**
+  - **Title:** "n8n 3.0 stable is out — what changed for your workflows" (55 chars). Sanity doc `post-n8n-3-stable-review`, QA PASS 6 Dec (facts verified live, links 200, disclosure present, no banned words).
+  - **Cover:** Generated + uploaded to Sanity as the post's `image` field.
+  - **Publish route:** Sanity publish by Mikey, Vercel rebuild triggered by a push to `main` (GitHub connector, Sheriff-approved per push) — Draken rebuild not needed for this one.
