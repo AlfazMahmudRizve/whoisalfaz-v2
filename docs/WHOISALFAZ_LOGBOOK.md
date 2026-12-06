@@ -72,3 +72,8 @@
   - **Title:** "n8n 3.0 stable is out — what changed for your workflows" (55 chars). Sanity doc `post-n8n-3-stable-review`, QA PASS 6 Dec (facts verified live, links 200, disclosure present, no banned words).
   - **Cover:** Generated + uploaded to Sanity as the post's `image` field.
   - **Publish route:** Sanity publish by Mikey, Vercel rebuild triggered by a push to `main` (GitHub connector, Sheriff-approved per push) — Draken rebuild not needed for this one.
+
+* **Fix 3 revalidation + earned-links data post build trigger (6 Dec 2026, ~21:35 +06):**
+  - **Purpose:** one Vercel rebuild to make two Sanity changes live — the Fix 3 retagging (30 posts, categories to 10/8/8/6/7/7) and the earned-links data post (slug sitemap-status-check-135-urls-all-200, in Sanity since 4 Dec, still 404). Both need a fresh build; this push triggers it via the proven GitHub route (Sheriff-approved per push).
+  - **Draken fixes verified live by Mikey 6 Dec evening (commit b9da0bf):** Fix 4c Apollo redirect — single 308 hop to /blog/apollo-n8n-outreach/ (200); Fix 5 sitemap lastmod — genuine per-route dates, no bulk stamp; Fix 6a footer aria-labels — present in live homepage HTML (Facebook, Instagram, LinkedIn, YouTube).
+  - **Still open:** Fix 4a n8n-cloud redirect target (Zoro assessing remove vs retarget — Sheriff decides); Fix 6b H1s (Zoro body check + staged Sanity mutation, then Draken template edit); homepage patch (applies after live category counts verify 10/8/8/6/7/7); earned-links sends (Gabe first) once the data post returns 200.
