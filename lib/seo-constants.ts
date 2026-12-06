@@ -20,14 +20,13 @@ export const CANONICAL_OVERRIDES: Record<string, string> = {
   'what-stripe-takes-from-100-payment': 'https://whoisalfaz.me/blog/how-stripe-quietly-takes-more-fees-than-advertised/',
   'corrective-rag-crag-n8n-blueprint': 'https://whoisalfaz.me/blog/corrective-rag-crag-blueprint-n8n-tavily-fallback/',
   'pinecone-namespaces-vs-qdrant-payload-filters-comparison': 'https://whoisalfaz.me/blog/pinecone-serverless-vs-qdrant-vultr-latency-benchmark/',
-  // Semrush C1 fix (2026-12-02): Phase 3 merges (O2/O6/O7) + older n8n-cloud
-  // merge — folded slugs that 308 to keepers; without these entries the
-  // sitemap kept listing them as live URLs.
+  // Semrush C1 fix (2026-12-02): Phase 3 merges (O2/O6/O7) — folded slugs
+  // that 308 to keepers; without these entries the sitemap kept listing
+  // them as live URLs.
   'n8n-multi-tenant-vector-schema': 'https://whoisalfaz.me/blog/building-multi-tenant-vector-search-n8n-qdrant/',
   'n8n-apollo-lead-enrichment-pipeline': 'https://whoisalfaz.me/blog/apollo-n8n-outreach/',
   'apollo-brevo-n8n-outbound-pipeline': 'https://whoisalfaz.me/blog/apollo-n8n-outreach/',
   'lead-enrichment-with-n8n': 'https://whoisalfaz.me/blog/waterfall-data-enrichment-pipeline-n8n-guide/',
-  'n8n-cloud-vs-self-hosted': 'https://whoisalfaz.me/blog/what-is-n8n-by-alfaz-mahmud-rizve/',
 };
 
 export const NON_CANONICAL_SLUGS = new Set(Object.keys(CANONICAL_OVERRIDES));

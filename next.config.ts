@@ -291,16 +291,6 @@ const nextConfig: NextConfig = {
         destination: '/blog/building-multi-tenant-vector-search-n8n-qdrant/',
         permanent: true,
       },
-      {
-        source: '/blog/n8n-cloud-vs-self-hosted/:path*',
-        destination: '/blog/what-is-n8n-by-alfaz-mahmud-rizve/',
-        permanent: true,
-      },
-      {
-        source: '/blog/n8n-cloud-vs-self-hosted',
-        destination: '/blog/what-is-n8n-by-alfaz-mahmud-rizve/',
-        permanent: true,
-      },
       // Phase 3 (O7, 2026-12-02): lead-enrichment-with-n8n merged into the
       // waterfall data enrichment pipeline guide (folded content kept there).
       {
