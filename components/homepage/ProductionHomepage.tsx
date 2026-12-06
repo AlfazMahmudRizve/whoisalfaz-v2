@@ -35,8 +35,15 @@ interface Post {
   categories?: string[];
 }
 
+interface Category {
+  name: string;
+  slug: { current: string };
+  count?: number | string;
+}
+
 interface Props {
   posts: Post[];
+  categories?: Category[];
 }
 
 // Framer Motion Animation Variants
@@ -144,7 +151,7 @@ const TECH_PARTNERS: TechPartner[] = [
   },
 ];
 
-export default function ProductionHomepage({ posts }: Props) {
+export default function ProductionHomepage({ posts, categories }: Props) {
   const { theme, resolvedTheme } = useTheme();
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -1885,6 +1892,34 @@ export default function ProductionHomepage({ posts }: Props) {
                 </m.div>
               ))}
             </m.div>
+
+            {/* Browse by topic - category links (Fix 3, staged 4 Dec 2026) */}
+            {categories && categories.length > 0 && (
+              <div className="mt-12 flex flex-wrap items-center gap-3">
+                <span className={`text-xs font-bold uppercase tracking-wider ${
+                  isLight ? 'text-slate-500' : 'text-slate-400'
+                }`}>
+                  Browse by topic:
+                </span>
+                {categories
+                  .filter((cat) => cat.slug?.current && cat.slug.current !== 'learn-automation-in-30-days' && (typeof cat.count !== 'number' || cat.count > 0))
+                  .map((cat) => (
+                    <Link
+                      key={cat.slug.current}
+                      href={`/blog/category/${cat.slug.current}/`}
+                      prefetch={false}
+                      className={`px-3.5 py-2 rounded-full border text-xs font-bold transition-colors ${
+                        isLight
+                          ? 'border-slate-300 text-slate-700 hover:border-teal-600 hover:text-teal-700'
+                          : 'border-white/15 text-slate-300 hover:border-teal-400 hover:text-teal-400'
+                      }`}
+                    >
+                      {cat.name}
+                      {typeof cat.count === 'number' ? ` (${cat.count})` : ''}
+                    </Link>
+                  ))}
+              </div>
+            )}
 
           </div>
         </section>

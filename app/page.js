@@ -1,4 +1,4 @@
-import { getSanityPosts } from '@/lib/sanity.client';
+import { getSanityPosts, getSanityCategories } from '@/lib/sanity.client';
 import ProductionHomepage from '@/components/homepage/ProductionHomepage';
 
 export const metadata = {
@@ -25,11 +25,18 @@ export const metadata = {
 
 export default async function Home() {
   let posts = [];
+  let categories = [];
   try {
     posts = await getSanityPosts();
   } catch (err) {
     console.error('Failed to fetch Sanity posts for homepage:', err);
     posts = [];
+  }
+  try {
+    categories = await getSanityCategories();
+  } catch (err) {
+    console.error('Failed to fetch Sanity categories for homepage:', err);
+    categories = [];
   }
 
   const homeFaqSchema = {
@@ -129,7 +136,7 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
       />
 
-      <ProductionHomepage posts={posts || []} />
+      <ProductionHomepage posts={posts || []} categories={categories || []} />
     </>
   );
 }
