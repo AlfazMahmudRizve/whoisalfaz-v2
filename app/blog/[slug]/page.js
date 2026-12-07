@@ -287,7 +287,7 @@ export default async function Post({ params }) {
             </div>
 
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white mb-8 leading-[1.1] tracking-tight uppercase text-balance">
-              {post.seoTitle || post.title}
+              {post.title}
             </h1>
 
             {/* Author & Meta Grid */}
