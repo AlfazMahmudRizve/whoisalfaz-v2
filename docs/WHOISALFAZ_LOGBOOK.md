@@ -77,3 +77,18 @@
   - **Purpose:** one Vercel rebuild to make two Sanity changes live — the Fix 3 retagging (30 posts, categories to 10/8/8/6/7/7) and the earned-links data post (slug sitemap-status-check-135-urls-all-200, in Sanity since 4 Dec, still 404). Both need a fresh build; this push triggers it via the proven GitHub route (Sheriff-approved per push).
   - **Draken fixes verified live by Mikey 6 Dec evening (commit b9da0bf):** Fix 4c Apollo redirect — single 308 hop to /blog/apollo-n8n-outreach/ (200); Fix 5 sitemap lastmod — genuine per-route dates, no bulk stamp; Fix 6a footer aria-labels — present in live homepage HTML (Facebook, Instagram, LinkedIn, YouTube).
   - **Still open:** Fix 4a n8n-cloud redirect target (Zoro assessing remove vs retarget — Sheriff decides); Fix 6b H1s (Zoro body check + staged Sanity mutation, then Draken template edit); homepage patch (applies after live category counts verify 10/8/8/6/7/7); earned-links sends (Gabe first) once the data post returns 200.
+
+---
+
+## 5. Weekly audit #1 edits live via rebuild (2026-12-08)
+
+* **Purpose:** one Vercel rebuild to make 11 staged Sanity edits live — 5 title/meta fixes from weekly audit #1 (6 Dec) plus 6 content updates + internal links from the audit follow-up (8 Dec). Draken is off and holds the revalidation secret, so this push triggers the rebuild instead of a revalidation, via the proven GitHub route (Sheriff-approved per push).
+* **Title/meta fixes (Sanity txn k65RCwneGCK1WQ0HWoXcI9, 6 Dec, staged until this rebuild):** ManyChat pricing ("ManyChat Pricing 2026: Pro from $29/mo Annual"), AI traffic in GA4, December core update (neutral copy), Dify export guide, CashOps (meta drops "zero-latency"). /audit/ title/meta NOT included — no Sanity post exists for /audit/; that is a code change for Draken.
+* **Content updates + internal links (8 Dec, staged until this rebuild):**
+  - Screaming Frog alternatives — "Best for — at a glance" verdict box at top; comparison matrix completed to 7 tools (SEOptimer, Spotibo, Google Search Console added); three pairwise H3s (Frog vs Ahrefs Webmaster Tools, vs SEOptimer, vs Spotibo). Spotibo free corrected 500 → 300 URLs/month in three places (live pricing page: 300/month, 100/project, 3 projects).
+  - GA4 AI traffic — per-assistant H2s (Gemini, Claude, Perplexity, Grok); "How to track AI traffic in GA4 in 4 steps" H2. Transica regex already present verbatim, verified against the live guide, left untouched.
+  - Stripe fees — direct-answer H2 "How much does Stripe charge per transaction?" (2.9% + $0.30 US domestic); refund-fee H3 (Stripe keeps the original fee since April 2020); tracking-payments FAQ (no fee for tracking; only optional Sigma sync from $65/month); "How to lower Stripe fees" H2 (volume discounts via Custom package only, no percentage published).
+  - ManyChat pricing — cross-link to the alternatives page in the FAQ. Alternatives page already has a full GoHighLevel section; Dify vs n8n posts already link to the export guide.
+  - Internal links — November core-update post links forward to the December post; December core-update post links to the GA4 post.
+* **Held:** December core-update status line — no direct read of Google's Search Status Dashboard could be completed, so no status claim was added. CashOps page held (cause of impression fall unknown). New note: Google released a separate December 2026 spam update on 8 Dec 08:29 UTC (rollout up to a week) — different from the core update.
+* **Verification:** QA + reviewer approved all six edits before staging; every new claim traced to a named live source.
