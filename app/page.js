@@ -11,12 +11,21 @@ export const metadata = {
     siteName: 'Alfaz Mahmud Rizve',
     locale: 'en_US',
     type: 'website',
+    images: [
+      {
+        url: '/featured-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Alfaz Mahmud Rizve - GTM & RevOps Architect',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: "Alfaz Mahmud Rizve | GTM & RevOps Architect",
     description: "I engineer autonomous revenue engines — bridging SEO, high-speed Next.js web applications, and self-healing n8n RevOps pipelines for scaling brands.",
     creator: '@whois_alfaz',
+    images: ['/featured-image.png'],
   },
   alternates: {
     canonical: 'https://whoisalfaz.me',
