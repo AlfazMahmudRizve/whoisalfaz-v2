@@ -92,3 +92,13 @@
   - Internal links — November core-update post links forward to the December post; December core-update post links to the GA4 post.
 * **Held:** December core-update status line — no direct read of Google's Search Status Dashboard could be completed, so no status claim was added. CashOps page held (cause of impression fall unknown). New note: Google released a separate December 2026 spam update on 8 Dec 08:29 UTC (rollout up to a week) — different from the core update.
 * **Verification:** QA + reviewer approved all six edits before staging; every new claim traced to a named live source.
+
+---
+
+## 6. Reachlee section in ManyChat Alternatives guide (2026-12-10)
+
+* **Purpose:** one Vercel rebuild to make the staged Sanity edit live — the new Reachlee entry in the Best ManyChat Alternatives guide. The Sanity write is done; the live page picks it up only after this rebuild (no revalidation secret available to Zoro).
+* **Sanity edit (txn 1VvRRsuhdmih6iNZ9S2TaC, 10 Dec, QA PASS):** guide "Best ManyChat Alternatives [2026]: Top Chatbots Ranked" (slug manychat-alternatives-2026-top-tools-by-use-case, doc post-manychat-alternatives-2026-top-tools-by-use-case) — new entry 4. Reachlee after InstantDM in "Best ManyChat Alternatives for Instagram DM Automation", plus one Final Verdict table row directly under Chatfuel ("Instagram DM Automation (flat price)" | Reachlee | Flat $9/mo Pro, unlimited DMs, no per-contact billing | Free / $9/mo). 8 lines added, 0 removed; no other field changed.
+* **Link:** plain https://reachlee.co, dofollow. No rel="sponsored", nofollow, /go/, or affiliate link. Affiliate dropped entirely (Sheriff/Mikey decision, 10 Dec) — a link swap means a dofollow link.
+* **Link swap:** Tushar Kapil (Reachlee founder) accepted 10 Dec. Once the section is verified live, Sheriff sends him the link and he adds ours to reachlee.co/for/agencies/ (copy about automating agency workflows, pointing at the 30 Days of n8n series). Sponsored guide declined by Tushar — not re-pitched.
+* **Still owed after this push:** live verification (curl 200, Reachlee section + plain dofollow link + verdict row present), then the email draft to Tushar for Sheriff to send, then verification of Reachlee's return link when it lands.
