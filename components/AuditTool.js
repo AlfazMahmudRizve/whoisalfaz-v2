@@ -205,7 +205,7 @@ export default function AuditTool() {
   return (
     <div className="grid lg:grid-cols-[1fr_1.3fr] gap-8 items-start w-full transition-colors duration-300">
       {/* LEFT COLUMN: FORM */}
-      <div className="w-full lg:sticky lg:top-28 bg-white/70 dark:bg-[#1e293b]/40 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-3xl md:rounded-[2.5rem] p-5 sm:p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.3)] relative overflow-hidden group transition-all duration-300 hover:shadow-[0_20px_60px_rgba(0,0,0,0.06)] dark:hover:shadow-[0_20px_60px_rgba(0,0,0,0.4)] hover:border-slate-300/50 dark:hover:border-white/15">
+      <div className="@container w-full lg:sticky lg:top-28 bg-white/70 dark:bg-[#1e293b]/40 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-3xl md:rounded-[2.5rem] p-5 sm:p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.3)] relative overflow-hidden group transition-all duration-300 hover:shadow-[0_20px_60px_rgba(0,0,0,0.06)] dark:hover:shadow-[0_20px_60px_rgba(0,0,0,0.4)] hover:border-slate-300/50 dark:hover:border-white/15">
         <div className="absolute -top-10 -right-10 w-40 h-40 bg-teal-500/10 dark:bg-blue-500/10 rounded-full blur-3xl group-hover:bg-teal-500/20 dark:group-hover:bg-blue-500/20 transition-all duration-700" />
         <form onSubmit={runAudit} className="space-y-6 relative z-10">
           <div className="space-y-1 text-center lg:text-left">
@@ -217,14 +217,14 @@ export default function AuditTool() {
               <label className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest ml-1 transition-colors duration-300">Website URL</label>
               <input type="text" placeholder="https://your-site.com" required className="w-full bg-slate-50/50 dark:bg-black/40 border border-slate-200 dark:border-white/10 rounded-xl p-4 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-700 focus:ring-2 focus:ring-teal-500/20 dark:focus:ring-blue-500/20 focus:border-teal-500 dark:focus:border-blue-500 hover:border-slate-300 dark:hover:border-white/20 outline-none transition-all duration-300 shadow-inner" value={url} onChange={(e) => setUrl(e.target.value)} onBlur={handleUrlBlur} disabled={status === 'loading'} />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
+            <div className="grid grid-cols-1 @sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5 min-w-0">
                 <label className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest ml-1 transition-colors duration-300">Name</label>
                 <input type="text" placeholder="John Doe" className="w-full bg-slate-50/50 dark:bg-black/40 border border-slate-200 dark:border-white/10 rounded-xl p-4 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-700 focus:ring-2 focus:ring-teal-500/20 dark:focus:ring-blue-500/20 focus:border-teal-500 dark:focus:border-blue-500 hover:border-slate-300 dark:hover:border-white/20 outline-none transition-all duration-300 shadow-inner" value={name} onChange={(e) => setName(e.target.value)} disabled={status === 'loading'} />
               </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest ml-1 transition-colors duration-300">Email</label>
-                <input type="email" placeholder="you@company.com (optional)" className="w-full bg-slate-50/50 dark:bg-black/40 border border-slate-200 dark:border-white/10 rounded-xl p-4 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-700 focus:ring-2 focus:ring-teal-500/20 dark:focus:ring-blue-500/20 focus:border-teal-500 dark:focus:border-blue-500 hover:border-slate-300 dark:hover:border-white/20 outline-none transition-all duration-300 shadow-inner" value={email} onChange={(e) => setEmail(e.target.value)} disabled={status === 'loading'} />
+              <div className="space-y-1.5 min-w-0">
+                <label className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest ml-1 transition-colors duration-300">Email (optional)</label>
+                <input type="email" placeholder="you@company.com" className="w-full bg-slate-50/50 dark:bg-black/40 border border-slate-200 dark:border-white/10 rounded-xl p-4 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-700 focus:ring-2 focus:ring-teal-500/20 dark:focus:ring-blue-500/20 focus:border-teal-500 dark:focus:border-blue-500 hover:border-slate-300 dark:hover:border-white/20 outline-none transition-all duration-300 shadow-inner" value={email} onChange={(e) => setEmail(e.target.value)} disabled={status === 'loading'} />
               </div>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 -mt-1 ml-1 flex items-center gap-1.5 transition-colors duration-300">
@@ -239,7 +239,7 @@ export default function AuditTool() {
       </div>
 
       {/* RIGHT COLUMN */}
-      <div className="w-full h-full min-h-[400px]">
+      <div className="@container w-full h-full min-h-[400px] min-w-0">
         {status === 'idle' && (
           <div className="hidden lg:flex relative h-full w-full bg-white dark:bg-black/30 rounded-[2.5rem] border border-slate-200 dark:border-white/5 p-8 flex-col justify-center gap-6 shadow-xl dark:shadow-inner transition-colors duration-300">
             <div className="flex items-start gap-4 p-5 bg-slate-50 dark:bg-white/[0.02] rounded-2xl border border-slate-100 dark:border-white/5 transition-all hover:bg-slate-100 dark:hover:bg-white/[0.04]">
@@ -307,13 +307,13 @@ export default function AuditTool() {
         {status === 'results' && results && (
           <div className="w-full space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
             {/* Score Overview Bento Dashboard */}
-            <div className="bg-white/70 dark:bg-[#1e293b]/40 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-3xl md:rounded-[2.5rem] p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.03)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.25)] relative overflow-hidden transition-colors duration-300">
+            <div className="bg-white/70 dark:bg-[#1e293b]/40 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-3xl md:rounded-[2.5rem] p-5 sm:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.03)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.25)] relative overflow-hidden transition-colors duration-300">
               <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-teal-400 via-purple-500 to-teal-400 dark:from-blue-500/40 dark:via-purple-500/40 dark:to-teal-500/40" />
               
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div className="grid grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3 gap-4 items-stretch">
                 
                 {/* 1. LEFT BOX: Individual Parameters Checked (Donut Chart) */}
-                <div className="md:col-span-4 flex flex-col items-center justify-center p-4 bg-slate-50/50 dark:bg-white/[0.01] border border-slate-100 dark:border-white/5 rounded-2xl md:rounded-3xl h-full min-h-[170px]">
+                <div className="flex flex-col items-center justify-center p-4 bg-slate-50/50 dark:bg-white/[0.01] border border-slate-100 dark:border-white/5 rounded-2xl md:rounded-3xl h-full min-h-[160px] min-w-0">
                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-4 block text-center font-bold">Parameters Checked</span>
                   
                   {(() => {
@@ -334,7 +334,7 @@ export default function AuditTool() {
                     const passedOffset = donutCircum - (detailPassed / totalDetails) * donutCircum;
                     
                     return (
-                      <div className="flex items-center gap-5 w-full justify-center">
+                      <div className="flex items-center gap-4 w-full justify-center min-w-0">
                         <div className="relative inline-flex items-center justify-center flex-shrink-0" style={{ width: 72, height: 72 }}>
                           {/* Shadow glow */}
                           <div className="absolute inset-1.5 rounded-full bg-emerald-500/5 blur-md" />
@@ -350,14 +350,14 @@ export default function AuditTool() {
                           </div>
                         </div>
                         
-                        <div className="space-y-1.5 text-xs">
-                          <div className="flex items-center gap-1.5">
-                            <span className="w-2.5 h-2.5 rounded-full bg-[#10b981]" />
+                        <div className="space-y-1.5 text-xs shrink-0">
+                          <div className="flex items-center gap-1.5 whitespace-nowrap">
+                            <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] shrink-0" />
                             <span className="text-slate-500 dark:text-slate-400 font-bold">Passed:</span>
                             <span className="font-black text-slate-800 dark:text-slate-200">{detailPassed}</span>
                           </div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="w-2.5 h-2.5 rounded-full bg-[#f59e0b]" />
+                          <div className="flex items-center gap-1.5 whitespace-nowrap">
+                            <span className="w-2.5 h-2.5 rounded-full bg-[#f59e0b] shrink-0" />
                             <span className="text-slate-500 dark:text-slate-400 font-bold">Flagged:</span>
                             <span className="font-black text-slate-800 dark:text-slate-200">{detailFlagged}</span>
                           </div>
@@ -368,7 +368,7 @@ export default function AuditTool() {
                 </div>
 
                 {/* 2. CENTER BOX: Health Score Semi-Circle Gauge */}
-                <div className="md:col-span-4 flex flex-col items-center justify-center p-4 bg-slate-50/50 dark:bg-white/[0.01] border border-slate-100 dark:border-white/5 rounded-2xl md:rounded-3xl h-full min-h-[170px] relative">
+                <div className="flex flex-col items-center justify-center p-4 bg-slate-50/50 dark:bg-white/[0.01] border border-slate-100 dark:border-white/5 rounded-2xl md:rounded-3xl h-full min-h-[160px] relative min-w-0">
                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2 block text-center font-bold">Health Score</span>
                   
                   {(() => {
@@ -414,15 +414,15 @@ export default function AuditTool() {
                           </div>
                         </div>
                         
-                        <p className="text-[8px] text-slate-400 dark:text-slate-500 text-center font-bold leading-normal max-w-[180px] mt-2 font-mono truncate">{results.url}</p>
+                        <p className="text-[8px] text-slate-400 dark:text-slate-500 text-center font-bold leading-normal max-w-full mt-2 font-mono truncate">{results.url}</p>
                       </div>
                     );
                   })()}
                 </div>
 
                 {/* 3. RIGHT BOX: Audit Check Categories / Progress bars */}
-                <div className="md:col-span-4 flex flex-col p-4 bg-slate-50/50 dark:bg-white/[0.01] border border-slate-100 dark:border-white/5 rounded-2xl md:rounded-3xl h-full min-h-[170px] justify-center">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3.5 block text-center md:text-left font-bold">Audit Categories</span>
+                <div className="@md:col-span-2 @2xl:col-span-1 flex flex-col p-4 bg-slate-50/50 dark:bg-white/[0.01] border border-slate-100 dark:border-white/5 rounded-2xl md:rounded-3xl h-full min-h-[160px] justify-center min-w-0">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3.5 block text-center @2xl:text-left font-bold">Audit Categories</span>
                   
                   {(() => {
                     const passCount = results.checks.filter(c => c.status === 'pass').length;
@@ -434,8 +434,8 @@ export default function AuditTool() {
                         {/* Passed checks */}
                         <div className="space-y-1">
                           <div className="flex justify-between items-center text-[10px] font-bold">
-                            <span className="text-slate-500 dark:text-slate-400 uppercase tracking-wider">Passed Categories</span>
-                            <span className="text-emerald-500 font-black">{passCount} / 6</span>
+                            <span className="text-slate-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">Passed</span>
+                            <span className="text-emerald-500 font-black whitespace-nowrap shrink-0">{passCount} / 6</span>
                           </div>
                           <div className="w-full h-1.5 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
                             <div className="h-full bg-emerald-500 rounded-full transition-all duration-1000" style={{ width: `${(passCount / 6) * 100}%` }} />
@@ -445,8 +445,8 @@ export default function AuditTool() {
                         {/* Warnings */}
                         <div className="space-y-1">
                           <div className="flex justify-between items-center text-[10px] font-bold">
-                            <span className="text-slate-500 dark:text-slate-400 uppercase tracking-wider">Warnings</span>
-                            <span className="text-amber-500 font-black">{warnCount} / 6</span>
+                            <span className="text-slate-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">Warnings</span>
+                            <span className="text-amber-500 font-black whitespace-nowrap shrink-0">{warnCount} / 6</span>
                           </div>
                           <div className="w-full h-1.5 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
                             <div className="h-full bg-amber-500 rounded-full transition-all duration-1000" style={{ width: `${(warnCount / 6) * 100}%` }} />
@@ -456,8 +456,8 @@ export default function AuditTool() {
                         {/* Failed checks */}
                         <div className="space-y-1">
                           <div className="flex justify-between items-center text-[10px] font-bold">
-                            <span className="text-slate-500 dark:text-slate-400 uppercase tracking-wider">Crit. Issues</span>
-                            <span className="text-rose-500 font-black">{failCount} / 6</span>
+                            <span className="text-slate-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">Crit. Issues</span>
+                            <span className="text-rose-500 font-black whitespace-nowrap shrink-0">{failCount} / 6</span>
                           </div>
                           <div className="w-full h-1.5 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
                             <div className="h-full bg-rose-500 rounded-full transition-all duration-1000" style={{ width: `${(failCount / 6) * 100}%` }} />
@@ -472,13 +472,13 @@ export default function AuditTool() {
             </div>
 
             {/* Checks List */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
               {results.checks.map((check, i) => {
                 const isOpen = expandedChecks[i];
                 const Icon = checkIcons[check.name] || Globe;
                 const gridSpan = check.name === 'Performance & Core Web Vitals' || check.name === 'Meta Tags & Open Graph'
-                  ? 'md:col-span-2'
-                  : 'md:col-span-1';
+                  ? '@2xl:col-span-2'
+                  : '';
 
                 const detailIcons = {
                   pass: <Check className="text-green-600 dark:text-green-400 w-3.5 h-3.5 shrink-0" />,
@@ -495,20 +495,20 @@ export default function AuditTool() {
                 };
 
                 return (
-                  <div key={i} className={`bg-white/40 dark:bg-white/[0.01] backdrop-blur-md border rounded-2xl sm:rounded-[1.5rem] transition-all duration-300 hover:scale-[1.01] hover:-translate-y-0.5 ${gridSpan} ${getStatusBorderColor(check.status, isOpen)}`}>
-                    <button onClick={() => toggleCheck(i)} className="w-full flex items-center justify-between gap-3 sm:gap-4 p-3.5 sm:p-5 text-left active:scale-[0.99] transition-transform">
+                  <div key={i} className={`bg-white/40 dark:bg-white/[0.01] backdrop-blur-md border rounded-2xl sm:rounded-[1.5rem] transition-all duration-300 hover:scale-[1.01] hover:-translate-y-0.5 min-w-0 ${gridSpan} ${getStatusBorderColor(check.status, isOpen)}`}>
+                    <button onClick={() => toggleCheck(i)} className="w-full flex items-center justify-between gap-3 sm:gap-4 p-3.5 sm:p-5 text-left active:scale-[0.99] transition-transform min-w-0">
                       <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
                         <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 ${getIconBg(check.status)}`}>
                           <Icon size={18} className="sm:w-5 sm:h-5" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <span className="text-slate-900 dark:text-white font-bold text-sm sm:text-base block tracking-tight uppercase">{check.name}</span>
+                          <span className="text-slate-900 dark:text-white font-bold text-sm sm:text-base block tracking-tight uppercase leading-snug break-words">{check.name}</span>
                           <p className="text-slate-500 dark:text-slate-400 text-[11px] sm:text-xs mt-0.5 truncate font-medium">{check.summary}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0 border-l border-slate-200/50 dark:border-white/10 pl-3 sm:pl-4">
                         <div className="flex flex-col items-end">
-                          <span className={`text-lg sm:text-xl font-black tabular-nums ${getScoreColor(check.score)}`}>{check.score}</span>
+                          <span className={`text-lg sm:text-xl font-black tabular-nums whitespace-nowrap ${getScoreColor(check.score)}`}>{check.score}</span>
                           <span className="text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-bold">Score</span>
                         </div>
                         <ChevronDown size={14} className={`text-slate-400 transition-transform duration-300 sm:w-4 sm:h-4 ${isOpen ? 'rotate-180 text-slate-950 dark:text-white' : ''}`} />
