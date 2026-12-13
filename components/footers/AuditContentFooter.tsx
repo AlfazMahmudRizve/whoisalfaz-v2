@@ -2,74 +2,63 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Shield, Globe, Zap, Search, Server, Lock, ChevronDown, CheckCircle, ArrowRight, Wrench, Calculator, MessageSquare, BookOpen } from 'lucide-react';
+import { Shield, Globe, Zap, Search, Bot, ChevronDown, CheckCircle, ArrowRight, Wrench, Calculator, MessageSquare, BookOpen } from 'lucide-react';
 
 const checks = [
   {
     icon: Zap,
-    title: 'Performance & Core Web Vitals',
-    color: 'text-teal-500 dark:text-teal-400',
+    title: 'Performance (30% of score)',
+    color: 'text-teal-700 dark:text-teal-400',
     bg: 'bg-teal-500/10',
     border: 'border-teal-500/20',
     description:
-      'We use the official Google PageSpeed Insights API to measure your real-world performance. This includes First Contentful Paint (FCP), Largest Contentful Paint (LCP), Cumulative Layout Shift (CLS), Total Blocking Time (TBT), and Speed Index. These Core Web Vitals directly impact your Google search rankings.',
+      'Google PageSpeed Insights lab data for mobile when it answers: performance score, First Contentful Paint, Largest Contentful Paint, Cumulative Layout Shift, Total Blocking Time and Speed Index. Lab data is a simulated load, labelled as such. When PageSpeed does not answer, the category falls back to a clearly labelled server-response check, or is shown as not measured.',
     linkText: 'Improve your performance with headless architecture →',
     linkHref: '/services/',
   },
   {
     icon: Search,
-    title: 'Meta Tags & Open Graph',
-    color: 'text-blue-500 dark:text-blue-400',
+    title: 'SEO Basics (25% of score)',
+    color: 'text-blue-700 dark:text-blue-400',
     bg: 'bg-blue-500/10',
     border: 'border-blue-500/20',
     description:
-      'We scan your page\'s HTML head for essential SEO tags: title tag length, meta description quality, Open Graph tags (og:title, og:description, og:image), viewport configuration for mobile responsiveness, and canonical URL to prevent duplicate content issues.',
+      'The server-rendered HTML search engines read first: indexability (noindex), title and meta description length, canonical, viewport, Open Graph and Twitter cards, headings, image alt text and dimensions, visible word count, internal links, language and charset. Text added by JavaScript after load is not counted, and the report says so.',
     linkText: 'Scale your SEO & Organic Growth →',
     linkHref: '/services/seo-organic-growth/',
   },
   {
-    icon: Lock,
-    title: 'SSL Certificate',
-    color: 'text-green-500 dark:text-green-400',
-    bg: 'bg-green-500/10',
-    border: 'border-green-500/20',
+    icon: Bot,
+    title: 'AI Readiness (20% of score)',
+    color: 'text-violet-700 dark:text-violet-400',
+    bg: 'bg-violet-500/10',
+    border: 'border-violet-500/20',
     description:
-      'We connect directly to your server\'s TLS handshake to verify your SSL certificate. We check the certificate issuer, expiration date, days remaining until renewal, and subject validity. An expired or missing SSL certificate will cause browsers to show security warnings and hurt your rankings.',
-    linkText: 'Need help fixing SSL issues? Let\'s talk →',
-    linkHref: '/contact/',
-  },
-  {
-    icon: Shield,
-    title: 'Security Headers',
-    color: 'text-purple-500 dark:text-purple-400',
-    bg: 'bg-purple-500/10',
-    border: 'border-purple-500/20',
-    description:
-      'We verify six critical HTTP security headers: Strict-Transport-Security (HSTS), Content-Security-Policy (CSP), X-Content-Type-Options, X-Frame-Options, Referrer-Policy, and Permissions-Policy. Missing security headers leave your website vulnerable to XSS attacks, clickjacking, and data injection.',
-    linkText: 'Harden your site with a custom full-stack build →',
-    linkHref: '/services/custom-full-stack/',
+      'Can AI crawlers reach and read your site? Robots.txt rules for AI search crawlers (OAI-SearchBot, ChatGPT-User, PerplexityBot), training-crawler rules reported without scoring them, JSON-LD structured data and identity schema, question-shaped headings, and llms.txt presence. This measures access and machine-readability only — not whether AI answers mention your site.',
+    linkText: 'See the SEO & AI search services →',
+    linkHref: '/services/seo-organic-growth/',
   },
   {
     icon: Globe,
-    title: 'Robots.txt & Sitemap',
-    color: 'text-amber-500 dark:text-amber-400',
+    title: 'Crawlability (15% of score)',
+    color: 'text-amber-700 dark:text-amber-400',
     bg: 'bg-amber-500/10',
     border: 'border-amber-500/20',
     description:
-      'We fetch your /robots.txt to verify crawl directives and check for a sitemap reference. We also fetch /sitemap.xml to confirm it exists and count the number of indexed URLs. A missing or misconfigured sitemap prevents search engines from discovering your pages.',
+      'Can crawlers get in? Page status, HTTPS redirect, redirect chain length, robots.txt readability and whether it allows this page, sitemap presence, URL count, lastmod honesty and a sample of sitemap URLs checked live, plus DNS resolution and IPv6. A side file that cannot be fetched is shown as not checked, never scored as missing.',
     linkText: 'Compare 5 best Screaming Frog alternatives for crawl audits →',
     linkHref: '/blog/screaming-frog-alternatives-free-seo-audit-tools/',
   },
   {
-    icon: Server,
-    title: 'DNS & Connectivity',
-    color: 'text-rose-500 dark:text-rose-400',
-    bg: 'bg-rose-500/10',
-    border: 'border-rose-500/20',
+    icon: Shield,
+    title: 'Security (10% of score)',
+    color: 'text-green-700 dark:text-green-400',
+    bg: 'bg-green-500/10',
+    border: 'border-green-500/20',
     description:
-      'We resolve your domain\'s A and AAAA records, measure DNS lookup latency, detect CDN usage via multiple IP addresses, check IPv6 support, and identify redirect chains. Slow DNS resolution or unnecessary redirects add latency to every page load.',
-    linkText: 'Optimize your infrastructure with headless architecture →',
-    linkHref: '/services/',
+      'HTTPS and the TLS certificate expiry read from the handshake, six security headers (HSTS, Content-Security-Policy, X-Content-Type-Options, frame protection, Referrer-Policy, Permissions-Policy), and mixed content on HTTPS pages. Plain HTTP is scored here once, not deducted again in another category.',
+    linkText: 'Harden your site with a custom full-stack build →',
+    linkHref: '/services/custom-full-stack/',
   },
 ];
 
@@ -81,7 +70,7 @@ const tips = [
   },
   {
     text: 'Compress images to WebP or AVIF format and lazy-load below-the-fold content to improve your PageSpeed score.',
-    linkText: 'See how headless architecture delivers sub-second loads',
+    linkText: 'See how headless architecture is built',
     linkHref: '/services/',
   },
   {
@@ -109,27 +98,32 @@ const tips = [
 const faqs = [
   {
     q: 'Is this website audit tool free?',
-    a: 'Yes, completely free. You can run unlimited audits without creating an account or entering any payment information. Optionally provide your email to receive a copy of your results.',
-    link: { text: 'Calculate your automation ROI too — it\'s free', href: '/labs/roi/' },
+    a: 'Yes, free, with no account and no payment. Runs are rate-limited per connection (2 per minute, 10 per hour; a rival comparison counts as two) so the tool stays available for everyone. Results come first; email is only used if you ask for the fix list, and that request also adds you to the whoisalfaz.me list — unsubscribe anytime.',
+    link: { text: 'Calculate your automation ROI too — it is free', href: '/labs/roi/' },
   },
   {
     q: 'How accurate is this website audit?',
-    a: 'We use the official Google PageSpeed Insights API for performance data and connect directly to your server for SSL, DNS, and security header checks. The results reflect real-world conditions, not simulated tests.',
+    a: 'It shows its work. The page is fetched live and its server-rendered HTML is checked, plus robots.txt, sitemap and llms.txt. Performance is Google PageSpeed lab data when available — a simulated mobile load, not field data from your visitors — and is labelled when it falls back to a server-response check or is not measured. A whole category that could not be measured is excluded from the overall score (the remaining categories are renormalised), and a not-checked finding inside a measured category deducts nothing — never scored as zero.',
     link: { text: 'Compare 5 best Screaming Frog alternatives for deep technical crawls', href: '/blog/screaming-frog-alternatives-free-seo-audit-tools/' },
   },
   {
     q: 'What is a good website audit score?',
-    a: 'A score of 80 or above is considered good. Scores of 90+ are excellent. Anything below 50 indicates critical issues that are likely hurting your search rankings and user experience.',
+    a: 'Grades are published: A at 90 and above, B at 80+, C at 70+, D at 50+, F below that. Category weights are published too (Performance 30, SEO Basics 25, AI Readiness 20, Crawlability 15, Security 10). The ranked fix list matters more than the number: it shows what to fix first, with impact and estimated minutes.',
     link: { text: 'Get deep-dive SEO & Organic Growth architecture', href: '/services/seo-organic-growth/' },
   },
   {
+    q: 'What does AI Readiness measure — and what does it not?',
+    a: 'Whether AI crawlers can reach and read the site: robots.txt rules for named AI crawlers, structured data, and llms.txt. It does not measure whether ChatGPT, Perplexity or any other assistant mentions or cites your site — that needs prompt-tracking data this free tool does not collect, so it never claims it.',
+    link: { text: 'Read the technical blog and guides', href: '/blog/' },
+  },
+  {
     q: 'How often should I audit my website?',
-    a: 'We recommend running an audit after every major deployment, design change, or at least once a month. SSL certificates, security headers, and performance can change without you noticing.',
+    a: 'After a major deployment or design change, and about once a month otherwise. Certificates, headers and robots rules change without you noticing. Shared results carry the date they were checked, and results older than 90 days are flagged as stale.',
     link: { text: 'Automate your monitoring with custom workflows', href: '/services/n8n-automation/' },
   },
   {
     q: 'What should I fix first if my score is low?',
-    a: 'Start with critical security issues (missing SSL, no security headers), then fix SEO fundamentals (title tags, meta descriptions, sitemap), and finally optimize performance (image compression, lazy loading, CDN).',
+    a: 'Follow the ranked fix list in the report — it is ordered by impact, then effort. Critical findings (a page blocked from indexing, AI search crawlers blocked, plain HTTP) come first; the verdict sentence names them.',
     link: { text: 'Let us fix it for you — book a free consultation', href: '/contact/' },
   },
 ];
@@ -172,10 +166,10 @@ export default function AuditContentFooter() {
       {/* ─── WHAT DOES THIS TOOL CHECK? ─── */}
       <div>
         <h2 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mb-4 uppercase tracking-tight text-center transition-colors duration-300">
-          What does our free website <span className="text-teal-600 dark:text-blue-500">audit tool check?</span>
+          What does our free website <span className="text-teal-700 dark:text-blue-400">audit tool check?</span>
         </h2>
         <p className="text-slate-500 dark:text-slate-400 text-center max-w-2xl mx-auto mb-16 leading-relaxed transition-colors duration-300 text-[15px]">
-          Our free website audit tool performs comprehensive, real-time diagnostics on your server connectivity, SSL certificate encryption strength, search engine crawlability parameters, HTTP security headers, and Core Web Vitals performance. Each check is carefully mapped to the professional digital solutions we offer to accelerate your web operations.
+          This free audit checks one page across five categories — Performance, SEO Basics, AI Readiness, Crawlability and Security — with each category weight published next to its score. It reads the server-rendered HTML plus robots.txt, sitemap and llms.txt, then lists the fixes in the order we would do them.
         </p>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {checks.map((check) => (
@@ -206,7 +200,7 @@ export default function AuditContentFooter() {
       {/* ─── HOW TO IMPROVE YOUR SCORE ─── */}
       <div className="max-w-4xl mx-auto">
         <h2 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mb-4 uppercase tracking-tight text-center transition-colors duration-300">
-          How can you improve your <span className="text-teal-600 dark:text-teal-500">website audit score?</span>
+          How can you improve your <span className="text-teal-700 dark:text-teal-400">website audit score?</span>
         </h2>
         <p className="text-slate-500 dark:text-slate-400 text-center max-w-2xl mx-auto mb-12 leading-relaxed transition-colors duration-300 text-[15px]">
           You can improve your website audit score by compressing your images to next-generation formats (WebP/AVIF), installing and renewing security SSL certificates, enforcing HTTPS redirects, and validating metadata lengths. Start with these high-impact solutions, or consult with us directly to handle these technical fixes.
@@ -225,7 +219,7 @@ export default function AuditContentFooter() {
               </div>
               <Link
                 href={tip.linkHref}
-                className="ml-12 text-teal-600 dark:text-blue-400 text-xs font-bold hover:underline transition-colors"
+                className="ml-12 text-teal-700 dark:text-blue-400 text-xs font-bold hover:underline transition-colors"
               >
                 {tip.linkText} →
               </Link>
@@ -237,37 +231,37 @@ export default function AuditContentFooter() {
       {/* ─── DEEP-DIVE TECHNICAL ANALYSIS ─── */}
       <div className="max-w-4xl mx-auto">
         <h2 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight text-center transition-colors duration-300">
-          Deep-Dive Technical Analysis: Understanding <span className="text-teal-600 dark:text-blue-500">Audit Metrics</span>
+          Deep-Dive Technical Analysis: Understanding <span className="text-teal-700 dark:text-blue-400">Audit Metrics</span>
         </h2>
         <div className="space-y-6 text-slate-500 dark:text-slate-400 text-[15px] leading-relaxed transition-colors duration-300">
           <p>
-            To achieve high visibility in search engine results, modern websites must satisfy sophisticated search engine optimization standards. When search engine crawlers like Googlebot index a webpage, they evaluate a combination of user experience factors, security protocols, and machine-readable metadata configurations. Understanding the technical architecture behind these checks is essential for growth engineering.
+            The methodology, plainly: one live fetch of the page, its server-rendered HTML parsed and checked, plus robots.txt, sitemap and llms.txt fetched from the same origin. Every finding traces to something measured in that fetch, and the category weights are published next to the scores. What the tool cannot measure \u2014 rankings, traffic, whether AI answers cite you \u2014 it does not claim.
           </p>
           <div className="grid md:grid-cols-3 gap-6 my-8">
             <div className="p-5 rounded-2xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 hover:border-slate-300 dark:hover:border-white/10 transition-colors shadow-sm dark:shadow-none">
               <h3 className="text-slate-900 dark:text-white font-bold text-base uppercase mb-3 tracking-tight">Core Web Vitals</h3>
               <p className="text-xs leading-relaxed">
-                Core Web Vitals are a set of specific factors that Google considers important in a webpage&apos;s overall user experience. This audit maps metrics including Largest Contentful Paint (LCP) for loading performance, Cumulative Layout Shift (CLS) for visual stability, and Interaction to Next Paint (INP) for responsiveness. Fast page load times directly correlate with higher conversions and lower bounce rates.
+                Performance is Google PageSpeed lab data for mobile when it answers \u2014 Largest Contentful Paint (LCP) for loading, Cumulative Layout Shift (CLS) for visual stability, Total Blocking Time and Speed Index alongside. It is a simulated load, labelled lab data, never presented as measurements from your real visitors. When PageSpeed does not answer, the report says so and falls back to a labelled server-response check.
               </p>
             </div>
             <div className="p-5 rounded-2xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 hover:border-slate-300 dark:hover:border-white/10 transition-colors shadow-sm dark:shadow-none">
               <h3 className="text-slate-900 dark:text-white font-bold text-base uppercase mb-3 tracking-tight">SSL & TLS Handshakes</h3>
               <p className="text-xs leading-relaxed">
-                Hypertext Transfer Protocol Secure (HTTPS) encrypts communication between the browser and server using a Secure Sockets Layer (SSL) or Transport Layer Security (TLS) certificate. Performing direct server-level checks ensures your certificate issuer is trusted, the keys are strong, and expiration thresholds are verified, maintaining security and user trust.
+                HTTPS encrypts traffic between browser and server. The audit reads the TLS certificate from the handshake \u2014 issuer and days until expiry \u2014 and checks whether HTTP redirects to HTTPS. An expired certificate fails the handshake itself, so it surfaces as a page that cannot be reached securely, not as a score.
               </p>
             </div>
             <div className="p-5 rounded-2xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 hover:border-slate-300 dark:hover:border-white/10 transition-colors shadow-sm dark:shadow-none">
               <h3 className="text-slate-900 dark:text-white font-bold text-base uppercase mb-3 tracking-tight">HTTP Security Headers</h3>
               <p className="text-xs leading-relaxed">
-                HTTP security headers provide a vital layer of defense by directing browsers how to handle server responses safely. Configuring HTTP Strict Transport Security (HSTS) prevents downgrade attacks, while a robust Content Security Policy (CSP) restricts unauthorized scripts, preventing Cross-Site Scripting (XSS) and injection vulnerabilities.
+                HTTP security headers tell browsers how to handle your server&apos;s responses safely. HTTP Strict Transport Security (HSTS) stops browsers falling back to plain HTTP, and a Content Security Policy (CSP) limits which scripts are allowed to run, which helps block Cross-Site Scripting (XSS) and injection attacks.
               </p>
             </div>
           </div>
           <p>
-            Beyond speed and security, search engine crawlability relies on structural assets like XML sitemaps and robots.txt files. A robots.txt file guides search engine bots by indicating which directories to crawl or skip. Meanwhile, a sitemap.xml acts as a roadmap of all valuable URLs, allowing search engines to discover and index your pages quickly. Optimizing your DNS records and resolving network routing hops further reduces DNS lookup latency, accelerating above-the-fold content delivery.
+            Crawlability and AI Readiness read the same signals from two angles: robots.txt rules for search crawlers and for named AI crawlers, a sitemap whose URLs and lastmod dates are sampled and checked live, and structured data that tells machines what the page and business are. A missing file is scored as missing; a file that cannot be fetched is shown as not checked and deducts nothing (only a whole unmeasured category is excluded from the overall score) \u2014 the report never guesses which one it was.
           </p>
           <p>
-            As a professional Growth and Full-Stack Software Engineer, Alfaz Mahmud Rizve builds highly optimized web architectures utilizing headless CMS platforms, Next.js frameworks, and automated integrations. Resolving these performance and technical SEO gaps is critical for growing your digital footprint and scaling conversion metrics.
+            Alfaz Mahmud Rizve builds websites with headless CMS platforms, Next.js and automated integrations. Fixing the performance and technical SEO issues above will not by itself grow traffic, but it removes the basic problems that hold a site back.
           </p>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import AuditTool from '../../components/AuditTool';
+import LazyAuditTool from '../../components/LazyAuditTool';
 import DefaultContentFooter from '../../components/footers/DefaultContentFooter';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -174,7 +174,7 @@ export default function ServicesPage() {
                     <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-teal-400 via-emerald-500 to-teal-400 dark:from-emerald-600 dark:via-blue-500 dark:to-purple-500"></div>
                     <h2 className="text-slate-900 dark:text-white font-black text-lg sm:text-xl mb-6 sm:mb-8 uppercase tracking-tight">Receive Free Audit</h2>
                     <div className="audit-tool-wrapper">
-                        <AuditTool />
+                        <LazyAuditTool variant="compact" />
                     </div>
                 </div>
             </div>

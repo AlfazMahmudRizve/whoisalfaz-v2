@@ -1,195 +1,276 @@
 'use client';
 
-import { useParams } from 'next/navigation';
-import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { decodeAuditResult } from '@/lib/audit-share';
-import { CheckCircle, AlertTriangle, AlertCircle, Shield, Globe, Zap, Search, Server, Lock, ArrowRight, Copy, Check, type LucideIcon } from 'lucide-react';
+import { useParams } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import { AlertCircle, ArrowRight, Check, Copy } from 'lucide-react';
+import { decodeAuditResult, type ShareableResult } from '@/lib/audit-share';
+import CategoryBars from '@/components/audit/CategoryBars';
+import FixList from '@/components/audit/FixList';
+import VerdictPanel from '@/components/audit/VerdictPanel';
+import {
+  badgeLines,
+  badgeSnippetHtml,
+  formatCheckedDate,
+  isStale,
+} from '@/components/audit/presentation';
+import { fetchStoredResult } from '@/components/audit/share';
+import { trackAudit } from '@/components/audit/track';
+import type { AuditResult, CategoryId } from '@/components/audit/types';
 
-const checkIcons: Record<string, LucideIcon> = {
-  'Performance & Core Web Vitals': Zap,
-  'Meta Tags & Open Graph': Search,
-  'SSL Certificate': Lock,
-  'Security Headers': Shield,
-  'Robots.txt & Sitemap': Globe,
-  'DNS & Connectivity': Server,
+/**
+ * Shared result page. Two payloads render here:
+ * 1. v2 stored result id (stored server-side by the audit run),
+ * 2. v1 base64 hash from the old six-check tool — decode kept working
+ *    and labelled as the earlier version.
+ * There is no encoded-v2 path: client-minted results are not rendered
+ * as if the tool produced them.
+ */
+
+const V1_CATEGORY: Record<string, { id: CategoryId; weight: number }> = {
+  'Performance & Core Web Vitals': { id: 'performance', weight: 35 },
+  'Meta Tags & Open Graph': { id: 'seo', weight: 20 },
+  'SSL Certificate': { id: 'security', weight: 15 },
+  'Security Headers': { id: 'security', weight: 10 },
+  'Robots.txt & Sitemap': { id: 'crawlability', weight: 10 },
+  'DNS & Connectivity': { id: 'crawlability', weight: 10 },
 };
 
-function ScoreRing({ score, size = 140, strokeWidth = 8 }: { score: number; size?: number; strokeWidth?: number }) {
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (score / 100) * circumference;
-  const color = score >= 80 ? '#22c55e' : score >= 50 ? '#f59e0b' : '#ef4444';
-
-  return (
-    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="currentColor" className="text-slate-200 dark:text-white/5" strokeWidth={strokeWidth} />
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={color} strokeWidth={strokeWidth} strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round" style={{ transition: 'stroke-dashoffset 1.2s ease-out' }} />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-5xl font-black text-slate-900 dark:text-white">{score}</span>
-        <span className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">/ 100</span>
-      </div>
-    </div>
-  );
+function adaptV1(v1: ShareableResult): AuditResult {
+  const passed = v1.c.filter((c) => c.st === 'pass').length;
+  const checkedAt = new Date(v1.t).toISOString();
+  return {
+    version: 2,
+    url: v1.u,
+    finalUrl: v1.u,
+    checkedAt,
+    score: v1.o,
+    grade: v1.g,
+    verdict: `${passed} of ${v1.c.length} checks passed in this earlier version of the audit. Re-run for the current checks, including AI Readiness.`,
+    categories: v1.c.map((check) => {
+      const mapped = V1_CATEGORY[check.n] ?? { id: 'seo' as CategoryId, weight: 0 };
+      return {
+        id: mapped.id,
+        label: check.n,
+        weight: mapped.weight,
+        score: check.s,
+        status:
+          check.st === 'pass' ? 'pass' : check.st === 'warn' ? 'warn' : 'fail',
+        summary: check.sm,
+        findings: [],
+      };
+    }),
+    findings: [],
+    passedCount: passed,
+    flaggedCount: v1.c.length - passed,
+    checkCount: v1.c.length,
+    methodology:
+      'Result from the earlier six-check version of this tool, shared by link.',
+    performanceSource: 'not-measured',
+  };
 }
 
-const getScoreColor = (score: number) => {
-  if (score >= 80) return 'text-green-500 dark:text-green-400';
-  if (score >= 50) return 'text-amber-500 dark:text-amber-400';
-  return 'text-red-500 dark:text-red-400';
-};
-
-const getStatusBg = (status: string) => {
-  if (status === 'pass') return 'bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20';
-  if (status === 'warn') return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
-  return 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20';
-};
-
-const getStatusLabel = (status: string) => {
-  if (status === 'pass') return 'Passed';
-  if (status === 'warn') return 'Warning';
-  return 'Failed';
-};
+type Resolved =
+  | { kind: 'loading' }
+  | { kind: 'invalid' }
+  | { kind: 'result'; result: AuditResult; legacy: boolean };
 
 export default function SharedResultsPage() {
   const params = useParams();
-  const hash = params?.hash as string;
-  const [copied, setCopied] = useState(false);
+  const hash = typeof params?.hash === 'string' ? params.hash : '';
+  const [fetched, setFetched] = useState<Resolved | null>(null);
+  const [copied, setCopied] = useState<'link' | 'badge' | null>(null);
 
-  const result = useMemo(() => {
+  const decoded = useMemo(() => {
     if (!hash) return null;
-    return decodeAuditResult(hash);
+    try {
+      return decodeAuditResult(hash) as unknown;
+    } catch {
+      return null;
+    }
   }, [hash]);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  // A legacy v1 hash resolves synchronously; a stored id needs a fetch.
+  const syncResolved = useMemo<Resolved | null>(() => {
+    if (!hash) return { kind: 'invalid' };
+    const v1 = decoded as ShareableResult | null;
+    if (v1 && typeof v1.u === 'string' && Array.isArray(v1.c)) {
+      return { kind: 'result', result: adaptV1(v1), legacy: true };
+    }
+    return null;
+  }, [hash, decoded]);
 
-  if (!result) {
+  useEffect(() => {
+    if (syncResolved) return;
+    let cancelled = false;
+    void fetchStoredResult(hash).then((stored) => {
+      if (cancelled) return;
+      setFetched(
+        stored
+          ? { kind: 'result', result: stored, legacy: false }
+          : { kind: 'invalid' },
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [hash, syncResolved]);
+
+  const resolved: Resolved = syncResolved ?? fetched ?? { kind: 'loading' };
+
+  async function copy(text: string, which: 'link' | 'badge') {
+    try {
+      await navigator.clipboard.writeText(text);
+      trackAudit(which === 'link' ? 'audit_shared' : 'audit_badge_copied', {
+        source: 'results-page',
+      });
+      setCopied(which);
+      window.setTimeout(() => setCopied(null), 2000);
+    } catch {
+      // Clipboard blocked — nothing else to do; the URL is in the address bar.
+    }
+  }
+
+  if (resolved.kind === 'loading') {
     return (
-      <main className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
-        <div className="fixed inset-0 bg-slate-50 dark:bg-[#0a0a0a] -z-20" />
-        <div className="max-w-2xl mx-auto text-center">
-          <div className="w-20 h-20 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-8">
-            <AlertCircle className="text-red-500" size={36} />
+      <main className="min-h-screen bg-slate-50 px-6 pb-20 pt-32 dark:bg-[#0a0a0a]">
+        <p className="mx-auto max-w-3xl text-sm text-slate-600 dark:text-slate-400" role="status">
+          Loading result…
+        </p>
+      </main>
+    );
+  }
+
+  if (resolved.kind === 'invalid') {
+    return (
+      <main className="min-h-screen bg-slate-50 px-6 pb-20 pt-32 dark:bg-[#0a0a0a]">
+        <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto mb-8 flex h-20 w-20 items-center justify-center rounded-2xl border border-red-500/20 bg-red-500/10">
+            <AlertCircle className="text-red-500" size={36} aria-hidden />
           </div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-4 uppercase">Invalid Results Link</h1>
-          <p className="text-slate-500 dark:text-slate-400 mb-8">This audit results link is invalid or has been corrupted.</p>
-          <Link href="/audit/" className="inline-flex items-center gap-2 px-8 py-4 bg-slate-900 dark:bg-teal-500 text-white dark:text-black font-bold uppercase tracking-wider text-sm rounded-full hover:bg-slate-800 dark:hover:bg-teal-400 transition-all">
-            Run Your Own Audit <ArrowRight size={16} />
+          <h1 className="mb-4 text-3xl font-black text-slate-900 dark:text-white">
+            This result link does not work
+          </h1>
+          <p className="mb-8 text-slate-600 dark:text-slate-400">
+            The link may be incomplete, or the stored result may have expired.
+            Run the audit again for a current score.
+          </p>
+          <Link href="/audit/" className="audit-btn-primary">
+            Run your own audit <ArrowRight size={16} aria-hidden />
           </Link>
         </div>
       </main>
     );
   }
 
-  const auditDate = new Date(result.t).toLocaleDateString('en-US', {
-    year: 'numeric', month: 'long', day: 'numeric'
-  });
-
-  const passCount = result.c.filter(c => c.st === 'pass').length;
-  const warnCount = result.c.filter(c => c.st === 'warn').length;
-  const failCount = result.c.filter(c => c.st === 'fail').length;
+  const { result, legacy } = resolved;
+  const stale = isStale(result.checkedAt);
+  const [badgeLine1, badgeLine2, badgeLine3] = badgeLines(
+    result.score,
+    result.grade,
+    result.checkedAt,
+  );
+  const pageUrl =
+    typeof window !== 'undefined' ? window.location.href : 'https://whoisalfaz.me/audit/';
 
   return (
-    <main className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
-      <div className="fixed inset-0 bg-slate-50 dark:bg-[#0a0a0a] -z-20 transition-colors duration-300" />
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teal-50/50 via-slate-50 to-slate-50 dark:from-blue-900/10 dark:via-[#0a0a0a] dark:to-[#0a0a0a] -z-10 transition-colors duration-300" />
+    <main className="min-h-screen bg-slate-50 px-4 pb-20 pt-32 dark:bg-[#0a0a0a] sm:px-6">
+      <div className="@container mx-auto max-w-3xl">
+        <p className="mb-3 text-sm text-slate-600 dark:text-slate-400">
+          Website audit result · checked {formatCheckedDate(result.checkedAt)}
+        </p>
 
-      <div className="max-w-3xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+        {stale ? (
+          <p
+            className="mb-6 rounded-[var(--audit-radius)] border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-200"
+            role="note"
+          >
+            This result is more than 90 days old, so it may no longer describe
+            the site. Re-run the audit for a current score.
+          </p>
+        ) : null}
 
-        {/* Header */}
-        <div className="text-center mb-12">
-          <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4">Website Audit Results</p>
-          <h1 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mb-3 uppercase tracking-tight transition-colors">
-            Audit Report
-          </h1>
-          <p className="text-slate-500 dark:text-slate-400 font-mono text-sm">{result.u}</p>
-          <p className="text-slate-400 dark:text-slate-600 text-xs mt-2">Audited on {auditDate}</p>
+        <div className="audit-panel space-y-8 p-5 @md:p-8">
+          <VerdictPanel result={result} showPerformanceSource={!legacy} />
+          <CategoryBars categories={result.categories} />
+          {!legacy && result.findings.length > 0 ? (
+            <FixList findings={result.findings} showPassed />
+          ) : null}
+          {result.methodology ? (
+            <p className="text-xs leading-relaxed text-[var(--audit-muted)]">
+              Method: {result.methodology}
+            </p>
+          ) : null}
         </div>
 
-        {/* Score Card */}
-        <div className="bg-white dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 rounded-[2rem] p-8 text-center relative overflow-hidden shadow-xl dark:shadow-none transition-colors duration-300">
-          <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-teal-400 via-purple-500 to-teal-400 dark:from-transparent dark:via-blue-500/50 dark:to-transparent" />
-
-          <ScoreRing score={result.o} />
-
-          <div className="mt-6 space-y-3">
-            <span className={`text-3xl font-black uppercase ${getScoreColor(result.o)}`}>Grade {result.g}</span>
-            <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
-              {passCount > 0 && <span className="flex items-center gap-1 text-xs font-bold text-green-600 dark:text-green-400 bg-green-500/10 border border-green-500/20 px-3 py-1.5 rounded-full"><CheckCircle size={12} />{passCount} Passed</span>}
-              {warnCount > 0 && <span className="flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 rounded-full"><AlertTriangle size={12} />{warnCount} Warning</span>}
-              {failCount > 0 && <span className="flex items-center gap-1 text-xs font-bold text-red-600 dark:text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-1.5 rounded-full"><AlertCircle size={12} />{failCount} Failed</span>}
+        <div className="audit-panel mt-6 p-5 @md:p-8">
+          <h2 className="font-bold text-[var(--audit-text)]">
+            {legacy ? 'Earlier-version result' : 'Dated badge'}
+          </h2>
+          {legacy ? (
+            <p className="mt-2 text-sm text-[var(--audit-muted)]" role="note">
+              This score came from the earlier six-check version of the
+              audit, so no badge snippet is offered for it — a badge
+              would present it as a current result. Re-run the audit for
+              a dated badge from the current checks.
+            </p>
+          ) : (
+            <div className="mt-4 inline-block rounded-[var(--audit-radius)] border border-[var(--audit-accent)] px-4 py-3 leading-relaxed">
+              <p className="font-bold text-[var(--audit-text)]">{badgeLine1}</p>
+              <p className="text-sm text-[var(--audit-muted)]">{badgeLine2}</p>
+              <p className="text-sm text-[var(--audit-muted)]">{badgeLine3}</p>
             </div>
-          </div>
-        </div>
-
-        {/* Individual Check Results */}
-        <div className="space-y-3">
-          {result.c.map((check, i) => {
-            const Icon = checkIcons[check.n] || Globe;
-            return (
-              <div key={i} className="bg-white dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 rounded-2xl p-5 flex items-center gap-4 transition-colors duration-300 shadow-sm dark:shadow-none">
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 border ${getStatusBg(check.st)}`}>
-                  <Icon size={20} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="text-slate-900 dark:text-white font-bold text-sm block uppercase tracking-tight transition-colors">{check.n}</span>
-                  <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5 truncate transition-colors">{check.sm}</p>
-                </div>
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  <div className="text-right">
-                    <span className={`text-xl font-black tabular-nums ${getScoreColor(check.s)}`}>{check.s}</span>
-                    <span className="text-[9px] text-slate-500 uppercase block tracking-wider font-bold">{getStatusLabel(check.st)}</span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Embed Badge Banner */}
-        <div className="bg-white dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 rounded-2xl p-5 sm:p-6 transition-colors duration-300 shadow-sm dark:shadow-none">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <img src="/badges/audited-by-whoisalfaz.svg" alt="Audited by WhoisAlfaz" className="h-7 w-auto shadow-sm" />
-              <div className="text-left">
-                <p className="text-xs font-bold text-slate-900 dark:text-white">Embed Verified Audit Badge</p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">Add to your GitHub README or website footer</p>
-              </div>
-            </div>
-            <Link
-              href="/audit/#embed-badge"
-              className="px-4 py-2 bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/20 text-teal-600 dark:text-teal-400 font-bold text-xs rounded-xl transition-all hover:scale-105"
+          )}
+          <div className="mt-4 flex flex-wrap gap-3">
+            {!legacy ? (
+              <button
+                type="button"
+                onClick={() =>
+                  void copy(
+                    badgeSnippetHtml(result.score, result.grade, result.checkedAt, pageUrl),
+                    'badge',
+                  )
+                }
+                className="audit-btn-outline"
+              >
+                {copied === 'badge' ? (
+                  <>
+                    <Check size={15} aria-hidden /> Badge snippet copied
+                  </>
+                ) : (
+                  <>
+                    <Copy size={15} aria-hidden /> Copy badge snippet
+                  </>
+                )}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => void copy(pageUrl, 'link')}
+              className="audit-btn-outline"
             >
-              Get Badge Snippet &rarr;
+              {copied === 'link' ? (
+                <>
+                  <Check size={15} aria-hidden /> Link copied
+                </>
+              ) : (
+                <>
+                  <Copy size={15} aria-hidden /> Copy result link
+                </>
+              )}
+            </button>
+            <Link href="/audit/" className="audit-btn-primary">
+              Run your own free audit <ArrowRight size={16} aria-hidden />
             </Link>
           </div>
         </div>
 
-        {/* Share + CTA Row */}
-        <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <button
-            onClick={handleCopy}
-            className="flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-white dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-xs rounded-2xl hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-all shadow-sm"
-          >
-            {copied ? <><Check size={16} className="text-green-500" /> Copied!</> : <><Copy size={16} /> Copy Link</>}
-          </button>
-          <Link
-            href="/audit/"
-            className="flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-slate-900 dark:bg-teal-500 text-white dark:text-black font-black uppercase tracking-wider text-sm rounded-2xl hover:bg-slate-800 dark:hover:bg-teal-400 transition-all shadow-xl hover:-translate-y-0.5"
-          >
-            Run Your Own Free Audit <ArrowRight size={16} />
+        <p className="pt-6 text-center text-xs text-slate-600 dark:text-slate-400">
+          Checked with the free audit at{' '}
+          <Link href="/audit/" className="text-teal-700 hover:underline dark:text-teal-400">
+            whoisalfaz.me/audit
           </Link>
-        </div>
-
-        {/* Branding */}
-        <p className="text-center text-[10px] text-slate-400 dark:text-slate-600 uppercase tracking-widest font-bold pt-4">
-          Powered by <Link href="/" className="text-teal-600 dark:text-teal-400 hover:underline">whoisalfaz.me</Link> — Free Website Audit Tool
+          . Technical checks only.
         </p>
       </div>
     </main>

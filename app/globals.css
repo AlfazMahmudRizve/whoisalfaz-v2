@@ -12,6 +12,24 @@
   --background: #f8fafc;
   --foreground: #020617;
   --accent: #2dd4bf;
+  /* Audit tool (Phase 2) — teal in both modes, no blur, finite motion.
+     Light accent is teal-700: teal-600 (#0d9488) is ~3.7:1 on white and
+     fails AA for the small accent text/links; #0f766e is ~5.5:1. */
+  --audit-accent: #0f766e;
+  --audit-accent-hover: #115e59;
+  --audit-on-accent: #ffffff;
+  --audit-surface: #ffffff;
+  --audit-surface-muted: #f1f5f9;
+  --audit-text: #0f172a;
+  /* #556579: 5.4:1 on --audit-surface-muted, 6.0:1 on white (AA).
+     The previous slate-500 #64748b was 4.3:1 on surface-muted. */
+  --audit-muted: #556579;
+  --audit-border: #e2e8f0;
+  --audit-track: #e2e8f0;
+  --audit-good: #059669;
+  --audit-warn: #d97706;
+  --audit-bad: #dc2626;
+  --audit-radius: 0.75rem;
   --font-inter: "Inter", sans-serif;
   --font-jetbrains-mono: "JetBrains Mono", monospace;
   --font-urbanist: var(--font-urbanist), "Urbanist", sans-serif;
@@ -21,6 +39,142 @@
   --background: #0a0a0a;
   --foreground: #f8fafc;
   --accent: #3b82f6;
+  /* Audit stays teal in dark mode too (not the site-wide blue accent). */
+  --audit-accent: #2dd4bf;
+  --audit-accent-hover: #5eead4;
+  --audit-on-accent: #04211c;
+  --audit-surface: #101827;
+  --audit-surface-muted: #1e293b;
+  --audit-text: #f8fafc;
+  --audit-muted: #94a3b8;
+  --audit-border: rgb(255 255 255 / 0.1);
+  --audit-track: rgb(255 255 255 / 0.08);
+  --audit-good: #34d399;
+  --audit-warn: #fbbf24;
+  --audit-bad: #f87171;
+}
+
+/* Audit tool primitives (components/audit/**) */
+.audit-panel {
+  background: var(--audit-surface);
+  border: 1px solid var(--audit-border);
+  border-radius: 1.5rem;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.06);
+}
+
+.dark .audit-panel {
+  box-shadow: none;
+}
+
+.audit-input {
+  height: 3rem;
+  padding: 0 1rem;
+  border-radius: var(--audit-radius);
+  border: 1px solid var(--audit-border);
+  background: var(--audit-surface);
+  color: var(--audit-text);
+  font-size: 1rem;
+}
+
+.audit-input::placeholder {
+  color: var(--audit-muted);
+}
+
+.audit-input:focus-visible {
+  outline: 2px solid var(--audit-accent);
+  outline-offset: 1px;
+}
+
+.audit-input:disabled {
+  opacity: 0.6;
+}
+
+.audit-btn-primary,
+.audit-btn-outline,
+.audit-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border-radius: var(--audit-radius);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.audit-btn-primary {
+  background: var(--audit-accent);
+  color: var(--audit-on-accent);
+  border: 1px solid var(--audit-accent);
+}
+
+.audit-btn-primary:hover:not(:disabled) {
+  background: var(--audit-accent-hover);
+}
+
+.audit-btn-outline {
+  background: transparent;
+  color: var(--audit-accent);
+  border: 1px solid var(--audit-accent);
+}
+
+.audit-btn-outline:hover:not(:disabled) {
+  background: var(--audit-surface-muted);
+}
+
+.audit-btn-dark {
+  background: var(--audit-text);
+  color: var(--audit-surface);
+  border: 1px solid var(--audit-text);
+}
+
+.audit-btn-primary:disabled,
+.audit-btn-outline:disabled,
+.audit-btn-dark:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.audit-btn-primary:focus-visible,
+.audit-btn-outline:focus-visible,
+.audit-btn-dark:focus-visible {
+  outline: 2px solid var(--audit-accent);
+  outline-offset: 2px;
+}
+
+/* Finite motion only: one short rise on results, bars ease to width once. */
+@keyframes audit-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.audit-rise {
+  animation: audit-rise 0.35s ease-out both;
+}
+
+.audit-bar-fill {
+  transition: width 0.6s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audit-rise {
+    animation: none;
+  }
+
+  .audit-bar-fill,
+  .audit-btn-primary,
+  .audit-btn-outline,
+  .audit-btn-dark {
+    transition: none;
+  }
 }
 
 body {

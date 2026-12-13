@@ -1,17 +1,16 @@
-
-import AuditTool from '../../components/AuditTool';
+import LazyAuditTool from '../../components/LazyAuditTool';
 import AuditBadgeSection from '../../components/AuditBadgeSection';
 import AuditContentFooter from '../../components/footers/AuditContentFooter';
 
 export const metadata = {
-    title: "Free Website Audit Tool – SEO, Speed & Security | whoisalfaz",
-    description: "Run a free website audit in 30 seconds. Instantly check your PageSpeed score, SEO health, SSL certificate, security headers, and sitemap. No signup required.",
+    title: "Free Website Audit – SEO, AI Readiness & Security | whoisalfaz",
+    description: "Run a free website audit: Performance, SEO Basics, AI crawler access, Crawlability and Security headers, with a ranked fix list. No signup — results first.",
     alternates: {
         canonical: 'https://whoisalfaz.me/audit/',
     },
     openGraph: {
-        title: "Free Website Audit Tool – SEO, Speed & Security",
-        description: "Run a free website audit in 30 seconds. Instantly check your PageSpeed score, SEO health, SSL certificate, security headers, and sitemap. No signup required.",
+        title: "Free Website Audit – SEO, AI Readiness & Security",
+        description: "Performance, SEO Basics, AI crawler access, Crawlability and Security — checked live, with fixes ranked by impact. No signup.",
         url: 'https://whoisalfaz.me/audit/',
         type: 'website',
         siteName: 'whoisalfaz',
@@ -26,8 +25,8 @@ export const metadata = {
     },
     twitter: {
         card: 'summary_large_image',
-        title: "Free Website Audit Tool – SEO, Speed & Security",
-        description: "Run a free website audit in 30 seconds. Check PageSpeed, SSL, security headers, and more. No signup required.",
+        title: "Free Website Audit – SEO, AI Readiness & Security",
+        description: "Checked live: Performance, SEO Basics, AI crawler access, Crawlability, Security. Ranked fix list, no signup.",
         images: ['https://whoisalfaz.me/featured-image.png'],
     }
 };
@@ -37,7 +36,7 @@ const auditJsonLd = {
     "@graph": [
         {
             "@type": "WebApplication",
-            "name": "whoisalfaz Free Website Audit Tool",
+            "name": "whoisalfaz Free Website Audit",
             "url": "https://whoisalfaz.me/audit/",
             "image": "https://whoisalfaz.me/featured-image.png",
             "applicationCategory": "BusinessApplication",
@@ -49,12 +48,12 @@ const auditJsonLd = {
                 "priceCurrency": "USD"
             },
             "featureList": [
-                "Google PageSpeed Insights core vitality analysis",
-                "SSL handshake security certificate check",
-                "Technical SEO meta tags & Open Graph verification",
-                "Crawlability robots.txt & sitemap.xml validation",
-                "HTTP security header audits",
-                "DNS latency & connectivity diagnostics"
+                "Performance check with Google PageSpeed lab data when available",
+                "SEO Basics: title, meta description, headings, structured data",
+                "AI Readiness: AI crawler rules in robots.txt, llms.txt, structured data",
+                "Crawlability: robots.txt, sitemap, redirect chain",
+                "Security: HTTPS, certificate, security headers",
+                "Ranked fix list with impact and estimated minutes"
             ]
         },
         {
@@ -69,7 +68,7 @@ const auditJsonLd = {
                 {
                     "@type": "ListItem",
                     "position": 2,
-                    "name": "Free Website Audit Tool",
+                    "name": "Free Website Audit",
                     "item": "https://whoisalfaz.me/audit/"
                 }
             ]
@@ -79,26 +78,34 @@ const auditJsonLd = {
             "mainEntity": [
                 {
                     "@type": "Question",
-                    "name": "Is this website audit tool free?",
+                    "name": "Is this website audit free?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Yes, completely free. You can run unlimited audits without creating an account or entering any payment information."
+                        "text": "Yes. You can run it without an account or payment. Runs are rate-limited per connection so the tool stays available for everyone."
                     }
                 },
                 {
                     "@type": "Question",
-                    "name": "How accurate is this website audit?",
+                    "name": "What does the audit check?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "We use the official Google PageSpeed Insights API for performance data and connect directly to your server for SSL, DNS, and security header checks."
+                        "text": "Five categories with published weights: Performance, SEO Basics, AI Readiness, Crawlability and Security. The page is fetched live and its server-rendered HTML is checked. Anything that could not be measured is shown as not checked: a whole category that could not be measured is excluded from the overall score, and a not-checked finding inside a measured category deducts nothing — never scored as zero."
                     }
                 },
                 {
                     "@type": "Question",
-                    "name": "What is a good website audit score?",
+                    "name": "What is AI Readiness?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "A score of 80 or above is considered good. Scores of 90+ are excellent. Anything below 50 indicates critical issues that are likely hurting your search rankings."
+                        "text": "Whether AI crawlers can reach and read your site: robots.txt rules for AI search crawlers (OAI-SearchBot, ChatGPT-User, PerplexityBot), with training-crawler rules reported without scoring them, structured data, and llms.txt. It does not measure whether AI answers mention your site — that needs prompt tracking data this free tool does not collect."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "What is a good audit score?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Grades run A (90 and above), B (80+), C (70+), D (50+) and F below that. The ranked fix list matters more than the number: it shows what to fix first, with impact and estimated minutes."
                     }
                 },
                 {
@@ -106,15 +113,7 @@ const auditJsonLd = {
                     "name": "How often should I audit my website?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "We recommend running an audit after every major deployment, design change, or at least once a month."
-                    }
-                },
-                {
-                    "@type": "Question",
-                    "name": "What should I fix first if my score is low?",
-                    "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Start with critical security issues (missing SSL, no security headers), then fix SEO fundamentals (title tags, meta descriptions, sitemap), and finally optimize performance."
+                        "text": "After a major deployment or design change, and about once a month otherwise. Shared results carry the date they were checked, and results older than 90 days are flagged as stale."
                     }
                 }
             ]
@@ -124,55 +123,36 @@ const auditJsonLd = {
 
 export default function AuditPage() {
     return (
-        <main className="min-h-screen pt-32 pb-20 px-4 sm:px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
-            {/* JSON-LD SCHEMAS */}
+        <main className="min-h-screen bg-slate-50 px-4 pb-20 pt-32 transition-colors duration-300 dark:bg-[#0a0a0a] sm:px-6">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(auditJsonLd) }}
             />
 
-            {/* BACKGROUND */}
-            <div className="fixed inset-0 bg-slate-50 dark:bg-[#0a0a0a] -z-20 transition-colors duration-300" />
-            <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teal-50/50 via-slate-50 to-slate-50 dark:from-blue-900/10 dark:via-[#0a0a0a] dark:to-[#0a0a0a] -z-10 transition-colors duration-300" />
-
-            <div className="max-w-6xl mx-auto">
-
-                {/* HEADER */}
-                <div className="text-center mb-16 max-w-3xl mx-auto">
-                    <h1 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6 leading-tight transition-colors duration-300">
-                        Free Website <span className="text-teal-600 dark:text-blue-500">Audit Tool</span>
+            <div className="mx-auto max-w-6xl">
+                <div className="mx-auto mb-12 max-w-3xl text-center">
+                    <h1 className="mb-6 text-4xl font-bold leading-tight text-slate-900 transition-colors duration-300 dark:text-white md:text-5xl">
+                        Free Website <span className="text-teal-600 dark:text-teal-400">Audit</span>
                     </h1>
-                    <p className="text-slate-500 dark:text-slate-400 text-lg leading-relaxed transition-colors duration-300">
-                        Instantly check your website&apos;s performance score, SEO health, SSL status, and security headers. Results in 30 seconds. No account needed.
+                    <p className="text-lg leading-relaxed text-slate-500 transition-colors duration-300 dark:text-slate-400">
+                        Most free graders guess. This one shows its work: five
+                        categories, published weights, every finding listed —
+                        passed, flagged, and not checked.
                     </p>
-                    {/* Trust Signals */}
-                    <div className="flex flex-wrap items-center justify-center gap-4 mt-6">
-                        <span className="flex items-center gap-1.5 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-                            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                            2,400+ audits completed
-                        </span>
-                        <span className="hidden sm:block w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                        <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-                            Powered by Google PageSpeed API
-                        </span>
-                        <span className="hidden sm:block w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
-                        <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-                            100% Free · No Signup
-                        </span>
-                    </div>
+                    <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-slate-500 dark:text-slate-400">
+                        <li>Checks across 5 categories. Weights published.</li>
+                        <li>AI crawler access checked: OAI-SearchBot, ChatGPT-User, PerplexityBot.</li>
+                        <li>No signup. Results first, email only if you want the fix list.</li>
+                    </ul>
                 </div>
 
-                {/* AUDIT TOOL SECTION */}
                 <section className="mb-16">
-                    <AuditTool />
+                    <LazyAuditTool variant="full" />
                 </section>
 
-                {/* EMBEDDABLE AUDIT BADGE SECTION */}
                 <AuditBadgeSection />
 
-                {/* SEO CONTENT FOOTER */}
                 <AuditContentFooter />
-
             </div>
         </main>
     );

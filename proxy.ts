@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Ratelimit } from '@upstash/ratelimit';
-import { Redis } from '@upstash/redis';
+import { getAuditRedis } from './lib/audit/redis';
+import { clientIp, getAuditLimiters } from './lib/audit/rate-limit';
 
 // ─── Edge Bot Shield & Scanner Probe Drop Lists ──────────────────────────────
 const PROBE_PATTERNS = [
@@ -34,16 +35,15 @@ const BLOCKED_BOTS = [
     'DataForSeoBot',
 ];
 
-// ─── Rate Limiter Instances ──────────────────────────────────────────────────
-// Only initialize if environment variables are present (graceful degradation)
-const redis = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
-    ? new Redis({
-        url: process.env.UPSTASH_REDIS_REST_URL,
-        token: process.env.UPSTASH_REDIS_REST_TOKEN,
-    })
-    : null;
-
-// Standard rate limit: 5 requests per 60 seconds (contact, newsletter, partnerships)
+// ─── Rate limiting ───────────────────────────────────────────────────────────
+// Audit runs: 2/minute burst + 10/hour sustained per IP, one shared
+// identifier across /api/audit, /api/agent/audit and MCP audit tools
+// (MCP tools/call is enforced in its route; compare runs consume a second
+// unit in /api/audit). Other API POSTs: 5/minute.
+// Fail-open: without UPSTASH_REDIS_REST_URL/TOKEN there is no limiting —
+// that gap is logged at startup (lib/audit/redis.ts). Verify the env vars
+// are live in production before relying on this.
+const redis = getAuditRedis();
 const standardLimiter = redis
     ? new Ratelimit({
         redis,
@@ -53,85 +53,79 @@ const standardLimiter = redis
     })
     : null;
 
-// Strict rate limit: 2 requests per 60 seconds (heavy audit endpoint)
-const auditLimiter = redis
-    ? new Ratelimit({
-        redis,
-        limiter: Ratelimit.slidingWindow(2, '60 s'),
-        prefix: 'ratelimit:audit',
-        analytics: true,
-    })
-    : null;
-
-// ─── Proxy (Next.js 16 Edge Execution) ───────────────────────────────────────
+// ─── Proxy (Next.js 16) ──────────────────────────────────────────────────────
 export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
     const lowerPath = pathname.toLowerCase();
 
     // 1. Drop malicious scanner probes before Next.js routing overhead
-    const isMaliciousProbe = PROBE_PATTERNS.some((pattern) =>
-        lowerPath.includes(pattern)
-    );
-
-    if (isMaliciousProbe) {
+    if (PROBE_PATTERNS.some((pattern) => lowerPath.includes(pattern))) {
         return new NextResponse('Not Found', { status: 404 });
     }
 
     const userAgent = request.headers.get('user-agent') || '';
     const lowerUserAgent = userAgent.toLowerCase();
 
-    // Dedicated machine agent endpoints (/api/agent and /api/mcp) bypass the bot shield
-    // allowing AI agents (ClaudeBot, GPTBot, etc.) to access machine tools
-    const AGENT_ROUTES = ['/api/agent', '/api/mcp'];
-    const isAgentRoute = AGENT_ROUTES.some((route) => lowerPath.startsWith(route));
+    // Machine agent endpoints bypass the bot shield so AI agents can use them.
+    const isAgentRoute =
+        lowerPath.startsWith('/api/agent') || lowerPath.startsWith('/api/mcp');
 
-    // 2. Allow legitimate search engine crawlers immediately
     const isLegitimateCrawler = LEGITIMATE_CRAWLERS.some((crawler) =>
         lowerUserAgent.includes(crawler.toLowerCase())
     );
 
     if (!isLegitimateCrawler && !isAgentRoute) {
-        // 3. Block aggressive scrapers and uncooperative AI crawlers on general website routes
         const isBlockedBot = BLOCKED_BOTS.some((bot) =>
             lowerUserAgent.includes(bot.toLowerCase())
         );
-
         if (isBlockedBot) {
             return new NextResponse('Access Denied', { status: 403 });
         }
     }
 
-    // 4. Rate-limit API routes (case-insensitive)
-    if (!lowerPath.startsWith('/api/')) {
+    // 2. Rate-limit API POSTs only
+    if (!lowerPath.startsWith('/api/') || request.method !== 'POST') {
+        return NextResponse.next();
+    }
+    // MCP is limited in its route (only tools/call counts, not the handshake).
+    if (lowerPath.startsWith('/api/mcp')) {
         return NextResponse.next();
     }
 
-    // If Redis is not configured, allow all requests (dev fallback)
-    if (!redis || !standardLimiter || !auditLimiter) {
-        return NextResponse.next();
-    }
-
-    // Only rate-limit POST requests (form submissions)
-    if (request.method !== 'POST') {
-        return NextResponse.next();
-    }
-
-    // Extract IP address (prioritize Cloudflare connecting IP when behind gateway)
-    const ip = request.headers.get('cf-connecting-ip')
-        || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-        || request.headers.get('x-real-ip')
-        || '127.0.0.1';
-
-    // Select the appropriate limiter based on the endpoint
-    const isAudit = lowerPath.startsWith('/api/audit') || lowerPath.startsWith('/api/agent');
-    const limiter = isAudit ? auditLimiter : standardLimiter;
-    const identifier = `${ip}:${pathname}`;
+    const ip = clientIp(request);
+    const isAuditRun =
+        lowerPath === '/api/audit' ||
+        lowerPath === '/api/audit/' ||
+        lowerPath.startsWith('/api/agent');
 
     try {
-        const { success, limit, reset, remaining } = await limiter.limit(identifier);
+        if (isAuditRun) {
+            const limiters = getAuditLimiters();
+            if (!limiters) return NextResponse.next(); // fail-open, logged
+            for (const limiter of [limiters.burst, limiters.sustained]) {
+                const { success, reset } = await limiter.limit(`${ip}:audit`);
+                if (!success) {
+                    const retryAfterSeconds = Math.max(1, Math.ceil((reset - Date.now()) / 1000));
+                    console.warn(`[Rate Limit] Audit quota blocked ${ip} on ${pathname}, retry in ${retryAfterSeconds}s`);
+                    return NextResponse.json(
+                        {
+                            error: {
+                                kind: 'rate-limit',
+                                message: 'Too many audits from this connection. Wait a bit and try again.',
+                                retryAfterSeconds,
+                            },
+                        },
+                        { status: 429, headers: { 'Retry-After': String(retryAfterSeconds) } }
+                    );
+                }
+            }
+            return NextResponse.next();
+        }
 
+        if (!standardLimiter) return NextResponse.next(); // fail-open, logged
+        const { success, limit, reset, remaining } = await standardLimiter.limit(`${ip}:${pathname}`);
         if (!success) {
-            console.warn(`[Rate Limit] Blocked ${ip} on ${pathname} — ${remaining}/${limit} remaining, resets at ${new Date(reset).toISOString()}`);
+            console.warn(`[Rate Limit] Blocked ${ip} on ${pathname}`);
             return NextResponse.json(
                 { error: 'Too many requests. Please try again later.' },
                 {
@@ -145,15 +139,13 @@ export async function proxy(request: NextRequest) {
                 }
             );
         }
-
         const response = NextResponse.next();
         response.headers.set('X-RateLimit-Limit', limit.toString());
         response.headers.set('X-RateLimit-Remaining', remaining.toString());
         response.headers.set('X-RateLimit-Reset', reset.toString());
         return response;
-
     } catch (error) {
-        // If Redis is down, fail open — don't block legitimate users
+        // Redis down: fail open, do not block legitimate users.
         console.error('[Rate Limit] Redis error, failing open:', error);
         return NextResponse.next();
     }

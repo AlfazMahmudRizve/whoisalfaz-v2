@@ -1,107 +1,100 @@
+/**
+ * POST /api/agent/audit — DEPRECATED, kept alive during the deprecation window.
+ *
+ * Decision (11 Dec 2026): retire after a Vercel log check shows whether
+ * anything still calls it. That log check is a Sheriff/Draken step — do not
+ * delete this route until it is done. Every call is usage-logged below so
+ * the check has data. New callers: POST /api/audit or the MCP tools at
+ * /api/mcp. Response now carries the Phase 2 AuditResult plus a
+ * deprecation note and Deprecation header.
+ */
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { runFullAudit, calculateOverallScore, normalizeTargetUrl, isPrivateOrLocalUrl } from '@/lib/audit';
+import { runAudit } from '@/lib/audit/index';
+import { auditError, mapAuditException } from '@/lib/audit/http';
+import { clientIp } from '@/lib/audit/rate-limit';
+import type { CategoryId } from '@/lib/audit/types';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 60; // Allow up to 60 seconds to prevent Vercel 504 execution timeouts
+export const maxDuration = 60;
 
 const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Payment, x-402, X-402-Token, Payment-Signature',
-    'Access-Control-Expose-Headers': 'Content-Type, X-Payment, WWW-Authenticate, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  Deprecation: 'true',
+  Link: '</api/audit>; rel="successor-version", </api/mcp>; rel="successor-version"',
 };
 
 export async function OPTIONS() {
-    return new NextResponse(null, {
-        status: 204,
-        headers: corsHeaders,
-    });
+  return new NextResponse(null, { status: 204, headers: corsHeaders });
 }
 
 const agentAuditSchema = z.object({
-    url: z.string().url('Please enter a valid URL'),
-    mode: z.enum(['full', 'summary', 'performance', 'security']).optional().default('full'),
-    checks: z.array(z.string()).optional(),
+  url: z.string().min(3).max(2048),
+  mode: z.enum(['full', 'summary', 'performance', 'security']).optional().default('full'),
+  checks: z.array(z.string()).optional(),
 });
 
-export async function POST(request: Request) {
-    try {
-        let body: unknown;
-        try {
-            body = await request.json();
-        } catch {
-            return NextResponse.json(
-                { error: 'Validation failed', details: { body: ['Invalid JSON payload'] } },
-                { status: 400, headers: corsHeaders }
-            );
-        }
-
-        const parsed = agentAuditSchema.safeParse(body);
-        if (!parsed.success) {
-            return NextResponse.json(
-                { error: 'Validation failed', details: parsed.error.flatten().fieldErrors },
-                { status: 400, headers: corsHeaders }
-            );
-        }
-
-        const { url, mode, checks } = parsed.data;
-        const normalizedUrl = normalizeTargetUrl(url);
-
-        // SSRF Guard: Prevent targeting internal loopback or cloud metadata IPs
-        if (isPrivateOrLocalUrl(normalizedUrl)) {
-            return NextResponse.json(
-                {
-                    error: 'Validation failed',
-                    details: { url: ['Target URL cannot resolve to private, local, or cloud metadata addresses'] },
-                },
-                { status: 400, headers: corsHeaders }
-            );
-        }
-
-        // Run full audit
-        const fullAudit = await runFullAudit(normalizedUrl);
-
-        let filteredChecks = fullAudit.checks;
-
-        if (checks && checks.length > 0) {
-            const checkSet = new Set(checks.map((c) => c.toLowerCase()));
-            filteredChecks = filteredChecks.filter((c) => checkSet.has(c.name.toLowerCase()));
-        } else if (mode === 'performance') {
-            filteredChecks = filteredChecks.filter((c) => c.name.toLowerCase().includes('performance'));
-        } else if (mode === 'security') {
-            filteredChecks = filteredChecks.filter(
-                (c) => c.name.toLowerCase().includes('ssl') || c.name.toLowerCase().includes('security')
-            );
-        }
-
-        const { score, grade } = (filteredChecks.length === fullAudit.checks.length)
-            ? { score: fullAudit.overallScore, grade: fullAudit.grade }
-            : calculateOverallScore(filteredChecks);
-
-        // When summary mode is requested, omit heavy details array to optimize agent context window
-        const formattedChecks = (mode === 'summary')
-            ? filteredChecks.map(({ name, status, score, summary }) => ({ name, status, score, summary, details: [] }))
-            : filteredChecks;
-
-        const auditResponse = {
-            url: normalizedUrl,
-            timestamp: fullAudit.timestamp,
-            overallScore: score,
-            grade,
-            checks: formattedChecks,
-        };
-
-        return NextResponse.json(auditResponse, {
-            status: 200,
-            headers: corsHeaders,
-        });
-
-    } catch (error: unknown) {
-        console.error('Agent Audit API Error:', error);
-        return NextResponse.json(
-            { error: error instanceof Error ? error.message : 'Internal Server Error' },
-            { status: 500, headers: corsHeaders }
-        );
+/** Map legacy check names / modes onto Phase 2 categories. */
+function categoriesFor(mode: string, checks?: string[]): CategoryId[] | undefined {
+  if (checks?.length) {
+    const wanted = new Set<CategoryId>();
+    for (const name of checks.map((c) => c.toLowerCase())) {
+      if (name.includes('performance')) wanted.add('performance');
+      else if (name.includes('meta') || name.includes('seo')) wanted.add('seo');
+      else if (name.includes('ai')) wanted.add('ai-readiness');
+      else if (name.includes('robots') || name.includes('sitemap') || name.includes('dns') || name.includes('crawl')) wanted.add('crawlability');
+      else if (name.includes('ssl') || name.includes('security')) wanted.add('security');
     }
+    return wanted.size ? [...wanted] : undefined;
+  }
+  if (mode === 'performance') return ['performance'];
+  if (mode === 'security') return ['security'];
+  return undefined;
+}
+
+export async function POST(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    const res = auditError('invalid-url', 'Send a JSON body with a url field.', 400);
+    Object.entries(corsHeaders).forEach(([k, v]) => res.headers.set(k, v));
+    return res;
+  }
+  const parsed = agentAuditSchema.safeParse(body);
+  if (!parsed.success) {
+    const res = auditError('invalid-url', 'Enter a valid website URL.', 400);
+    Object.entries(corsHeaders).forEach(([k, v]) => res.headers.set(k, v));
+    return res;
+  }
+  const { url, mode, checks } = parsed.data;
+
+  // Usage logging for the retirement decision (host only, no query strings).
+  let host = 'unparseable';
+  try {
+    host = new URL(url.startsWith('http') ? url : `https://${url}`).hostname;
+  } catch {
+    /* keep placeholder */
+  }
+  console.info(
+    `[Deprecated /api/agent/audit] ip=${clientIp(request)} ua=${(request.headers.get('user-agent') || 'none').slice(0, 120)} host=${host} mode=${mode}`,
+  );
+
+  try {
+    const result = await runAudit(url, { onlyCategories: categoriesFor(mode, checks) });
+    return NextResponse.json(
+      {
+        result,
+        deprecated: true,
+        note: 'This endpoint is deprecated. Use POST /api/audit or the MCP tools at /api/mcp instead.',
+      },
+      { headers: corsHeaders },
+    );
+  } catch (err) {
+    const res = mapAuditException(err, 'POST /api/agent/audit');
+    Object.entries(corsHeaders).forEach(([k, v]) => res.headers.set(k, v));
+    return res;
+  }
 }

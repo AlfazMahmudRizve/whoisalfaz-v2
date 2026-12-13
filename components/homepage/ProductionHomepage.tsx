@@ -1766,7 +1766,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                 isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#111622] border-white/10'
               }`}
             >
-              <LazyAuditTool />
+              <LazyAuditTool variant="compact" />
             </m.div>
 
           </div>

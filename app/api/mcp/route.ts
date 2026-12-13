@@ -1,367 +1,186 @@
+/**
+ * POST /api/mcp — MCP server (JSON-RPC 2.0) on the Phase 2 audit contract.
+ * Tools return the AuditResult JSON as text content. Audit tool calls count
+ * against the same per-IP quota as /api/audit (2/min + 10/hour); protocol
+ * methods (initialize, tools/list, ping) do not.
+ */
 import { NextResponse } from 'next/server';
-import {
-    runFullAudit,
-    runSSLCheck,
-    runSecurityHeaderCheck,
-    runPageSpeedCheck,
-    normalizeTargetUrl,
-    isPrivateOrLocalUrl,
-} from '@/lib/audit';
+import { runAudit } from '@/lib/audit/index';
+import { AuditGuardError, AuditUnreachableError } from '@/lib/audit/guard';
+import { clientIp, consumeAuditQuota } from '@/lib/audit/rate-limit';
+import type { CategoryId } from '@/lib/audit/types';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 60; // Allow up to 60 seconds for audit execution
+export const maxDuration = 60;
 
 const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Payment, x-402, X-402-Token, Payment-Signature',
-    'Access-Control-Expose-Headers': 'Content-Type, X-Payment, WWW-Authenticate, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Expose-Headers': 'Content-Type, Retry-After',
 };
 
 export async function OPTIONS() {
-    return new NextResponse(null, {
-        status: 204,
-        headers: corsHeaders,
-    });
+  return new NextResponse(null, { status: 204, headers: corsHeaders });
 }
 
-// ─── MCP Tool Definitions ───────────────────────────────────────────────────
 const MCP_TOOLS = [
-    {
-        name: 'whoisalfaz_audit_website',
-        description: 'Run a comprehensive technical SEO, performance, security, and meta tags audit on a target website.',
-        inputSchema: {
-            type: 'object',
-            properties: {
-                url: {
-                    type: 'string',
-                    description: 'The full URL of the website to audit (e.g. https://example.com)',
-                },
-            },
-            required: ['url'],
-        },
+  {
+    name: 'whoisalfaz_audit_website',
+    description:
+      'Audit a website: Performance (PageSpeed lab data when available), SEO Basics, AI Readiness ' +
+      '(AI crawler access in robots.txt, JSON-LD, llms.txt), Crawlability and Security. ' +
+      'Returns a scored AuditResult with structured findings and a ranked fix list.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'The URL to audit (e.g. https://example.com)' },
+      },
+      required: ['url'],
     },
-    {
-        name: 'whoisalfaz_check_security',
-        description: 'Inspect SSL certificate validity, expiration, and HTTP security headers (HSTS, CSP, etc.) on a target website.',
-        inputSchema: {
-            type: 'object',
-            properties: {
-                url: {
-                    type: 'string',
-                    description: 'The target website URL to inspect security headers and SSL certificate',
-                },
-            },
-            required: ['url'],
-        },
+  },
+  {
+    name: 'whoisalfaz_check_security',
+    description:
+      'Check HTTPS, TLS certificate expiry, security headers, mixed content and caching headers. ' +
+      'Returns the Security category of the AuditResult.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'The URL to inspect' },
+      },
+      required: ['url'],
     },
-    {
-        name: 'whoisalfaz_check_performance',
-        description: 'Benchmark website performance, TTFB, resource footprint, and Core Web Vitals diagnostics.',
-        inputSchema: {
-            type: 'object',
-            properties: {
-                url: {
-                    type: 'string',
-                    description: 'The website URL to test performance and page load metrics',
-                },
-            },
-            required: ['url'],
-        },
+  },
+  {
+    name: 'whoisalfaz_check_performance',
+    description:
+      'Check mobile performance via Google PageSpeed lab data, with a labelled server-response ' +
+      'fallback when PageSpeed does not answer. Returns the Performance category of the AuditResult.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'The URL to test' },
+      },
+      required: ['url'],
     },
+  },
 ];
 
+const TOOL_CATEGORIES: Record<string, CategoryId[] | undefined> = {
+  whoisalfaz_audit_website: undefined,
+  whoisalfaz_check_security: ['security'],
+  whoisalfaz_check_performance: ['performance'],
+};
+
 interface JsonRpcRequest {
-    jsonrpc?: string;
-    id?: string | number | null;
-    method?: string;
-    params?: Record<string, unknown>;
+  jsonrpc?: string;
+  id?: string | number | null;
+  method?: string;
+  params?: Record<string, unknown>;
+}
+
+function rpcError(id: JsonRpcRequest['id'], code: number, message: string, status = 400) {
+  return NextResponse.json(
+    { jsonrpc: '2.0', id: id ?? null, error: { code, message } },
+    { status, headers: corsHeaders },
+  );
 }
 
 export async function POST(request: Request) {
-    let reqBody: JsonRpcRequest;
+  let reqBody: JsonRpcRequest;
+  try {
+    reqBody = (await request.json()) as JsonRpcRequest;
+  } catch {
+    return rpcError(null, -32700, 'Parse error: Invalid JSON payload');
+  }
+  if (!reqBody || typeof reqBody !== 'object' || Array.isArray(reqBody)) {
+    return rpcError(null, -32600, 'Invalid Request: Expected a JSON-RPC 2.0 object');
+  }
+  const { id = null, method, params } = reqBody;
+  if (!method || typeof method !== 'string') {
+    return rpcError(id, -32600, 'Invalid Request: "method" must be a string');
+  }
 
-    try {
-        reqBody = await request.json();
-    } catch {
+  try {
+    switch (method) {
+      case 'initialize':
         return NextResponse.json(
-            {
-                jsonrpc: '2.0',
-                id: null,
-                error: {
-                    code: -32700,
-                    message: 'Parse error: Invalid JSON payload',
-                },
+          {
+            jsonrpc: '2.0',
+            id,
+            result: {
+              protocolVersion: '2024-11-05',
+              capabilities: { tools: {} },
+              serverInfo: { name: 'whoisalfaz-seo-auditor', version: '2.0.0' },
             },
-            { status: 400, headers: corsHeaders }
+          },
+          { headers: corsHeaders },
         );
-    }
-
-    // Defensive check: Ensure payload is a valid non-null object
-    if (!reqBody || typeof reqBody !== 'object' || Array.isArray(reqBody)) {
+      case 'notifications/initialized':
+      case 'ping':
+        return NextResponse.json({ jsonrpc: '2.0', id, result: {} }, { headers: corsHeaders });
+      case 'tools/list':
         return NextResponse.json(
-            {
-                jsonrpc: '2.0',
-                id: null,
-                error: {
-                    code: -32600,
-                    message: 'Invalid Request: Expected a JSON-RPC 2.0 object',
-                },
-            },
-            { status: 400, headers: corsHeaders }
+          { jsonrpc: '2.0', id, result: { tools: MCP_TOOLS } },
+          { headers: corsHeaders },
         );
-    }
-
-    const { id = null, method, params } = reqBody;
-
-    // Validate JSON-RPC 2.0 basic structure
-    if (!method || typeof method !== 'string') {
-        return NextResponse.json(
-            {
-                jsonrpc: '2.0',
-                id,
-                error: {
-                    code: -32600,
-                    message: 'Invalid Request: "method" must be a string',
-                },
-            },
-            { status: 400, headers: corsHeaders }
-        );
-    }
-
-    try {
-        switch (method) {
-            case 'initialize': {
-                return NextResponse.json(
-                    {
-                        jsonrpc: '2.0',
-                        id,
-                        result: {
-                            protocolVersion: '2024-11-05',
-                            capabilities: {
-                                tools: {},
-                            },
-                            serverInfo: {
-                                name: 'whoisalfaz-seo-auditor',
-                                version: '1.0.0',
-                            },
-                        },
-                    },
-                    { headers: corsHeaders }
-                );
-            }
-
-            case 'notifications/initialized': {
-                // Client acknowledges initialization notification
-                return NextResponse.json(
-                    {
-                        jsonrpc: '2.0',
-                        id,
-                        result: {},
-                    },
-                    { headers: corsHeaders }
-                );
-            }
-
-            case 'ping': {
-                return NextResponse.json(
-                    {
-                        jsonrpc: '2.0',
-                        id,
-                        result: {},
-                    },
-                    { headers: corsHeaders }
-                );
-            }
-
-            case 'tools/list': {
-                return NextResponse.json(
-                    {
-                        jsonrpc: '2.0',
-                        id,
-                        result: {
-                            tools: MCP_TOOLS,
-                        },
-                    },
-                    { headers: corsHeaders }
-                );
-            }
-
-            case 'tools/call': {
-                const toolName = (params as { name?: string })?.name;
-                const toolArgs = (params as { arguments?: { url?: string } })?.arguments;
-
-                if (!toolName || typeof toolName !== 'string') {
-                    return NextResponse.json(
-                        {
-                            jsonrpc: '2.0',
-                            id,
-                            error: {
-                                code: -32602,
-                                message: "Invalid params: 'name' is required",
-                            },
-                        },
-                        { status: 400, headers: corsHeaders }
-                    );
-                }
-
-                // Verify tool exists before parameter checking
-                const isKnownTool = MCP_TOOLS.some((t) => t.name === toolName);
-                if (!isKnownTool) {
-                    return NextResponse.json(
-                        {
-                            jsonrpc: '2.0',
-                            id,
-                            error: {
-                                code: -32601,
-                                message: `Tool not found: ${toolName}`,
-                            },
-                        },
-                        { status: 400, headers: corsHeaders }
-                    );
-                }
-
-                if (!toolArgs?.url || typeof toolArgs.url !== 'string') {
-                    return NextResponse.json(
-                        {
-                            jsonrpc: '2.0',
-                            id,
-                            error: {
-                                code: -32602,
-                                message: "Invalid params: 'url' argument is required",
-                            },
-                        },
-                        { status: 400, headers: corsHeaders }
-                    );
-                }
-
-                const targetUrl = normalizeTargetUrl(toolArgs.url);
-
-                // SSRF Guard: Prevent targeting internal loopback or cloud metadata IPs
-                if (isPrivateOrLocalUrl(targetUrl)) {
-                    return NextResponse.json(
-                        {
-                            jsonrpc: '2.0',
-                            id,
-                            error: {
-                                code: -32602,
-                                message: "Invalid params: 'url' cannot resolve to private, local, or cloud metadata addresses",
-                            },
-                        },
-                        { status: 400, headers: corsHeaders }
-                    );
-                }
-
-                if (toolName === 'whoisalfaz_audit_website') {
-                    const auditResult = await runFullAudit(targetUrl);
-                    return NextResponse.json(
-                        {
-                            jsonrpc: '2.0',
-                            id,
-                            result: {
-                                content: [
-                                    {
-                                        type: 'text',
-                                        text: JSON.stringify(auditResult, null, 2),
-                                    },
-                                ],
-                            },
-                        },
-                        { headers: corsHeaders }
-                    );
-                }
-
-                if (toolName === 'whoisalfaz_check_security') {
-                    const [ssl, headers] = await Promise.all([
-                        runSSLCheck(targetUrl),
-                        runSecurityHeaderCheck(targetUrl),
-                    ]);
-                    const result = {
-                        url: targetUrl,
-                        timestamp: new Date().toISOString(),
-                        checks: [ssl, headers],
-                    };
-                    return NextResponse.json(
-                        {
-                            jsonrpc: '2.0',
-                            id,
-                            result: {
-                                content: [
-                                    {
-                                        type: 'text',
-                                        text: JSON.stringify(result, null, 2),
-                                    },
-                                ],
-                            },
-                        },
-                        { headers: corsHeaders }
-                    );
-                }
-
-                if (toolName === 'whoisalfaz_check_performance') {
-                    const perf = await runPageSpeedCheck(targetUrl);
-                    const result = {
-                        url: targetUrl,
-                        timestamp: new Date().toISOString(),
-                        checks: [perf],
-                    };
-                    return NextResponse.json(
-                        {
-                            jsonrpc: '2.0',
-                            id,
-                            result: {
-                                content: [
-                                    {
-                                        type: 'text',
-                                        text: JSON.stringify(result, null, 2),
-                                    },
-                                ],
-                            },
-                        },
-                        { headers: corsHeaders }
-                    );
-                }
-
-                // Fallback for safety
-                return NextResponse.json(
-                    {
-                        jsonrpc: '2.0',
-                        id,
-                        error: {
-                            code: -32601,
-                            message: `Tool not found: ${toolName}`,
-                        },
-                    },
-                    { status: 400, headers: corsHeaders }
-                );
-            }
-
-            default: {
-                return NextResponse.json(
-                    {
-                        jsonrpc: '2.0',
-                        id,
-                        error: {
-                            code: -32601,
-                            message: `Method not found: ${method}`,
-                        },
-                    },
-                    { status: 400, headers: corsHeaders }
-                );
-            }
+      case 'tools/call': {
+        const toolName = (params as { name?: string })?.name;
+        const toolArgs = (params as { arguments?: { url?: string } })?.arguments;
+        if (!toolName || typeof toolName !== 'string') {
+          return rpcError(id, -32602, "Invalid params: 'name' is required");
         }
-    } catch (error: unknown) {
-        console.error('MCP Server Error:', error);
-        return NextResponse.json(
+        if (!MCP_TOOLS.some((t) => t.name === toolName)) {
+          return rpcError(id, -32601, `Tool not found: ${toolName}`);
+        }
+        if (!toolArgs?.url || typeof toolArgs.url !== 'string') {
+          return rpcError(id, -32602, "Invalid params: 'url' argument is required");
+        }
+
+        const quota = await consumeAuditQuota(clientIp(request));
+        if (!quota.allowed) {
+          return NextResponse.json(
             {
-                jsonrpc: '2.0',
-                id,
-                error: {
-                    code: -32603,
-                    message: error instanceof Error ? error.message : 'Internal server error',
-                },
+              jsonrpc: '2.0',
+              id,
+              error: {
+                code: -32000,
+                message: `Rate limit: too many audits from this connection. Retry in about ${quota.retryAfterSeconds ?? 60} seconds.`,
+              },
             },
-            { status: 500, headers: corsHeaders }
-        );
+            {
+              status: 429,
+              headers: { ...corsHeaders, 'Retry-After': String(quota.retryAfterSeconds ?? 60) },
+            },
+          );
+        }
+
+        try {
+          const result = await runAudit(toolArgs.url, {
+            onlyCategories: TOOL_CATEGORIES[toolName],
+          });
+          return NextResponse.json(
+            {
+              jsonrpc: '2.0',
+              id,
+              result: {
+                content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+              },
+            },
+            { headers: corsHeaders },
+          );
+        } catch (err) {
+          if (err instanceof AuditGuardError) return rpcError(id, -32602, err.message);
+          if (err instanceof AuditUnreachableError) return rpcError(id, -32001, err.message, 502);
+          throw err;
+        }
+      }
+      default:
+        return rpcError(id, -32601, `Method not found: ${method}`);
     }
+  } catch (error) {
+    console.error('[MCP] Server error:', error);
+    return rpcError(id, -32603, 'Internal server error', 500);
+  }
 }
