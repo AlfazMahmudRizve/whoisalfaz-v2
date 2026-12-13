@@ -36,8 +36,11 @@ const AuditTool = dynamic(() => import('./audit/AuditTool'), {
 
 export default function LazyAuditTool({
   variant = 'full',
+  embed = false,
 }: {
   variant?: 'full' | 'compact';
+  /** Framed on fasttools.me (/audit/embed/): outbound links target _top. */
+  embed?: boolean;
 }) {
-  return <AuditTool variant={variant} />;
+  return <AuditTool variant={variant} embed={embed} />;
 }

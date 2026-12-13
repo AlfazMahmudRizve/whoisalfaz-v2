@@ -59,6 +59,7 @@ export const metadata = {
 
 
 import LazyChatWidget from "@/components/LazyChatWidget";
+import HideInAuditEmbed from "@/components/HideInAuditEmbed";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AnimationProvider } from "@/components/AnimationProvider";
 
@@ -134,16 +135,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-            {/* The Navbar sits above everything */}
-            <Navbar />
+            {/* The Navbar sits above everything. Chrome is gated off the
+                bare /audit/embed/ route (fasttools.me iframe). */}
+            <HideInAuditEmbed>
+              <Navbar />
+            </HideInAuditEmbed>
 
             {/* Page Content */}
             <main className="flex-grow pt-20">
               {children}
             </main>
 
-            <Footer />
-            <LazyChatWidget />
+            <HideInAuditEmbed>
+              <Footer />
+              <LazyChatWidget />
+            </HideInAuditEmbed>
           </AnimationProvider>
         </ThemeProvider>
         <Script

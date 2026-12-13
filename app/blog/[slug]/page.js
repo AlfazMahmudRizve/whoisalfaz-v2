@@ -58,13 +58,6 @@ export async function generateMetadata({ params }) {
     }
   }
 
-  const cleanTruncate = (str, maxLen = 60) => {
-    if (!str || str.length <= maxLen) return str;
-    const sliced = str.slice(0, maxLen);
-    const lastSpace = sliced.lastIndexOf(' ');
-    return (lastSpace > 0 ? sliced.slice(0, lastSpace) : sliced).trim();
-  };
-
   const cleanTruncateDesc = (str, maxLen = 155) => {
     if (!str || str.length <= maxLen) return str;
     const sliced = str.slice(0, maxLen);
@@ -73,7 +66,13 @@ export async function generateMetadata({ params }) {
     return trimmed.endsWith('.') ? trimmed : `${trimmed}.`;
   };
 
-  const finalTitle = cleanTruncate(rawTitle, 60);
+  // Full title, untruncated: the old 60-char cleanTruncate cut long
+  // titles mid-phrase in <title>/og:title/twitter:title (e.g.
+  // ai-readiness-audit ended at "Machine-Readability,"). A distinct
+  // seoTitle is used as authored; derived titles keep the suffix
+  // logic above. Search engines may shorten display, but the served
+  // metadata carries the complete title.
+  const finalTitle = rawTitle;
   const rawDesc = post.seoDescription || post.description || '';
   const finalDesc = cleanTruncateDesc(rawDesc, 155);
   const canonicalUrl = CANONICAL_OVERRIDES[slug] || `https://whoisalfaz.me/blog/${slug}/`;

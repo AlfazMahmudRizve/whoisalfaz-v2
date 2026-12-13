@@ -635,11 +635,41 @@ const nextConfig: NextConfig = {
       });
     }
 
+    // /audit/embed/ is the one route opened to framing, for
+    // https://fasttools.me only: same security headers, but no
+    // X-Frame-Options and a CSP ancestor directive naming that origin.
+    // The general rule below excludes this exact path only (not
+    // /audit/embedded… or /audit/embed/<anything>), so the rest of the
+    // site — /audit/ included — keeps X-Frame-Options: SAMEORIGIN.
+    const embedSecurityHeaders = securityHeaders
+      .filter((header) => header.key !== 'X-Frame-Options')
+      .map((header) =>
+        header.key === 'Content-Security-Policy'
+          ? {
+              ...header,
+              value: `${cspHeader} frame-ancestors https://fasttools.me;`,
+            }
+          : header,
+      );
+
     return [
       {
-        source: '/((?!api|_next|studio|go).*)',
+        source: '/((?!api|_next|studio|go|audit/embed/?$).*)',
         headers: [
           ...securityHeaders,
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=0, s-maxage=86400, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
+        // :path(embed/?) matches /audit/embed and /audit/embed/ only —
+        // not /audit/embedded, /audit/embed/<nested> or a double slash —
+        // so the no-slash redirect carries the embed headers too.
+        source: '/audit/:path(embed/?)',
+        headers: [
+          ...embedSecurityHeaders,
           {
             key: 'Cache-Control',
             value: 'public, max-age=0, s-maxage=86400, stale-while-revalidate=86400',

@@ -25,6 +25,12 @@ const CompareView = dynamic(() => import('./CompareView'), {
 
 export interface AuditToolProps {
   variant?: 'full' | 'compact';
+  /**
+   * Framed cross-origin on fasttools.me (/audit/embed/): links that leave
+   * the tool (full report, discuss) must target _top, because navigating
+   * the frame itself to a SAMEORIGIN page would be blocked and blank it.
+   */
+  embed?: boolean;
 }
 
 function FactualStrip({ checkCount }: { checkCount?: number }) {
@@ -64,10 +70,14 @@ function RunningNote({ startedAt }: { startedAt: number }) {
  * Audit tool orchestrator.
  * - full (/audit/): bar with rival compare, verdict, bars, full fix list,
  *   email capture, share + badge.
- * - compact (services, homepage): bar, verdict, bars, top 5 fixes, then a
- *   link to the full report carrying the stored result id — never a re-run.
+ * - compact (services, homepage, /audit/embed/): bar, verdict, bars, top 5
+ *   fixes, then a link to the full report carrying the stored result id —
+ *   never a re-run.
  */
-export default function AuditTool({ variant = 'full' }: AuditToolProps) {
+export default function AuditTool({
+  variant = 'full',
+  embed = false,
+}: AuditToolProps) {
   const compact = variant === 'compact';
   const { state, run, setStoredResult } = useAuditRun();
   const [openingFull, setOpeningFull] = useState(false);
@@ -119,13 +129,24 @@ export default function AuditTool({ variant = 'full' }: AuditToolProps) {
     if (state.status !== 'done' || !state.result) return;
     setOpeningFull(true);
     rememberResult(state.result, state.resultId);
+    let url = '/audit/';
     if (state.resultId) {
-      window.location.href = `/audit/?result=${encodeURIComponent(state.resultId)}`;
+      url = `/audit/?result=${encodeURIComponent(state.resultId)}`;
     } else {
       // No stored id (storage down): carry in sessionStorage only —
-      // never an encoded result in the URL.
+      // never an encoded result in the URL. In the cross-origin embed
+      // that carry is storage-partitioned away from the top-level page,
+      // so the full report then starts fresh rather than re-running.
       markCarry();
-      window.location.href = '/audit/';
+    }
+    if (embed) {
+      // /audit/ is SAMEORIGIN: navigating the frame would blank it.
+      if (!window.open(url, '_top')) {
+        // Blocked: re-enable the button instead of spinning forever.
+        setOpeningFull(false);
+      }
+    } else {
+      window.location.href = url;
     }
   }
 
@@ -226,7 +247,10 @@ export default function AuditTool({ variant = 'full' }: AuditToolProps) {
               <CompareView result={done.result} rival={done.rival} />
             ) : (
               <>
-                <VerdictPanel result={done.result} />
+                <VerdictPanel
+                  result={done.result}
+                  discussTarget={embed ? '_top' : undefined}
+                />
                 <CategoryBars categories={done.result.categories} />
               </>
             )}

@@ -16,6 +16,8 @@ import type { AuditResult } from './types';
 interface VerdictPanelProps {
   result: AuditResult;
   showDiscuss?: boolean;
+  /** Link target for Discuss — '_top' inside the fasttools.me embed. */
+  discussTarget?: '_top' | undefined;
   /** v1 shared results have no performance source to label. */
   showPerformanceSource?: boolean;
 }
@@ -23,6 +25,7 @@ interface VerdictPanelProps {
 export default function VerdictPanel({
   result,
   showDiscuss = true,
+  discussTarget,
   showPerformanceSource = true,
 }: VerdictPanelProps) {
   const band = scoreBand(result.score);
@@ -77,6 +80,7 @@ export default function VerdictPanel({
       {showDiscuss ? (
         <Link
           href="/contact/"
+          target={discussTarget}
           onClick={() =>
             trackAudit('audit_discuss_clicked', { score: result.score })
           }
