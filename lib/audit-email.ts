@@ -4,11 +4,30 @@
  * 8s timeouts, escaped HTML, logged outcomes. Callers send after the
  * response via next/server after().
  */
-import { addBrevoContact, escapeHtml, getBrevoConfig, sendBrevoEmail } from './brevo';
+import {
+  addBrevoContact,
+  escapeHtml,
+  getBrevoConfig,
+  getBrevoSuppressionStatus,
+  sendBrevoEmail,
+  sendBrevoTemplateEmail,
+} from './brevo';
 import { mentionOnlyFindings, rankedFixes } from './audit/ranked-fixes';
-import type { AuditResult } from './audit/types';
+import type { AuditResult, Finding } from './audit/types';
 
 const AUDIT_LIST_ID = 9;
+
+/**
+ * Brevo transactional template "Audit report (whoisalfaz.me)" (created
+ * 14 Dec 2026). Sending through the template — not raw htmlContent —
+ * is what makes its {{ unsubscribe }} footer a real per-recipient
+ * link and gets suppression honoured, which is what backs the
+ * on-screen "Unsubscribe anytime" promise.
+ */
+const AUDIT_TEMPLATE_ID = (() => {
+  const fromEnv = parseInt(process.env.BREVO_AUDIT_TEMPLATE_ID || '', 10);
+  return Number.isNaN(fromEnv) || fromEnv <= 0 ? 16 : fromEnv;
+})();
 
 /**
  * Public contact address published on /contact and in the site schema.
@@ -35,54 +54,149 @@ function safeResultUrl(value?: string): string | undefined {
   if (!value) return undefined;
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:' ? value : undefined;
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : undefined;
   } catch {
     return undefined;
   }
 }
 
-function hostOf(url: string): string {
+/**
+ * Parsed final URL, or null. The audited URL is only ever interpolated
+ * through this (hostname / origin), never raw — a stored payload with a
+ * malformed finalUrl must not reach the HTML or the subject line.
+ */
+function safeFinalUrl(value: unknown): URL | null {
+  if (typeof value !== 'string') return null;
   try {
-    return new URL(url).hostname;
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url : null;
   } catch {
-    return url;
+    return null;
   }
 }
 
-export function buildFixListHtml(result: AuditResult, resultUrl?: string): string {
+interface CopyPasteBlock {
+  label: string;
+  intro: string;
+  code: string;
+}
+
+/**
+ * Ready-to-paste starter blocks for the three AI Readiness fixes where
+ * the reader would otherwise have to write the file from scratch.
+ * Built from the audited origin/host where known; anything we cannot
+ * know is a bracketed placeholder the copy tells them to replace.
+ * The code is escaped at render time like every other interpolation.
+ */
+function copyPasteBlock(finding: Finding, origin: string | null): CopyPasteBlock | null {
+  const siteRoot = origin ?? 'https://[your-domain]';
+  switch (finding.id) {
+    case 'ai.crawler-access':
+      return {
+        label: 'Copy-paste: robots.txt rules',
+        intro:
+          'Add these rules to your existing robots.txt — do not replace the whole file. ' +
+          'Important: once a crawler has its own named group below, it ignores your ' +
+          'User-agent: * group, so anything private in that group stops applying to these ' +
+          'three crawlers. Only remove a blanket Disallow: / for these three; keep any ' +
+          'path-specific Disallow rules, and copy the Disallow lines for private or admin ' +
+          'paths from your * group into each named group below (replace the commented ' +
+          'example line in each group with your own paths). Training crawlers ' +
+          '(GPTBot, ClaudeBot, Google-Extended) are deliberately not included: allowing or blocking ' +
+          'them is a separate content-use choice and is not scored here.',
+        code: [
+          '# Allow AI search crawlers to read this site',
+          'User-agent: OAI-SearchBot',
+          'Allow: /',
+          '# Disallow: /admin/  (copy your private paths here)',
+          '',
+          'User-agent: ChatGPT-User',
+          'Allow: /',
+          '# Disallow: /admin/  (copy your private paths here)',
+          '',
+          'User-agent: PerplexityBot',
+          'Allow: /',
+          '# Disallow: /admin/  (copy your private paths here)',
+        ].join('\n'),
+      };
+    case 'ai.llms-txt':
+      return {
+        label: 'Copy-paste: starter llms.txt',
+        intro:
+          `Save this as a plain-text file at ${siteRoot}/llms.txt. Replace every bracketed ` +
+          'placeholder first, and delete any line that does not apply to your site. llms.txt ' +
+          'is a proposed convention that is meant to give machines a short map of your key ' +
+          'pages; publishing it does not guarantee that AI answers will mention or cite ' +
+          'your site.',
+        code: [
+          '# [Your business or site name]',
+          '',
+          '> [One sentence on what the business does and who it serves.]',
+          '',
+          '## Key pages',
+          '',
+          `- [Homepage](${siteRoot}/): [what visitors find here]`,
+          `- [Services or products](${siteRoot}/[services-page]/): [what you offer]`,
+          `- [About](${siteRoot}/[about-page]/): [who is behind the business]`,
+          `- [Contact](${siteRoot}/[contact-page]/): [how to get in touch]`,
+        ].join('\n'),
+      };
+    case 'ai.json-ld':
+      return {
+        label: 'Copy-paste: JSON-LD starter',
+        intro:
+          'Paste this into the page <head>, replace every bracketed placeholder, and remove any ' +
+          'sameAs line for a profile you do not have — do not leave placeholders live. Change ' +
+          '"Organization" to "Person" or "LocalBusiness" if that describes you better. If the page ' +
+          'already has a valid JSON-LD identity block, add any missing fields (such as sameAs) to ' +
+          'that block instead of adding a second one. If the existing block failed to parse, fix ' +
+          'or replace that block instead of adding a second identity block.',
+        code: [
+          '<script type="application/ld+json">',
+          '{',
+          '  "@context": "https://schema.org",',
+          '  "@type": "Organization",',
+          '  "name": "[Your business or site name]",',
+          `  "url": "${siteRoot}",`,
+          '  "sameAs": [',
+          '    "[https://www.linkedin.com/company/your-profile]",',
+          '    "[https://x.com/your-handle]"',
+          '  ]',
+          '}',
+          '</script>',
+        ].join('\n'),
+      };
+    default:
+      return null;
+  }
+}
+
+/**
+ * Structured template params for Brevo template 16. Brevo escapes
+ * param values in template HTML (dashboard preview 14 Dec 2026 showed
+ * report_html tags escaped), so no HTML is passed through params:
+ * every value here is plain text and the template
+ * (docs/brevo-audit-report-template.html) holds all markup, looping
+ * categories / steps / also_noted. Optional sections use 0-or-1 item
+ * arrays (step.blocks, result_link) instead of conditionals, and
+ * copy that varies (zero fixes, missing result link) is selected
+ * here so the template stays branch-free.
+ */
+export function buildAuditEmailParams(result: AuditResult, resultUrl?: string) {
   const fixes = rankedFixes(result.findings);
-  const host = escapeHtml(hostOf(result.finalUrl));
+  const finalUrl = safeFinalUrl(result.finalUrl);
+  const host = finalUrl?.hostname ?? 'your site';
+  const origin = finalUrl?.origin ?? null;
   const score = num(result.score);
   const grade = safeGrade(result.grade);
-  const scoreColor = score >= 80 ? '#16a34a' : score >= 50 ? '#d97706' : '#dc2626';
   const safeUrl = safeResultUrl(resultUrl);
-
-  const categoryRows = result.categories
-    .map((c) => {
-      const value = c.score === null ? 'not measured' : `${num(c.score)}/100`;
-      return `<tr><td style="padding:6px 0;color:#334155;">${escapeHtml(c.label)} <span style="color:#94a3b8;">(weight ${num(c.weight)})</span></td><td style="padding:6px 0;text-align:right;font-weight:700;color:#0f172a;">${value}</td></tr>`;
-    })
-    .join('');
-
-  const fixItems = fixes.length
-    ? fixes
-        .map((f, i) => {
-          const impact = f.fix!.impact === 'high' ? 'High impact' : f.fix!.impact === 'med' ? 'Medium impact' : 'Low impact';
-          return `
-            <li style="margin-bottom:16px;">
-              <p style="margin:0 0 4px;font-weight:700;color:#0f172a;">${i + 1}. ${escapeHtml(f.title)}</p>
-              ${f.evidence ? `<p style="margin:0 0 4px;color:#64748b;font-size:13px;">${escapeHtml(f.evidence)}</p>` : ''}
-              <p style="margin:0;color:#334155;">${escapeHtml(f.fix!.text)}</p>
-              <p style="margin:4px 0 0;color:#94a3b8;font-size:12px;">${impact} · about ${num(f.fix!.effortMinutes)} minutes (estimate)</p>
-            </li>`;
-        })
-        .join('')
-    : '<li style="color:#334155;">No fixes flagged in the checks that ran.</li>';
-
-  const totalMinutes = fixes.reduce((s, f) => s + num(f.fix?.effortMinutes), 0);
-
-  // Honest partition: passed + with-fixes + also-noted + not-checked
-  // = checkCount (flaggedCount alone is only the with-fix subset).
+  if (!safeUrl) {
+    console.warn(
+      '[Audit Email] buildAuditEmailParams called without a usable resultUrl — result link block omitted from the fix-list email.',
+    );
+  }
+  const categoryLabel = (finding: Finding): string =>
+    result.categories.find((c) => c.id === finding.category)?.label ?? finding.category;
   const alsoNoted = mentionOnlyFindings(result.findings);
   const passedCount = result.findings.filter((f) => f.severity === 'pass').length;
   const notCheckedCount = result.findings.filter(
@@ -94,39 +208,71 @@ export function buildFixListHtml(result: AuditResult, resultUrl?: string): strin
     ...(alsoNoted.length > 0 ? [`${alsoNoted.length} also noted`] : []),
     ...(notCheckedCount > 0 ? [`${notCheckedCount} not checked`] : []),
   ].join(' · ');
-  const alsoNotedItems = alsoNoted
-    .map(
-      (f) => `
-            <li style="margin-bottom:12px;">
-              <p style="margin:0 0 4px;font-weight:700;color:#0f172a;">${escapeHtml(f.title)}</p>
-              ${f.evidence ? `<p style="margin:0;color:#64748b;font-size:13px;">${escapeHtml(f.evidence)}</p>` : ''}
-            </li>`,
-    )
-    .join('');
+  const totalMinutes = fixes.reduce((sum, f) => sum + num(f.fix?.effortMinutes), 0);
+  const closingStep = fixes.length + 1;
 
-  return `
-  <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:640px;margin:0 auto;color:#1e293b;line-height:1.6;font-size:15px;padding:24px;">
-    <p style="margin:0 0 4px;color:#64748b;font-size:13px;">whoisalfaz.me — site audit fix list</p>
-    <h1 style="margin:0 0 8px;font-size:24px;color:#0f172a;">${host}: grade ${grade}, ${score}/100</h1>
-    <p style="margin:0 0 16px;color:#334155;">${escapeHtml(result.verdict)}</p>
-    <p style="margin:0 0 24px;"><span style="display:inline-block;background:${scoreColor};color:#fff;font-weight:700;padding:6px 14px;border-radius:999px;">${num(result.checkCount)} checks: ${partition}</span></p>
-
-    <h2 style="font-size:17px;color:#0f172a;margin:0 0 8px;">Category scores</h2>
-    <table style="width:100%;border-collapse:collapse;margin-bottom:24px;">${categoryRows}</table>
-
-    <h2 style="font-size:17px;color:#0f172a;margin:0 0 4px;">Fix list, in order</h2>
-    ${fixes.length ? `<p style="margin:0 0 16px;color:#64748b;font-size:13px;">${fixes.length} fixes, about ${totalMinutes} minutes in total (estimate).</p>` : ''}
-    <ol style="padding-left:20px;margin:0 0 24px;">${fixItems}</ol>
-
-    ${alsoNoted.length ? `<h2 style="font-size:17px;color:#0f172a;margin:0 0 4px;">Also noted</h2>
-    <p style="margin:0 0 16px;color:#64748b;font-size:13px;">Flagged, but with no separate fix here — each is scored under its home category or counted in a score above, so it is not deducted twice.</p>
-    <ul style="padding-left:20px;margin:0 0 24px;">${alsoNotedItems}</ul>` : ''}
-
-    ${safeUrl ? `<p style="margin:0 0 16px;"><a href="${escapeHtml(safeUrl)}" style="display:inline-block;background:#0f766e;color:#ffffff;font-weight:700;font-size:14px;padding:12px 24px;border-radius:8px;text-decoration:none;">Open the full result</a></p>` : ''}
-    <p style="margin:0 0 16px;color:#334155;">Questions on any item? Reply to this email and I will walk through it. To check progress after fixing, re-run the audit at <a href="https://whoisalfaz.me/audit/" style="color:#0f766e;">whoisalfaz.me/audit</a>.</p>
-    <p style="margin:0;color:#94a3b8;font-size:12px;">${escapeHtml(result.methodology)} Checked ${escapeHtml(String(result.checkedAt).slice(0, 10))}.</p>
-    <p style="margin:16px 0 0;color:#334155;">— Alfaz Mahmud Rizve, <a href="https://whoisalfaz.me" style="color:#0f766e;">whoisalfaz.me</a></p>
-  </div>`;
+  return {
+    headline: `Grade ${grade} (${score}/100) for ${host}`,
+    host,
+    grade,
+    score: String(score),
+    score_color: score >= 80 ? '#16a34a' : score >= 50 ? '#d97706' : '#dc2626',
+    verdict: result.verdict,
+    check_count: String(num(result.checkCount)),
+    partition,
+    result_link: safeUrl ? [{ url: safeUrl }] : [],
+    categories: result.categories.map((c) => ({
+      label: c.label,
+      weight_label:
+        c.score === null
+          ? `(${num(c.weight)}% published weight — not measured this run, excluded from the score)`
+          : `(${num(c.weight)}% published weight)`,
+      descriptor: c.descriptor ?? '',
+      value: c.score === null ? 'not measured' : `${num(c.score)}/100`,
+    })),
+    fix_heading: fixes.length ? 'Your step-by-step fix plan' : 'Fixes flagged',
+    fix_intro: fixes.length
+      ? `Work from Step 1 down — the steps are ordered by score impact, shortest effort first within each impact level. ${fixes.length} step${fixes.length === 1 ? '' : 's'}, about ${totalMinutes} minutes in total (estimate).`
+      : 'No fixes flagged in the checks that ran, so there are no steps to work through.',
+    steps: fixes.map((f, i) => {
+      const block = copyPasteBlock(f, origin);
+      return {
+        title: `Step ${i + 1}: ${f.title}`,
+        meta: `${categoryLabel(f)} · ${
+          f.fix!.impact === 'high'
+            ? 'High score impact'
+            : f.fix!.impact === 'med'
+              ? 'Medium score impact'
+              : 'Low score impact'
+        } · about ${num(f.fix!.effortMinutes)} minutes (estimate)`,
+        why: f.evidence ?? `Flagged in the ${categoryLabel(f)} checks.`,
+        what: f.fix!.text,
+        blocks: block ? [block] : [],
+      };
+    }),
+    also_noted_heading: alsoNoted.length ? 'Also noted' : '',
+    also_noted_intro: alsoNoted.length
+      ? 'Flagged, but with no separate fix here — each is scored under its home category or counted in a score above, so it is not deducted twice.'
+      : '',
+    also_noted: alsoNoted.map((f) => ({
+      title: f.title,
+      evidence: f.evidence ?? '',
+    })),
+    closing_title: fixes.length
+      ? `Step ${closingStep}: re-run the audit, then decide`
+      : 'Re-run the audit, then decide',
+    closing_before_link: fixes.length
+      ? 'Once the steps above are done, '
+      : 'After your next site change, ',
+    closing_after_link: fixes.length
+      ? ' and check that the flagged steps have cleared. The new grade is a summary of the whole run, not proof on its own that each fix landed — look at the individual checks.'
+      : ' and compare the new grade and checks with this run.',
+    closing_reply: fixes.length
+      ? 'Short on time, or a step does not fit how your site is built? Reply to this email and talk to Alfaz about getting it done for you.'
+      : 'Want a hand with anything on the site, or a second look after your next change? Reply to this email and talk to Alfaz about getting it done for you.',
+    methodology: result.methodology,
+    checked_date: String(result.checkedAt).slice(0, 10),
+  };
 }
 
 export async function sendAuditFixListEmail(
@@ -134,11 +280,21 @@ export async function sendAuditFixListEmail(
   result: AuditResult,
   opts: { name?: string; resultUrl?: string } = {},
 ): Promise<boolean> {
-  const ok = await sendBrevoEmail({
+  const fixCount = rankedFixes(result.findings).length;
+  const host = safeFinalUrl(result.finalUrl)?.hostname ?? 'your site';
+  const gradeLine = `Grade ${safeGrade(result.grade)} (${num(result.score)}/100) for ${host}`;
+  // Template send (not raw htmlContent) so {{ unsubscribe }} in the
+  // template footer substitutes a real per-recipient link. The API
+  // subject overrides the template default, keeping the grade subject.
+  // Params are structured plain text only — Brevo escapes param HTML
+  // (preview-verified 14 Dec 2026); markup lives in the template.
+  const ok = await sendBrevoTemplateEmail({
     to: [{ email, ...(opts.name ? { name: opts.name } : {}) }],
     replyTo: { email: REPLY_TO_EMAIL, name: 'Alfaz Mahmud Rizve' },
-    subject: `Your site audit fix list: ${hostOf(result.finalUrl)} — grade ${safeGrade(result.grade)} (${num(result.score)}/100)`,
-    htmlContent: buildFixListHtml(result, opts.resultUrl),
+    templateId: AUDIT_TEMPLATE_ID,
+    subject: `${gradeLine} — ${fixCount ? 'your step-by-step fix plan' : 'your audit result'}`,
+    tags: ['audit-report'],
+    params: buildAuditEmailParams(result, opts.resultUrl),
   });
   console.log(`[Audit Email] Fix list to ${email}: ${ok ? 'sent' : 'FAILED'}`);
   return ok;
@@ -147,7 +303,7 @@ export async function sendAuditFixListEmail(
 export async function notifyAdminAudit(
   email: string,
   result: AuditResult,
-  opts: { name?: string } = {},
+  opts: { name?: string; emailSent?: boolean } = {},
 ): Promise<boolean> {
   const { adminEmail } = getBrevoConfig();
   if (!adminEmail) {
@@ -156,7 +312,8 @@ export async function notifyAdminAudit(
   }
   const safeEmail = escapeHtml(email);
   const safeName = escapeHtml(opts.name || 'Audit user');
-  const safeUrl = escapeHtml(result.finalUrl);
+  const parsedFinalUrl = safeFinalUrl(result.finalUrl);
+  const safeUrl = parsedFinalUrl ? escapeHtml(parsedFinalUrl.href) : null;
   const categorySummary = result.categories
     .map((c) => `${escapeHtml(c.label)}: ${c.score === null ? 'not measured' : `${num(c.score)}/100`}`)
     .join('<br>');
@@ -164,19 +321,48 @@ export async function notifyAdminAudit(
     senderName: 'Audit System',
     to: [{ email: adminEmail }],
     replyTo: { email, ...(opts.name ? { name: opts.name } : {}) },
-    subject: `New audit lead: ${hostOf(result.finalUrl)} — grade ${safeGrade(result.grade)} (${num(result.score)}/100)`,
+    subject: `New audit lead: ${parsedFinalUrl?.hostname ?? 'your site'} — grade ${safeGrade(result.grade)} (${num(result.score)}/100)`,
     htmlContent: `
       <div style="font-family:monospace;padding:20px;">
         <h2>New audit fix-list request</h2>
         <p>Name: ${safeName}<br>
         Email: <a href="mailto:${safeEmail}">${safeEmail}</a><br>
-        URL: <a href="${safeUrl}">${safeUrl}</a><br>
+        URL: ${safeUrl ? `<a href="${safeUrl}">${safeUrl}</a>` : 'not available (stored URL could not be parsed)'}<br>
         Grade: ${safeGrade(result.grade)} (${num(result.score)}/100) · ${num(result.flaggedCount)} with fixes of ${num(result.checkCount)} checks</p>
         <p>${categorySummary}</p>
         <p>${escapeHtml(result.verdict)}</p>
+        <p>Fix-list email: ${opts.emailSent === undefined ? 'unknown' : opts.emailSent ? 'sent' : 'FAILED — check Brevo template 16 is active'}</p>
       </div>`,
   });
   console.log(`[Audit Email] Admin notification: ${ok ? 'sent' : 'FAILED'}`);
+  return ok;
+}
+
+/**
+ * List add with the never-re-subscribe guard: suppression is checked
+ * first, and anything but 'clear' (blacklisted, or the check itself
+ * failed) skips the add — a missed list add is recoverable, undoing
+ * an unsubscribe is not.
+ */
+async function addToAuditListGuarded(
+  email: string,
+  name: string | undefined,
+  website: string,
+): Promise<boolean> {
+  const suppression = await getBrevoSuppressionStatus(email);
+  if (suppression !== 'clear') {
+    console.log(
+      `[Audit Email] Brevo list add for ${email}: skipped (suppression=${suppression})`,
+    );
+    return false;
+  }
+  const ok = await addBrevoContact({
+    email,
+    name,
+    listId: AUDIT_LIST_ID,
+    attributes: { WEBSITE: website, SIGNUP_SOURCE: 'audit-tool' },
+  });
+  console.log(`[Audit Email] Brevo list add for ${email}: ${ok ? 'ok' : 'FAILED'}`);
   return ok;
 }
 
@@ -185,27 +371,32 @@ export async function addAuditContactToBrevoList(
   result: AuditResult,
   opts: { name?: string } = {},
 ): Promise<boolean> {
-  const ok = await addBrevoContact({
-    email,
-    name: opts.name,
-    listId: AUDIT_LIST_ID,
-    attributes: { WEBSITE: result.finalUrl, SIGNUP_SOURCE: 'audit-tool' },
-  });
-  console.log(`[Audit Email] Brevo list add for ${email}: ${ok ? 'ok' : 'FAILED'}`);
-  return ok;
+  return addToAuditListGuarded(email, opts.name, result.finalUrl);
 }
 
-/** Send fix list + list add + admin note together; logs each outcome. */
+/**
+ * Send fix list + list add + admin note together; logs each outcome.
+ *
+ * Explicit decision on unsubscribed repeat requesters: the report
+ * send is still attempted — they have just explicitly requested this
+ * one email, which is fresh consent for that send — but they are NOT
+ * re-added to the list (see addAuditContactToBrevoList). Brevo's own
+ * suppression may still block delivery to a blocklisted address; that
+ * outcome is logged, not worked around.
+ */
 export async function deliverAuditEmail(
   email: string,
   result: AuditResult,
   opts: { name?: string; resultUrl?: string } = {},
 ): Promise<{ emailSent: boolean; contactAdded: boolean; adminNotified: boolean }> {
-  const [emailSent, contactAdded, adminNotified] = await Promise.all([
-    sendAuditFixListEmail(email, result, opts),
-    addAuditContactToBrevoList(email, result, opts),
-    notifyAdminAudit(email, result, opts),
-  ]);
+  // Sequence list-add before the send: a fast unsubscribe click must
+  // never race the suppression check and get re-added afterwards.
+  const contactAdded = await addAuditContactToBrevoList(email, result, opts);
+  const emailSent = await sendAuditFixListEmail(email, result, opts);
+  const adminNotified = await notifyAdminAudit(email, result, {
+    ...opts,
+    emailSent,
+  });
   console.log(
     `[Audit Email] Delivery for ${email}: email=${emailSent} contact=${contactAdded} admin=${adminNotified}`,
   );
@@ -235,10 +426,5 @@ export async function addToBrevoList(
   name: string,
   url: string,
 ): Promise<boolean> {
-  return addBrevoContact({
-    email,
-    name,
-    listId: AUDIT_LIST_ID,
-    attributes: { WEBSITE: url, SIGNUP_SOURCE: 'audit-tool' },
-  });
+  return addToAuditListGuarded(email, name, url);
 }

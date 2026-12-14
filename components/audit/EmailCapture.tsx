@@ -8,11 +8,13 @@ import type { AuditResult } from './types';
 type EmailState = 'idle' | 'sending' | 'sent' | 'error';
 
 /**
- * Email capture appears only after results: "Email me this fix list".
+ * Email capture appears only after results. The promise, in every
+ * state, is the same one the email keeps: "Get your grade, result
+ * link and step-by-step fix plan by email".
  * POST /api/audit/email { email, resultId } — the result must already be
  * stored server-side; without a resultId the form is replaced with an
  * honest unavailable note. Copy discloses the list signup plainly:
- * requesting the fix list also adds the address to the whoisalfaz.me
+ * requesting the email also adds the address to the whoisalfaz.me
  * list (Brevo), unsubscribe anytime.
  */
 export default function EmailCapture({
@@ -49,7 +51,7 @@ export default function EmailCapture({
         throw new Error(
           typeof payload?.error?.message === 'string'
             ? payload.error.message
-            : 'The email could not be sent just now. Try again in a minute.',
+            : 'Your fix plan email could not be sent just now. Try again in a minute.',
         );
       }
       trackAudit('audit_email_requested', { score: result.score });
@@ -59,7 +61,7 @@ export default function EmailCapture({
       setErrorMessage(
         err instanceof Error
           ? err.message
-          : 'The email could not be sent just now. Try again in a minute.',
+          : 'Your fix plan email could not be sent just now. Try again in a minute.',
       );
     }
   }
@@ -68,12 +70,13 @@ export default function EmailCapture({
     return (
       <div>
         <p className="text-sm font-semibold text-[var(--audit-text)]">
-          Email me this fix list
+          Get your grade, result link and step-by-step fix plan by email
         </p>
         <p className="mt-2 text-sm text-[var(--audit-muted)]" role="note">
-          Fix-list email is temporarily unavailable for this run (result
-          storage is down). The full fix list is above — re-run the audit
-          later to get it by email.
+          Email is temporarily unavailable for this run (result storage is
+          down), so we cannot send your grade, result link and
+          step-by-step fix plan just now. Your full result and fix list
+          are above — re-run the audit later to get them by email.
         </p>
       </div>
     );
@@ -83,8 +86,9 @@ export default function EmailCapture({
     return (
       <p className="flex items-center gap-2 text-sm font-medium text-[var(--audit-text)]" role="status">
         <Check size={16} className="text-[var(--audit-good)]" aria-hidden />
-        Fix list requested for {email.trim()} — check your inbox. Reply to
-        that email if you want a hand with any of it.
+        Requested for {email.trim()} — check your inbox for your grade,
+        result link and step-by-step fix plan. Reply to that email if you
+        want a hand with any of it.
       </p>
     );
   }
@@ -95,7 +99,7 @@ export default function EmailCapture({
         htmlFor="audit-email"
         className="text-sm font-semibold text-[var(--audit-text)]"
       >
-        Email me this fix list
+        Get your grade, result link and step-by-step fix plan by email
       </label>
       <div className="mt-2 flex flex-col gap-2 @sm:flex-row">
         <input
@@ -113,7 +117,7 @@ export default function EmailCapture({
           disabled={state === 'sending'}
           className="audit-btn-outline shrink-0"
         >
-          {state === 'sending' ? 'Sending…' : 'Send fix list'}
+          {state === 'sending' ? 'Sending…' : 'Email my fix plan'}
         </button>
       </div>
       {state === 'error' ? (
@@ -122,8 +126,9 @@ export default function EmailCapture({
         </p>
       ) : null}
       <p className="mt-2 text-xs text-[var(--audit-muted)]">
-        We will email the fix list and add you to the whoisalfaz.me list.
-        Unsubscribe anytime.
+        We will email your grade, result link and step-by-step fix plan.
+        Requesting it also adds this address to the whoisalfaz.me list,
+        unless it was unsubscribed before. Unsubscribe anytime.
       </p>
     </form>
   );

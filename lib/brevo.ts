@@ -51,6 +51,91 @@ export async function brevoFetch(endpoint: string, body: object): Promise<boolea
   }
 }
 
+/**
+ * GET helper for read-only Brevo lookups. Returns the HTTP status and
+ * parsed JSON body (null when unparsable / unreachable / no API key),
+ * so callers can tell "not found" (404) apart from "check failed".
+ */
+export async function brevoGetJson(
+  endpoint: string,
+): Promise<{ status: number; data: unknown }> {
+  const { apiKey } = getBrevoConfig();
+  if (!apiKey) {
+    console.error(`[Brevo] API key not configured for GET ${endpoint} — check skipped.`);
+    return { status: 0, data: null };
+  }
+  try {
+    const res = await fetch(`https://api.brevo.com/v3${endpoint}`, {
+      method: 'GET',
+      headers: { 'api-key': apiKey, accept: 'application/json' },
+      signal: AbortSignal.timeout(BREVO_TIMEOUT_MS),
+    });
+    const data: unknown = await res.json().catch(() => null);
+    return { status: res.status, data };
+  } catch (error) {
+    console.error(
+      `[Brevo] GET ${endpoint} failed:`,
+      error instanceof Error ? error.message : String(error),
+    );
+    return { status: 0, data: null };
+  }
+}
+
+export type BrevoSuppressionStatus = 'blacklisted' | 'clear' | 'unknown';
+
+/**
+ * Has this address unsubscribed / been blocklisted? Checks both
+ * suppression surfaces Brevo keeps: the contact record
+ * (emailBlacklisted) and the transactional blocked/unsubscribed list
+ * (where an unsubscribe click on a transactional email lands).
+ * A 404 contact with no blocked-list entry is a new address: 'clear'.
+ * Any failed check is 'unknown' — callers must not treat it as clear.
+ */
+export async function getBrevoSuppressionStatus(
+  email: string,
+): Promise<BrevoSuppressionStatus> {
+  const normalized = email.trim().toLowerCase();
+  const contact = await brevoGetJson(`/contacts/${encodeURIComponent(normalized)}`);
+  if (contact.status === 200) {
+    if (!contact.data || typeof contact.data !== 'object') return 'unknown';
+    if ((contact.data as { emailBlacklisted?: unknown }).emailBlacklisted === true) {
+      return 'blacklisted';
+    }
+  } else if (contact.status !== 404) {
+    return 'unknown';
+  }
+  // Paginate the blocked list: returning 'clear' after only the first
+  // page would re-subscribe anyone unsubscribed beyond it. Brevo caps
+  // this endpoint at 100 per page; the response count says when to
+  // stop. Page cap and time budget fail closed ('unknown').
+  const PAGE_SIZE = 100;
+  const MAX_PAGES = 50;
+  const deadline = Date.now() + 10_000;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    if (Date.now() > deadline) return 'unknown';
+    const blocked = await brevoGetJson(
+      `/smtp/blockedContacts?limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`,
+    );
+    if (blocked.status !== 200 || !blocked.data || typeof blocked.data !== 'object') {
+      return 'unknown';
+    }
+    const { contacts, count } = blocked.data as { contacts?: unknown; count?: unknown };
+    if (!Array.isArray(contacts)) return 'unknown';
+    const hit = contacts.some(
+      (c) =>
+        c &&
+        typeof c === 'object' &&
+        typeof (c as { email?: unknown }).email === 'string' &&
+        (c as { email: string }).email.trim().toLowerCase() === normalized,
+    );
+    if (hit) return 'blacklisted';
+    const seen = page * PAGE_SIZE + contacts.length;
+    if (contacts.length < PAGE_SIZE) return 'clear';
+    if (typeof count === 'number' && seen >= count) return 'clear';
+  }
+  return 'unknown';
+}
+
 export interface BrevoEmailInput {
   to: { email: string; name?: string }[];
   subject: string;
@@ -67,6 +152,38 @@ export async function sendBrevoEmail(input: BrevoEmailInput): Promise<boolean> {
     ...(input.replyTo ? { replyTo: input.replyTo } : {}),
     subject: safeSubject(input.subject),
     htmlContent: input.htmlContent,
+  });
+}
+
+export interface BrevoTemplateEmailInput {
+  to: { email: string; name?: string }[];
+  templateId: number;
+  /** Structured plain-text values; Brevo escapes param HTML. */
+  params: Record<string, unknown>;
+  /** Overrides the template's default subject when provided. */
+  subject?: string;
+  senderName?: string;
+  replyTo?: { email: string; name?: string };
+  tags?: string[];
+}
+
+/**
+ * Send via a Brevo transactional template. Template sends are what
+ * make {{ unsubscribe }} substitute a real per-recipient link and
+ * suppression get honoured — raw htmlContent sends get neither.
+ */
+export async function sendBrevoTemplateEmail(
+  input: BrevoTemplateEmailInput,
+): Promise<boolean> {
+  const { senderEmail } = getBrevoConfig();
+  return brevoFetch('/smtp/email', {
+    sender: { name: input.senderName || 'Alfaz Mahmud — whoisalfaz.me', email: senderEmail },
+    to: input.to,
+    ...(input.replyTo ? { replyTo: input.replyTo } : {}),
+    templateId: input.templateId,
+    params: input.params,
+    ...(input.subject ? { subject: safeSubject(input.subject) } : {}),
+    ...(input.tags?.length ? { tags: input.tags } : {}),
   });
 }
 

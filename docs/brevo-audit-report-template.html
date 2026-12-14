@@ -1,0 +1,69 @@
+<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:640px;margin:0 auto;color:#1e293b;line-height:1.6;font-size:15px;padding:24px;">
+  <p style="margin:0 0 4px;color:#64748b;font-size:13px;">whoisalfaz.me — site audit</p>
+  <h1 style="margin:0 0 16px;font-size:24px;color:#0f172a;">{{ params.host }}</h1>
+
+  <table role="presentation" style="width:100%;border-collapse:collapse;margin-bottom:20px;"><tr>
+    <td style="width:84px;vertical-align:top;"><div style="background:#111622;border-bottom:4px solid #ea4b71;border-radius:8px;color:#ffffff;text-align:center;padding:14px 0 10px;"><span style="display:block;font-size:40px;font-weight:800;line-height:1;">{{ params.grade }}</span><span style="display:block;margin-top:6px;font-size:12px;color:#cbd5e1;">{{ params.score }}/100</span></div></td>
+    <td style="vertical-align:top;padding-left:16px;">
+      <p style="margin:0 0 6px;font-weight:700;color:#0f172a;">{{ params.headline }}</p>
+      <p style="margin:0 0 10px;color:#334155;">{{ params.verdict }}</p>
+      <p style="margin:0;"><span style="display:inline-block;background:{{ params.score_color }};color:#ffffff;font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;">{{ params.check_count }} checks: {{ params.partition }}</span></p>
+    </td>
+  </tr></table>
+
+  {% for link in params.result_link %}
+  <div style="border-left:3px solid #ea4b71;background:#fdf2f5;padding:14px 16px;margin-bottom:24px;">
+    <p style="margin:0 0 4px;font-weight:700;color:#0f172a;">Your shareable result link</p>
+    <p style="margin:0 0 10px;color:#334155;font-size:14px;">The full result behind this email — open it, bookmark it, or send it to whoever looks after the site. The link works for 180 days from the audit, then expires, so save anything you need before then.</p>
+    <p style="margin:0 0 8px;"><a href="{{ link.url }}" style="display:inline-block;background:#111622;color:#ffffff;font-weight:700;font-size:14px;padding:11px 22px;border-radius:8px;text-decoration:none;">Open the full result</a></p>
+    <p style="margin:0;font-size:13px;word-break:break-all;"><a href="{{ link.url }}" style="color:#0f766e;">{{ link.url }}</a></p>
+  </div>
+  {% endfor %}
+
+  <h2 style="font-size:17px;color:#0f172a;margin:0 0 8px;">Category breakdown</h2>
+  <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">
+    {% for category in params.categories %}
+    <tr><td style="padding:8px 0;border-bottom:1px solid #e2e8f0;color:#334155;">{{ category.label }} <span style="color:#94a3b8;">{{ category.weight_label }}</span><br><span style="color:#64748b;font-size:13px;">{{ category.descriptor }}</span></td><td style="padding:8px 0;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#0f172a;vertical-align:top;">{{ category.value }}</td></tr>
+    {% endfor %}
+  </table>
+  <p style="margin:0 0 24px;color:#64748b;font-size:13px;">AI Readiness measures whether AI crawlers can reach and read the site — crawler access and machine-readability only. It does not measure whether AI answers mention or cite the site.</p>
+
+  <h2 style="font-size:17px;color:#0f172a;margin:0 0 4px;">{{ params.fix_heading }}</h2>
+  <p style="margin:0 0 20px;color:#64748b;font-size:13px;">{{ params.fix_intro }}</p>
+  {% for step in params.steps %}
+  <div style="border-left:3px solid #e2e8f0;padding:2px 0 2px 16px;margin-bottom:24px;">
+    <h3 style="margin:0 0 4px;font-size:16px;color:#0f172a;">{{ step.title }}</h3>
+    <p style="margin:0 0 8px;color:#94a3b8;font-size:12px;">{{ step.meta }}</p>
+    <p style="margin:0 0 8px;color:#334155;"><strong style="color:#0f172a;">Why it is on the list:</strong> {{ step.why }}</p>
+    <p style="margin:0;color:#334155;"><strong style="color:#0f172a;">What to do:</strong> {{ step.what }}</p>
+    {% for block in step.blocks %}
+    <p style="margin:12px 0 4px;font-weight:700;color:#0f172a;">{{ block.label }}</p>
+    <p style="margin:0 0 8px;color:#64748b;font-size:13px;">{{ block.intro }}</p>
+    <pre style="margin:0;background:#111622;color:#f8fafc;padding:14px 16px;border-radius:8px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;">{{ block.code }}</pre>
+    {% endfor %}
+  </div>
+  {% endfor %}
+
+  <h2 style="font-size:17px;color:#0f172a;margin:0 0 4px;">{{ params.also_noted_heading }}</h2>
+  <p style="margin:0 0 16px;color:#64748b;font-size:13px;">{{ params.also_noted_intro }}</p>
+  <ul style="padding-left:20px;margin:0 0 24px;">
+    {% for item in params.also_noted %}
+    <li style="margin-bottom:12px;">
+      <p style="margin:0 0 4px;font-weight:700;color:#0f172a;">{{ item.title }}</p>
+      <p style="margin:0;color:#64748b;font-size:13px;">{{ item.evidence }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <div style="border-left:3px solid #111622;background:#f8fafc;padding:14px 16px;margin-bottom:24px;">
+    <h3 style="margin:0 0 6px;font-size:16px;color:#0f172a;">{{ params.closing_title }}</h3>
+    <p style="margin:0 0 8px;color:#334155;">{{ params.closing_before_link }}<a href="https://whoisalfaz.me/audit/" style="color:#0f766e;">re-run the audit at whoisalfaz.me/audit</a>{{ params.closing_after_link }}</p>
+    <p style="margin:0;color:#334155;">{{ params.closing_reply }}</p>
+  </div>
+
+  <p style="margin:0;color:#94a3b8;font-size:12px;">{{ params.methodology }} Checked {{ params.checked_date }}.</p>
+  <p style="margin:16px 0 0;color:#334155;">— Alfaz Mahmud Rizve, <a href="https://whoisalfaz.me" style="color:#0f766e;">whoisalfaz.me</a></p>
+  <p style="margin:16px 0 0;color:#94a3b8;font-size:12px;">You are getting this email because you requested the audit result for {{ params.host }}.</p>
+  <hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0 12px;">
+  <p style="margin:0;color:#94a3b8;font-size:12px;">You received this because you requested a website audit at whoisalfaz.me. <a href="{{ unsubscribe }}" style="color:#64748b;">Unsubscribe</a></p>
+</div>
