@@ -268,8 +268,11 @@ export function buildAuditEmailParams(result: AuditResult, resultUrl?: string) {
       ? ' and check that the flagged steps have cleared. The new grade is a summary of the whole run, not proof on its own that each fix landed — look at the individual checks.'
       : ' and compare the new grade and checks with this run.',
     closing_reply: fixes.length
-      ? 'Short on time, or a step does not fit how your site is built? Reply to this email and talk to Alfaz about getting it done for you.'
-      : 'Want a hand with anything on the site, or a second look after your next change? Reply to this email and talk to Alfaz about getting it done for you.',
+      ? 'That is the full fix list from this run — nothing held back. If you would rather have it done in code and checked again afterwards, that is the service Alfaz offers: technical SEO and AI readiness fixes, worked through step by step. Reply to this email, or see '
+      : 'No fixes flagged in the checks that ran. If you want a second look after your next change, or help with technical SEO and AI readiness work, reply to this email, or see ',
+    closing_reply_after_link: fixes.length
+      ? ' for what that covers. No pressure either way — the steps above are yours to use.'
+      : ' for what Alfaz offers.',
     methodology: result.methodology,
     checked_date: String(result.checkedAt).slice(0, 10),
   };
