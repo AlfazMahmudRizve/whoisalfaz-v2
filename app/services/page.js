@@ -40,7 +40,10 @@ export default function ServicesPage() {
             borderClass: "border-emerald-100 dark:border-emerald-500/20",
             priceClass: "text-emerald-600",
             btnClass: "bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-500 dark:hover:bg-emerald-400",
-            cta: "Automate Your Workflows"
+            cta: "Automate Your Workflows",
+            fiverr: [
+                { label: "GA4/GTM tracking setup on Fiverr", href: "https://www.fiverr.com/whois_alfaz/set-up-ga4-gtm-and-chatgpt-ads-conversion-tracking-server-side-ready" }
+            ]
         },
         {
             title: "Custom Full-Stack Applications & Websites",
@@ -79,7 +82,11 @@ export default function ServicesPage() {
             borderClass: "border-orange-100 dark:border-orange-500/20",
             priceClass: "text-orange-600",
             btnClass: "bg-orange-600 hover:bg-orange-700 text-white dark:bg-orange-500 dark:hover:bg-orange-400",
-            cta: "Scale Your Organic Growth"
+            cta: "Scale Your Organic Growth",
+            fiverr: [
+                { label: "AI search visibility audit on Fiverr", href: "https://www.fiverr.com/whois_alfaz/audit-your-ai-search-visibility-for-chatgpt-and-ai-overviews" },
+                { label: "Technical SEO audit and fixes on Fiverr", href: "https://www.fiverr.com/whois_alfaz/audit-and-fix-technical-seo-on-your-saas-or-nextjs-site-in-code" }
+            ]
         },
         {
             title: "Strategy & Growth Consulting",
@@ -218,6 +225,15 @@ export default function ServicesPage() {
                                 <Link href={s.href || `/services/${s.slug}/`} className={`w-full block py-3 text-center rounded-lg font-black uppercase tracking-widest text-xs transition-transform hover:-translate-y-1 shadow-md dark:shadow-sm ${s.btnClass}`}>
                                     {s.cta}
                                 </Link>
+                                {s.fiverr && (
+                                    <div className="mt-3 space-y-1 text-center">
+                                        {s.fiverr.map((f, j) => (
+                                            <a key={j} href={f.href} target="_blank" rel="noopener noreferrer" className="block text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-emerald-400 underline underline-offset-4">
+                                                {f.label}
+                                            </a>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     ))}
