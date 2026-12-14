@@ -69,9 +69,9 @@ export default function ServicesPage() {
             cta: "Build My Headless System"
         },
         {
-            title: "SEO & Organic Growth",
+            title: "Technical SEO, AI Readiness & Organic Growth",
             slug: "seo-organic-growth",
-            desc: "Stop publishing content that never ranks. We architect full-spectrum topical authority maps, 600+ page content hierarchies, programmatic entity clusters, and zero-touch indexing engines.",
+            desc: "Stop publishing content that never ranks. We architect full-spectrum topical authority maps, 600+ page content hierarchies, programmatic entity clusters, and zero-touch indexing engines. Includes done-for-you technical SEO and AI readiness fixes from your free audit — implemented in code and checked again afterwards. AI readiness here means AI crawler access and machine-readability, the same checks the audit measures.",
             price: "1,500",
             icon: Search,
             cardClass: "bg-orange-50 dark:bg-orange-500/10 border-orange-100 dark:border-orange-500/20",
