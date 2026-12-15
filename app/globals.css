@@ -778,6 +778,34 @@ body {
 .particle-track {
   position: relative;
 }
+/* overflow-x: clip (not hidden) so sticky stacking sections keep
+   working on every path, including when the intro class is absent;
+   visual no-op vs the Tailwind overflow-x-hidden it replaces. */
+.home-root {
+  overflow-x: clip;
+}
+[data-home-stack] {
+  scroll-margin-top: 5rem;
+}
+/* Per-section particle glyph: top-right header whitespace, above the
+   section background, below the content container (relative z-10). */
+.particle-section-morph {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 150px;
+  height: 150px;
+  z-index: 0;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .particle-section-morph {
+    top: 2rem;
+    right: 2rem;
+    width: clamp(200px, 24vw, 340px);
+    height: clamp(200px, 24vw, 340px);
+  }
+}
 .particle-stage {
   position: relative;
 }
@@ -848,12 +876,15 @@ html.particle-intro .particle-hero {
   transform: translateY(var(--particle-hero-y, 28px));
 }
 
-/* Wide screens: headline column leaves the right side of the hero
-   card to the settled particle A. Intro only — reduced-motion and
-   no-JS keep the live full-width headline. */
+/* Headline column leaves the right side of the hero card to the
+   settled particle A at every width, so the A never overlaps a
+   glyph on mobile. Intro only — reduced-motion and no-JS keep the
+   live full-width headline. */
+html.particle-intro .particle-headline {
+  max-width: 68%;
+}
 @media (min-width: 1024px) {
   html.particle-intro .particle-headline {
-    max-width: 67%;
     font-size: 3.55rem;
   }
 }
@@ -888,7 +919,8 @@ html.particle-intro:not(.particle-hero-in) [data-particle-hide] {
     padding-top: 0;
   }
   html.particle-intro .particle-bg,
-  html.particle-intro .particle-canvas {
+  html.particle-intro .particle-canvas,
+  .particle-section-morph {
     display: none;
   }
   html.particle-intro .particle-hero {

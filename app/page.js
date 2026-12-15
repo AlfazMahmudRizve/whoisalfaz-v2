@@ -153,7 +153,7 @@ export default async function Home() {
       <script
         dangerouslySetInnerHTML={{
           __html:
-            "(function(){try{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||window.location.hash)return;document.documentElement.classList.add('particle-intro');window.setTimeout(function(){if(!window.__particleIntroStarted)document.documentElement.classList.remove('particle-intro','particle-hero-in');},5000);}catch(e){}})();",
+            "(function(){try{var c=navigator.connection;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||window.location.hash||(c&&(c.saveData||/2g$/.test(c.effectiveType||''))))return;document.documentElement.classList.add('particle-intro');window.setTimeout(function(){if(!window.__particleIntroStarted)document.documentElement.classList.remove('particle-intro','particle-hero-in');},5000);}catch(e){}})();",
         }}
       />
 

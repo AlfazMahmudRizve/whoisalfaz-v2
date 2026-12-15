@@ -5,13 +5,14 @@
  *
  * Sequence (driven purely by scroll progress through a tall track,
  * never by a timer and never locking scroll):
- *   p = 0        black, empty screen, faint scattered particles
+ *   p = 0        black, empty screen (scatter alpha 0.04)
  *   p 0.04–0.46  particles gather into the A (sampled from /logo.png,
  *                so the shape is Sheriff's actual circuit-A mark)
  *   p 0.46–0.60  the A holds, centred, with a slow drift/breathing
- *   p 0.60–1     the A settles to the right of the hero headline,
- *                background transitions black -> light (or the dark
- *                theme ground), hero copy fades/rises in, nav returns
+ *   p 0.60–1     the A settles right of the hero headline at full
+ *                alpha at every width, background transitions black
+ *                -> theme ground, hero copy fades/rises in, nav
+ *                returns
  *   p = 1        the live hero, unchanged copy, A resting beside it
  *
  * The hero card itself is passed as children and stays in normal flow
@@ -20,8 +21,13 @@
  * `html.particle-intro` is set (see globals.css): the gate script in
  * app/page.js sets it pre-paint, this component sets it on SPA
  * navigation, and neither runs under prefers-reduced-motion, with a
- * URL hash (anchor jump), or without JS — in all of those cases the
- * hero is simply there, immediately.
+ * URL hash (anchor jump), on saveData/2G, or without JS — in all of
+ * those cases the hero is simply there, immediately.
+ *
+ * Engine (architecture §6.4): typed-array particle state, geometry
+ * cached in measure() (rAF reads only scrollY), 8 alpha-bucket batched
+ * fills, DPR capped at 1.5 and backing store at ~3.5M px, rAF idles
+ * once settled/converged, theme read from the html `dark` class.
  */
 
 import {
@@ -30,6 +36,24 @@ import {
   useRef,
   type ReactNode,
 } from 'react';
+import {
+  ALPHA_BUCKETS,
+  CYAN,
+  TEAL_DARK,
+  alphaBucket,
+  clamp01,
+  connectionWantsPlainPage,
+  easeInOut,
+  isDarkTheme,
+  lerp,
+  logoTargets,
+  mulberry32,
+  particleBudget,
+  reducedMotion,
+  sampleLogoPoints,
+  segment,
+  shapePoints,
+} from './particleShapes';
 
 const useIsoLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -40,47 +64,6 @@ declare global {
   }
 }
 
-interface Particle {
-  /** scatter position (first screen) */
-  sx: number;
-  sy: number;
-  /** normalised point on the A: nx 0..1 across, ny 0..aspect down */
-  nx: number;
-  ny: number;
-  /** per-particle gather stagger, 0..1 */
-  delay: number;
-  /** drift phase */
-  phase: number;
-  /** current drawn position (lerped toward the scrub target) */
-  x: number;
-  y: number;
-  placed: boolean;
-}
-
-interface Geometry {
-  width: number;
-  stageHeight: number;
-  centreX: number;
-  centreY: number;
-  centreSize: number;
-  settleX: number;
-  settleY: number;
-  settleSize: number;
-  settleAlpha: number;
-}
-
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const easeInOut = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-/** progress of p through the [a, b] window, eased */
-const segment = (p: number, a: number, b: number) =>
-  easeInOut(clamp01((p - a) / (b - a)));
-
-/** Particle colours: logo cyan on black, deep teal once the ground
- *  is light (raw logo cyan is unreadable on white). */
-const CYAN: [number, number, number] = [4, 254, 247];
-const TEAL_DARK: [number, number, number] = [8, 145, 178];
 const BG_BLACK: [number, number, number] = [0, 0, 0];
 const BG_LIGHT: [number, number, number] = [248, 250, 252]; // slate-50
 const BG_DARK: [number, number, number] = [10, 10, 10];
@@ -95,88 +78,25 @@ const mixRgb = (
   Math.round(lerp(a[2], b[2], t)),
 ];
 
-/**
- * Sample points from the alpha channel of /logo.png so the particles
- * form the real circuit-A mark. Falls back to a rendered letter "A"
- * if the image cannot be read.
- */
-function sampleLogoPoints(): Promise<{ points: [number, number][]; aspect: number }> {
-  return new Promise((resolve) => {
-    const fallback = () => {
-      const S = 256;
-      const c = document.createElement('canvas');
-      c.width = S;
-      c.height = S;
-      const g = c.getContext('2d');
-      if (!g) return resolve({ points: [[0.5, 0.5]], aspect: 1 });
-      g.font = `600 ${S * 0.82}px Urbanist, Inter, sans-serif`;
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillStyle = '#fff';
-      g.fillText('A', S / 2, S * 0.54);
-      resolve(collectPoints(g, S, S));
-    };
-
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const S = 256;
-        const c = document.createElement('canvas');
-        c.width = S;
-        c.height = S;
-        const g = c.getContext('2d', { willReadFrequently: true });
-        if (!g) return fallback();
-        g.drawImage(img, 0, 0, S, S);
-        const sampled = collectPoints(g, S, S);
-        if (sampled.points.length < 80) return fallback();
-        resolve(sampled);
-      } catch {
-        fallback();
-      }
-    };
-    img.onerror = fallback;
-    img.src = '/logo.png';
-  });
-}
-
-function collectPoints(
-  g: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-): { points: [number, number][]; aspect: number } {
-  const data = g.getImageData(0, 0, w, h).data;
-  let minX = w;
-  let minY = h;
-  let maxX = 0;
-  let maxY = 0;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      if (data[(y * w + x) * 4 + 3] > 140) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-      }
-    }
-  }
-  const bw = Math.max(1, maxX - minX);
-  const bh = Math.max(1, maxY - minY);
-  const points: [number, number][] = [];
-  for (let y = minY; y <= maxY; y += 2) {
-    for (let x = minX; x <= maxX; x += 2) {
-      if (data[(y * w + x) * 4 + 3] > 140) {
-        points.push([(x - minX) / bw, ((y - minY) / bw) as number]);
-      }
-    }
-  }
-  return { points, aspect: bh / bw };
+interface Geometry {
+  width: number;
+  stageHeight: number;
+  trackDocTop: number;
+  travel: number;
+  centreX: number;
+  centreY: number;
+  centreSize: number;
+  settleX: number;
+  settleY: number;
+  settleSize: number;
 }
 
 export default function ParticleMorphIntro({
-  isLight,
   children,
 }: {
-  isLight: boolean;
+  /** Kept for call-site compatibility; theme is read from the html
+   *  `dark` class so a pre-mount default cannot flash (risk R6). */
+  isLight?: boolean;
   children: ReactNode;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -184,8 +104,6 @@ export default function ParticleMorphIntro({
   const bgRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
-  const isLightRef = useRef(isLight);
-  isLightRef.current = isLight;
 
   useIsoLayoutEffect(() => {
     const track = trackRef.current;
@@ -195,12 +113,9 @@ export default function ParticleMorphIntro({
     const hero = heroRef.current;
     if (!track || !stage || !bg || !canvas || !hero) return;
 
-    const reduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-    // Anchor jumps land on their section with the plain page; the
-    // intro never intercepts them.
-    if (reduced || window.location.hash) {
+    // Plain hero immediately: reduced motion, anchor jump, or a
+    // data-saver / 2G connection never sees the black screen.
+    if (reducedMotion() || window.location.hash || connectionWantsPlainPage()) {
       document.documentElement.classList.remove(
         'particle-intro',
         'particle-hero-in',
@@ -222,39 +137,70 @@ export default function ParticleMorphIntro({
     let disposed = false;
     let raf = 0;
     let running = false;
-    let particles: Particle[] = [];
-    let logoPoints: [number, number][] = [];
-    let aspect = 0.86;
+    let intersecting = false;
+    let dark = isDarkTheme();
     let geometry: Geometry | null = null;
-    let progress = 0;
     let heroInteractive: boolean | null = null;
     let navIn: boolean | null = null;
 
-    const particleCount = () =>
+    // Particle state in typed arrays; no per-frame allocation.
+    let count = 0;
+    let scatterXY: Float32Array = new Float32Array(0);
+    let targetXY: Float32Array = new Float32Array(0); // normalised A points
+    let delay: Float32Array = new Float32Array(0);
+    let phase: Float32Array = new Float32Array(0);
+    let posX: Float32Array = new Float32Array(0);
+    let posY: Float32Array = new Float32Array(0);
+    let bucketOf: Uint8Array = new Uint8Array(0);
+    let radiusOf: Float32Array = new Float32Array(0);
+    let placed = false;
+    let logoLoaded = false;
+
+    const baseCount = () =>
       window.innerWidth < 768 ? 900 : window.innerWidth < 1440 ? 1700 : 2300;
 
     const buildParticles = () => {
-      const count = particleCount();
-      const vh = window.innerHeight;
+      count = particleBudget(baseCount());
       const vw = window.innerWidth;
-      particles = Array.from({ length: count }, () => {
-        const pt =
-          logoPoints.length > 0
-            ? logoPoints[Math.floor(Math.random() * logoPoints.length)]
-            : [0.5, 0.43];
-        return {
-          sx: Math.random() * vw,
-          sy: Math.random() * vh,
-          // small jitter so repeated samples do not stack exactly
-          nx: pt[0] + (Math.random() - 0.5) * 0.006,
-          ny: pt[1] + (Math.random() - 0.5) * 0.006,
-          delay: Math.random(),
-          phase: Math.random() * Math.PI * 2,
-          x: 0,
-          y: 0,
-          placed: false,
-        };
-      });
+      const vh = window.innerHeight;
+      // Seeded scatter/stagger: identical opening on every load.
+      const rng = mulberry32(0x0dd5);
+      scatterXY = new Float32Array(count * 2);
+      delay = new Float32Array(count);
+      phase = new Float32Array(count);
+      for (let i = 0; i < count; i++) {
+        scatterXY[i * 2] = rng() * vw;
+        scatterXY[i * 2 + 1] = rng() * vh;
+        delay[i] = rng();
+        phase[i] = rng() * Math.PI * 2;
+      }
+      // Parametric A until the logo sample lands, then the real
+      // circuit mark — a fast scroller never sees a centre blob.
+      targetXY = shapePoints('a', count);
+      if (logoLoaded) {
+        sampleLogoPoints().then((logo) => {
+          if (!disposed) logoTargets(logo, count, targetXY);
+        });
+      }
+      posX = new Float32Array(count);
+      posY = new Float32Array(count);
+      bucketOf = new Uint8Array(count);
+      radiusOf = new Float32Array(count);
+      placed = false;
+    };
+
+    /** Offset of an element within the stage, via the offset chain
+     *  (immune to the hero's reveal transform). */
+    const offsetWithinStage = (el: HTMLElement) => {
+      let x = 0;
+      let y = 0;
+      let node: HTMLElement | null = el;
+      while (node && node !== stage) {
+        x += node.offsetLeft;
+        y += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+      }
+      return { x, y };
     };
 
     const measure = () => {
@@ -263,76 +209,81 @@ export default function ParticleMorphIntro({
       const stageHeight = stage.offsetHeight;
       track.style.setProperty('--particle-stage-h', `${stageHeight}px`);
 
-      const containerLeft = stage.getBoundingClientRect().left;
+      const stageRect = stage.getBoundingClientRect();
+      const containerLeft = stageRect.left;
       const containerWidth = stage.offsetWidth;
-      // Stage top padding mirrors main pt-20 + hero section pt-8/12,
-      // so the settled hero sits exactly where the live hero sits.
-      const padTop = vw >= 640 ? 128 : 112;
+
+      // Settled A sits beside the headline block, measured from the
+      // real headline — never hardcoded padding offsets. Headline is
+      // capped at 68% in intro mode at all widths (globals.css), so
+      // the right column is clear; size is additionally clamped so
+      // the A's left edge never crosses the headline's right edge.
+      const headline = hero.querySelector<HTMLElement>('.particle-headline');
+      let headlineRight = containerLeft + containerWidth * 0.68;
+      let settleY = vh * 0.42;
+      if (headline) {
+        const off = offsetWithinStage(headline);
+        headlineRight = containerLeft + off.x + headline.offsetWidth;
+        settleY = off.y + headline.offsetHeight * 0.4;
+      }
 
       let settleX: number;
-      let settleY: number;
       let settleSize: number;
-      let settleAlpha: number;
       if (vw >= 1440) {
-        // Beside the headline: headline column is capped at 67% of
-        // the card at this width, the A owns the right side.
         settleX = containerLeft + containerWidth * 0.8;
-        settleY = padTop + 320;
         settleSize = Math.min(containerWidth * 0.34, 540);
-        settleAlpha = 1;
       } else if (vw >= 1024) {
-        // Settled A stays clearly visible right-side at every width
-        // (Sheriff 16 Dec: faint watermark read as missing).
         settleX = containerLeft + containerWidth * 0.83;
-        settleY = padTop + 200;
-        settleSize = Math.min(containerWidth * 0.30, 400);
-        settleAlpha = 0.95;
+        settleSize = Math.min(containerWidth * 0.3, 400);
       } else {
-        settleX = vw * 0.84;
-        settleY = padTop + 90;
-        settleSize = Math.min(vw * 0.46, 260);
-        settleAlpha = 0.9;
+        settleX = vw * 0.82;
+        settleSize = Math.min(vw * 0.36, 190);
       }
+      const maxBySpace =
+        2 * Math.min(settleX - (headlineRight + 12), vw - 12 - settleX);
+      if (maxBySpace > 0) settleSize = Math.min(settleSize, maxBySpace);
 
       geometry = {
         width: vw,
         stageHeight,
+        trackDocTop: track.getBoundingClientRect().top + window.scrollY,
+        travel: Math.max(1, track.offsetHeight - stageHeight),
         centreX: vw / 2,
         centreY: vh * 0.5,
         centreSize: Math.min(vw * 0.84, vh * 0.8, 620),
         settleX,
         settleY,
         settleSize,
-        settleAlpha,
       };
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.floor(vw * dpr);
-      canvas.height = Math.floor(stageHeight * dpr);
+      // DPR cap 1.5, backing store capped at ~3.5M px (the stage is
+      // taller than the viewport on mobile).
+      let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const backing = vw * dpr * (stageHeight * dpr);
+      if (backing > 3_500_000) dpr *= Math.sqrt(3_500_000 / backing);
+      canvas.width = Math.max(1, Math.floor(vw * dpr));
+      canvas.height = Math.max(1, Math.floor(stageHeight * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      if (particles.length !== particleCount()) buildParticles();
+      if (count !== particleBudget(baseCount())) buildParticles();
     };
 
-    const readProgress = () => {
-      const rect = track.getBoundingClientRect();
-      const morph = rect.height - stage.offsetHeight;
-      progress = morph > 0 ? clamp01(-rect.top / morph) : 1;
-    };
+    const progress = () =>
+      geometry
+        ? clamp01((window.scrollY - geometry.trackDocTop) / geometry.travel)
+        : 0;
 
-    const draw = (time: number) => {
-      if (!geometry) return;
-      const p = progress;
-      const light = isLightRef.current;
-
+    /** Draw one frame; returns max position delta for idle-stop. */
+    const draw = (time: number): number => {
+      if (!geometry) return 0;
+      const p = progress();
       const gather = segment(p, 0.04, 0.46);
       const settle = segment(p, 0.6, 0.98);
       const bgT = segment(p, 0.66, 1);
       const heroT = segment(p, 0.72, 1);
 
-      const bgRgb = mixRgb(BG_BLACK, light ? BG_LIGHT : BG_DARK, bgT);
+      const bgRgb = mixRgb(BG_BLACK, dark ? BG_DARK : BG_LIGHT, bgT);
       bg.style.backgroundColor = `rgb(${bgRgb[0]},${bgRgb[1]},${bgRgb[2]})`;
-
       stage.style.setProperty('--particle-hero-opacity', heroT.toFixed(3));
       stage.style.setProperty(
         '--particle-hero-y',
@@ -356,51 +307,75 @@ export default function ParticleMorphIntro({
       const breathing = 1 + 0.015 * idle * Math.sin(time * 0.0006);
       const size =
         lerp(geometry.centreSize, geometry.settleSize, settle) * breathing;
-      const globalAlpha = lerp(1, geometry.settleAlpha, settle);
-      const dotRgb = mixRgb(CYAN, light ? TEAL_DARK : CYAN, bgT);
-      const radiusScale = Math.min(1.15, Math.max(0.7, size / 460));
+      const dotRgb = mixRgb(CYAN, dark ? CYAN : TEAL_DARK, bgT);
+      const gatheredRadius = 2.6 * Math.min(1.15, Math.max(0.7, size / 460));
 
-      ctx.clearRect(0, 0, geometry.width, geometry.stageHeight);
-      for (const particle of particles) {
-        const g = easeInOut(clamp01(gather * 1.35 - particle.delay * 0.35));
+      let maxDelta = 0;
+      for (let i = 0; i < count; i++) {
+        const g = easeInOut(clamp01(gather * 1.35 - delay[i] * 0.35));
         const drift = (1.5 + 2.5 * g) * idle;
         const ax =
           cx +
-          (particle.nx - 0.5) * size +
-          Math.sin(time * 0.001 + particle.phase) * drift;
+          (targetXY[i * 2] - 0.5) * size +
+          Math.sin(time * 0.001 + phase[i]) * drift;
         const ay =
           cy +
-          (particle.ny - aspect / 2) * size +
-          Math.cos(time * 0.0008 + particle.phase * 1.7) * drift;
-        const tx = lerp(particle.sx, ax, g);
-        const ty = lerp(particle.sy, ay, g);
-        if (!particle.placed) {
-          particle.x = tx;
-          particle.y = ty;
-          particle.placed = true;
+          (targetXY[i * 2 + 1] - 0.5) * size +
+          Math.cos(time * 0.0008 + phase[i] * 1.7) * drift;
+        const tx = lerp(scatterXY[i * 2], ax, g);
+        const ty = lerp(scatterXY[i * 2 + 1], ay, g);
+        if (!placed) {
+          posX[i] = tx;
+          posY[i] = ty;
         } else {
           // Slight lag behind the scrub target keeps fast scrolls
           // fluid instead of rigid; settles in ~0.3s.
-          particle.x += (tx - particle.x) * 0.22;
-          particle.y += (ty - particle.y) * 0.22;
+          const dx = (tx - posX[i]) * 0.22;
+          const dy = (ty - posY[i]) * 0.22;
+          posX[i] += dx;
+          posY[i] += dy;
+          const d = Math.max(Math.abs(dx), Math.abs(dy));
+          if (d > maxDelta) maxDelta = d;
         }
-        const alpha = lerp(0.08, 1, g) * globalAlpha;
-        const radius = lerp(1.3, 2.6, g) * radiusScale * lerp(1, 1.25, settle);
-        ctx.fillStyle = `rgba(${dotRgb[0]},${dotRgb[1]},${dotRgb[2]},${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(particle.x, particle.y, radius, 0, Math.PI * 2);
-        ctx.fill();
+        // Scatter alpha 0.04 (empty black screen) -> gathered and
+        // settled alpha 1.0 at every width, never a watermark.
+        bucketOf[i] = alphaBucket(lerp(0.04, 1, g));
+        radiusOf[i] =
+          lerp(1.1, gatheredRadius, g) * lerp(1, 1.25, settle);
       }
+      placed = true;
+
+      ctx.clearRect(0, 0, geometry.width, geometry.stageHeight);
+      for (let b = 0; b < ALPHA_BUCKETS.length; b++) {
+        ctx.fillStyle = `rgba(${dotRgb[0]},${dotRgb[1]},${dotRgb[2]},${ALPHA_BUCKETS[b]})`;
+        ctx.beginPath();
+        let any = false;
+        for (let i = 0; i < count; i++) {
+          if (bucketOf[i] !== b) continue;
+          any = true;
+          ctx.moveTo(posX[i] + radiusOf[i], posY[i]);
+          ctx.arc(posX[i], posY[i], radiusOf[i], 0, Math.PI * 2);
+        }
+        if (any) ctx.fill();
+      }
+      return maxDelta;
     };
 
     const loop = (time: number) => {
       if (disposed || !running) return;
-      readProgress();
-      draw(time);
+      const p = progress();
+      const maxDelta = draw(time);
+      // Idle stop at either end once converged: the resting A and
+      // the empty opening cost no rAF. Mid-morph drift keeps the
+      // loop alive while the stage is on screen.
+      if ((p === 0 || p === 1) && maxDelta < 0.05) {
+        running = false;
+        return;
+      }
       raf = requestAnimationFrame(loop);
     };
     const start = () => {
-      if (running || disposed) return;
+      if (running || disposed || !intersecting) return;
       running = true;
       raf = requestAnimationFrame(loop);
     };
@@ -409,39 +384,59 @@ export default function ParticleMorphIntro({
       cancelAnimationFrame(raf);
     };
 
-    // Only animate while the intro/hero stage is near the viewport.
-    // Idle drift/breathing fade out with settle, so the resting A is still.
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) start();
+        intersecting = entries.some((entry) => entry.isIntersecting);
+        if (intersecting) start();
         else stop();
       },
       { rootMargin: '200px 0px' },
     );
     observer.observe(track);
 
+    const onScroll = () => start();
     const onResize = () => {
       measure();
-      readProgress();
-      if (!running) draw(performance.now());
+      draw(performance.now());
+      start();
     };
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
     // Stage height can settle after mount (fonts, badge image);
     // keep the track height and geometry in sync when it does.
     const stageObserver = new ResizeObserver(onResize);
     stageObserver.observe(stage);
 
-    measure();
-    readProgress();
-    draw(performance.now());
+    const themeObserver = new MutationObserver(() => {
+      const next = isDarkTheme();
+      if (next !== dark) {
+        dark = next;
+        draw(performance.now());
+        start();
+      }
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
 
-    sampleLogoPoints().then(({ points, aspect: sampledAspect }) => {
+    buildParticles();
+    measure();
+    draw(performance.now());
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (disposed) return;
+        measure();
+        draw(performance.now());
+      });
+    }
+
+    sampleLogoPoints().then((logo) => {
       if (disposed) return;
-      logoPoints = points;
-      aspect = sampledAspect;
-      buildParticles();
-      measure();
-      if (!running) draw(performance.now());
+      logoLoaded = true;
+      logoTargets(logo, count, targetXY);
+      draw(performance.now());
+      start();
     });
 
     return () => {
@@ -449,6 +444,8 @@ export default function ParticleMorphIntro({
       stop();
       observer.disconnect();
       stageObserver.disconnect();
+      themeObserver.disconnect();
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       (hero as HTMLElement & { inert: boolean }).inert = false;
       document.documentElement.classList.remove(
@@ -456,7 +453,7 @@ export default function ParticleMorphIntro({
         'particle-hero-in',
       );
     };
-    // Runs once on mount; theme changes are read through isLightRef.
+    // Runs once on mount; theme changes arrive via MutationObserver.
   }, []);
 
   return (
@@ -477,8 +474,9 @@ export default function ParticleMorphIntro({
  * bottom reaches the viewport bottom (top = 100vh - height, negative
  * for tall sections) and the next section slides over it with a
  * rounded, shadowed top edge. Tall content is never trapped: a
- * section only pins after it has fully scrolled through. Desktop
- * only; mobile and reduced-motion keep plain flow.
+ * section only pins after it has fully scrolled through. Runs at all
+ * widths (1.5rem radius on mobile, 2.5rem from 1024px); reduced
+ * motion keeps plain flow.
  */
 export function HomeStackingSections() {
   useEffect(() => {
@@ -487,7 +485,6 @@ export function HomeStackingSections() {
     );
     if (sections.length === 0) return;
 
-    const wide = window.matchMedia('(min-width: 1024px)');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const clear = (el: HTMLElement) => {
@@ -500,7 +497,8 @@ export function HomeStackingSections() {
     };
 
     const apply = () => {
-      const on = wide.matches && !reduced.matches;
+      const on = !reduced.matches;
+      const radius = window.innerWidth >= 1024 ? '2.5rem' : '1.5rem';
       sections.forEach((el, i) => {
         if (!on) {
           clear(el);
@@ -510,8 +508,8 @@ export function HomeStackingSections() {
         el.style.top = `${Math.min(0, window.innerHeight - el.offsetHeight)}px`;
         el.style.zIndex = String(i + 1);
         if (i > 0) {
-          el.style.borderTopLeftRadius = '2.5rem';
-          el.style.borderTopRightRadius = '2.5rem';
+          el.style.borderTopLeftRadius = radius;
+          el.style.borderTopRightRadius = radius;
           el.style.boxShadow = '0 -16px 40px rgb(2 6 23 / 0.10)';
         }
       });
@@ -523,13 +521,11 @@ export function HomeStackingSections() {
     const resizeObserver = new ResizeObserver(apply);
     sections.forEach((el) => resizeObserver.observe(el));
     window.addEventListener('resize', apply);
-    wide.addEventListener('change', apply);
     reduced.addEventListener('change', apply);
 
     return () => {
       resizeObserver.disconnect();
       window.removeEventListener('resize', apply);
-      wide.removeEventListener('change', apply);
       reduced.removeEventListener('change', apply);
       sections.forEach(clear);
     };

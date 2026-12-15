@@ -26,6 +26,7 @@ import NewsletterForm from '@/components/NewsletterForm';
 import HomeContentFooter from '@/components/footers/HomeContentFooter';
 import VerifiedN8nBadge from '@/components/VerifiedN8nBadge';
 import ParticleMorphIntro, { HomeStackingSections } from '@/components/home/ParticleMorphIntro';
+import SectionParticleMorph from '@/components/home/SectionParticleMorph';
 
 interface Post {
   title: string;
@@ -1221,7 +1222,8 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         <section id="case-study" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-white' : 'border-white/10 bg-[#07080a]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <SectionParticleMorph shape="ring" prevShape="a" />
+          <div className="max-w-[1536px] mx-auto relative z-10">
             
             {/* Header (No "Verified Client Outcome" pill) */}
             <m.div 
@@ -1372,7 +1374,8 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         <section id="speed-to-lead" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-[#0a0a0a]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <SectionParticleMorph shape="bolt" prevShape="ring" />
+          <div className="max-w-[1536px] mx-auto relative z-10">
             
             <m.div 
               initial={{ opacity: 0, y: 30 }}
@@ -1510,7 +1513,8 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         <section id="roi-calculator" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-white' : 'border-white/10 bg-[#07080a]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <SectionParticleMorph shape="bars" prevShape="bolt" />
+          <div className="max-w-[1536px] mx-auto relative z-10">
             
             <m.div 
               initial={{ opacity: 0, y: 30 }}
@@ -1707,7 +1711,8 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         <section id="process" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-[#090b0f]'
         }`}>
-          <div className="max-w-[1536px] mx-auto text-center">
+          <SectionParticleMorph shape="path" prevShape="bars" />
+          <div className="max-w-[1536px] mx-auto relative z-10 text-center">
             
             <m.div 
               initial={{ opacity: 0, y: 30 }}
@@ -1739,7 +1744,8 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         <section id="audit-tool" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-white' : 'border-white/10 bg-[#07080a]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <SectionParticleMorph shape="ring-check" prevShape="path" />
+          <div className="max-w-[1536px] mx-auto relative z-10">
             
             <m.div 
               initial={{ opacity: 0, y: 30 }}
@@ -1785,7 +1791,8 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         <section id="dispatches" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-[#090b0f]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <SectionParticleMorph shape="page-lines" prevShape="ring-check" />
+          <div className="max-w-[1536px] mx-auto relative z-10">
             
             <m.div 
               initial={{ opacity: 0, y: 30 }}
@@ -1937,6 +1944,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         <section data-home-stack className={`py-28 px-4 sm:px-8 lg:px-12 relative overflow-hidden text-center border-b ${
           isLight ? 'bg-slate-100/90 border-slate-200 text-slate-900' : 'bg-[#040507] border-white/10 text-white'
         }`}>
+          <SectionParticleMorph shape="a" prevShape="page-lines" />
           
           <m.div 
             initial={{ opacity: 0, y: 35 }}
