@@ -806,6 +806,72 @@ body {
     height: clamp(200px, 24vw, 340px);
   }
 }
+/* QA fix round: four glyphs crossed text at the default top-right
+   slot, so each moves into its own section's whitespace (bolt and
+   ring-check were clean and keep the default). Mobile headings run
+   full width, so these four sit in the empty bottom padding strip
+   (sections are py-24) instead of over the heading. */
+.particle-section-morph.particle-morph-ring,
+.particle-section-morph.particle-morph-bars,
+.particle-section-morph.particle-morph-path,
+.particle-section-morph.particle-morph-page-lines {
+  top: auto;
+  bottom: 0.25rem;
+  right: 1rem;
+  width: 88px;
+  height: 88px;
+}
+@media (min-width: 768px) {
+  /* Case study: small ring in the empty corner above the
+     right-aligned blueprint label, clear of the heading. */
+  .particle-section-morph.particle-morph-ring {
+    top: 0.5rem;
+    bottom: auto;
+    right: 1rem;
+    width: clamp(140px, 11.5vw, 160px);
+    height: clamp(140px, 11.5vw, 160px);
+  }
+  /* ROI: bars right of the centred subtext, below the heading
+     line and above the calculator cards. */
+  .particle-section-morph.particle-morph-bars {
+    top: 9rem;
+    bottom: auto;
+    right: 0.75rem;
+    width: min(150px, 15vw);
+    height: min(150px, 15vw);
+  }
+  /* Process: stepped path right of the centred subtext, fully
+     above the step cards instead of half-hidden behind card 4. */
+  .particle-section-morph.particle-morph-path {
+    top: 1rem;
+    bottom: auto;
+    right: 1rem;
+    width: 160px;
+    height: 160px;
+  }
+  /* Dispatches: page lines in the empty middle of the header row,
+     left of the READ ALL INSIGHTS link, above the header rule. */
+  .particle-section-morph.particle-morph-page-lines {
+    top: 3rem;
+    bottom: auto;
+    right: 13rem;
+    width: 140px;
+    height: 140px;
+  }
+}
+@media (min-width: 1024px) {
+  .particle-section-morph.particle-morph-path {
+    top: 2rem;
+    width: 220px;
+    height: 220px;
+  }
+  .particle-section-morph.particle-morph-page-lines {
+    top: 3.5rem;
+    right: 16rem;
+    width: 170px;
+    height: 170px;
+  }
+}
 .particle-stage {
   position: relative;
 }

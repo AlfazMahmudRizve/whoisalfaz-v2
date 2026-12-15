@@ -1222,7 +1222,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         <section id="case-study" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-white' : 'border-white/10 bg-[#07080a]'
         }`}>
-          <SectionParticleMorph shape="ring" prevShape="a" />
+          <SectionParticleMorph shape="ring" prevShape="a" className="particle-morph-ring" />
           <div className="max-w-[1536px] mx-auto relative z-10">
             
             {/* Header (No "Verified Client Outcome" pill) */}
@@ -1513,7 +1513,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         <section id="roi-calculator" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-white' : 'border-white/10 bg-[#07080a]'
         }`}>
-          <SectionParticleMorph shape="bars" prevShape="bolt" />
+          <SectionParticleMorph shape="bars" prevShape="bolt" className="particle-morph-bars" />
           <div className="max-w-[1536px] mx-auto relative z-10">
             
             <m.div 
@@ -1711,7 +1711,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         <section id="process" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-[#090b0f]'
         }`}>
-          <SectionParticleMorph shape="path" prevShape="bars" />
+          <SectionParticleMorph shape="path" prevShape="bars" className="particle-morph-path" />
           <div className="max-w-[1536px] mx-auto relative z-10 text-center">
             
             <m.div 
@@ -1791,7 +1791,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         <section id="dispatches" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-[#090b0f]'
         }`}>
-          <SectionParticleMorph shape="page-lines" prevShape="ring-check" />
+          <SectionParticleMorph shape="page-lines" prevShape="ring-check" className="particle-morph-page-lines" />
           <div className="max-w-[1536px] mx-auto relative z-10">
             
             <m.div 
@@ -1942,7 +1942,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         {/* SECTION 9: FINALE CALL TO ACTION (No "Let's Work Together" pill)         */}
         {/* ======================================================================= */}
         <section data-home-stack className={`py-28 px-4 sm:px-8 lg:px-12 relative overflow-hidden text-center border-b ${
-          isLight ? 'bg-slate-100/90 border-slate-200 text-slate-900' : 'bg-[#040507] border-white/10 text-white'
+          isLight ? 'bg-slate-100 border-slate-200 text-slate-900' : 'bg-[#040507] border-white/10 text-white'
         }`}>
           <SectionParticleMorph shape="a" prevShape="page-lines" />
           
