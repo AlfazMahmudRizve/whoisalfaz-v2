@@ -21,8 +21,11 @@
  * `html.particle-intro` is set (see globals.css): the gate script in
  * app/page.js sets it pre-paint, this component sets it on SPA
  * navigation, and neither runs under prefers-reduced-motion, with a
- * URL hash (anchor jump), on saveData/2G, or without JS — in all of
- * those cases the hero is simply there, immediately.
+ * URL hash (anchor jump), or without JS — in all of those cases the
+ * hero is simply there, immediately. ?particle=1 forces the intro
+ * past reduced motion and the hash. Connection speed never gates
+ * it (Chrome effectiveType is an RTT estimate that can read 2g on
+ * a slow link); saveData/2G only shrinks the particle budget.
  *
  * Engine (architecture §6.4): typed-array particle state, geometry
  * cached in measure() (rAF reads only scrollY), 8 alpha-bucket batched
@@ -42,8 +45,8 @@ import {
   TEAL_DARK,
   alphaBucket,
   clamp01,
-  connectionWantsPlainPage,
   easeInOut,
+  forceParticleIntro,
   isDarkTheme,
   lerp,
   logoTargets,
@@ -113,12 +116,13 @@ export default function ParticleMorphIntro({
     const hero = heroRef.current;
     if (!track || !stage || !bg || !canvas || !hero) return;
 
-    // Plain hero immediately: reduced motion, anchor jump, or a
-    // data-saver / 2G connection never sees the black screen.
-    if (reducedMotion() || window.location.hash || connectionWantsPlainPage()) {
+    // Plain hero immediately under reduced motion or an anchor
+    // jump — unless ?particle=1 explicitly forces the intro.
+    if (!forceParticleIntro() && (reducedMotion() || window.location.hash)) {
       document.documentElement.classList.remove(
         'particle-intro',
         'particle-hero-in',
+        'particle-force',
       );
       return;
     }
@@ -133,6 +137,9 @@ export default function ParticleMorphIntro({
     // the gate script does not re-run) activate before paint.
     window.__particleIntroStarted = true;
     document.documentElement.classList.add('particle-intro');
+    if (forceParticleIntro()) {
+      document.documentElement.classList.add('particle-force');
+    }
 
     let disposed = false;
     let raf = 0;
@@ -497,7 +504,7 @@ export function HomeStackingSections() {
     };
 
     const apply = () => {
-      const on = !reduced.matches;
+      const on = forceParticleIntro() || !reduced.matches;
       const radius = window.innerWidth >= 1024 ? '2.5rem' : '1.5rem';
       sections.forEach((el, i) => {
         if (!on) {

@@ -24,6 +24,7 @@ import {
   easeInOut,
   isDarkTheme,
   lerp,
+  forceParticleIntro,
   logoTargets,
   mulberry32,
   particleBudget,
@@ -47,7 +48,7 @@ export default function SectionParticleMorph({
   // plain section is the fallback, identical content either way.
   const enabled = useSyncExternalStore(
     () => () => {},
-    () => !reducedMotion(),
+    () => forceParticleIntro() || !reducedMotion(),
     () => false,
   );
 
