@@ -30,7 +30,7 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4 transition-colors duration-300">
+    <nav data-site-nav className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4 transition-colors duration-300">
       <div className="w-full max-w-6xl bg-white/80 dark:bg-[#0a0a0a]/80 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-full shadow-lg dark:shadow-2xl px-6 h-14 flex items-center justify-between relative transition-colors duration-300">
 
         {/* Logo Area */}

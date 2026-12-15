@@ -148,7 +148,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
             <HideInAuditEmbed>
               <Footer />
-              <LazyChatWidget />
+              {/* data-particle-hide: chat stays off the black
+                  particle-morph opening screen (homepage only) */}
+              <div data-particle-hide>
+                <LazyChatWidget />
+              </div>
             </HideInAuditEmbed>
           </AnimationProvider>
         </ThemeProvider>

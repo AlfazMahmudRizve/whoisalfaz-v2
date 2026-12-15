@@ -768,3 +768,137 @@ body {
 .animate-hero-fade-up-smooth {
   animation: heroFadeUpSmooth 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* =======================================================================
+   Particle-morph homepage intro (components/home/ParticleMorphIntro.tsx)
+   Everything below is inert unless html.particle-intro is set by the
+   gate script in app/page.js (JS on, motion allowed, no anchor hash).
+   No JS / reduced motion / anchor jump: plain hero, immediately.
+   ======================================================================= */
+.particle-track {
+  position: relative;
+}
+.particle-stage {
+  position: relative;
+}
+.particle-bg,
+.particle-canvas {
+  display: none;
+}
+
+/* The homepage root normally sits below main pt-20 and clips
+   horizontal overflow, which would clip the black stage's top and
+   (overflow-x:hidden creates a scroll container) break position:
+   sticky. In intro mode the root pulls up over the main padding
+   and clips instead of hiding, which keeps sticky working. */
+html.particle-intro .home-root {
+  margin-top: -5rem;
+  overflow-x: clip;
+}
+
+/* Tall scroll track: 165svh of morph travel + the hero stage itself.
+   Negative top margin cancels the hero section pt-8/12 so the black
+   stage starts at the very top of the document; the stage padding
+   below puts the settled hero back at its live position. */
+html.particle-intro .particle-track {
+  height: calc(165svh + var(--particle-stage-h, 100svh));
+  margin-top: -2rem;
+}
+html.particle-intro .particle-stage {
+  position: sticky;
+  top: 0;
+  padding-top: 7rem;
+}
+@media (min-width: 640px) {
+  html.particle-intro .particle-track {
+    margin-top: -3rem;
+  }
+  html.particle-intro .particle-stage {
+    padding-top: 8rem;
+  }
+}
+
+/* Full-viewport-width layers centred on the (max-width) hero column */
+html.particle-intro .particle-bg {
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: #000;
+  z-index: 0;
+}
+html.particle-intro .particle-canvas {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 100%;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+}
+html.particle-intro .particle-hero {
+  position: relative;
+  z-index: 1;
+  opacity: var(--particle-hero-opacity, 0);
+  transform: translateY(var(--particle-hero-y, 28px));
+}
+
+/* Wide screens: headline column leaves the right side of the hero
+   card to the settled particle A. Intro only — reduced-motion and
+   no-JS keep the live full-width headline. */
+@media (min-width: 1440px) {
+  html.particle-intro .particle-headline {
+    max-width: 67%;
+    font-size: 3.55rem;
+  }
+}
+
+/* Chrome stays off the black opening screen and fades back in as
+   the hero settles (html.particle-hero-in, toggled by scroll). */
+nav[data-site-nav] {
+  transition: opacity 0.5s ease, visibility 0.5s ease, color 0.3s ease;
+}
+html.particle-intro [data-particle-hide] {
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+html.particle-intro:not(.particle-hero-in) nav[data-site-nav],
+html.particle-intro:not(.particle-hero-in) [data-particle-hide] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Belt and braces: even if the class is set, reduced motion gets
+   the plain hero with no black screen and no hidden chrome. */
+@media (prefers-reduced-motion: reduce) {
+  html.particle-intro .home-root {
+    margin-top: 0;
+  }
+  html.particle-intro .particle-track {
+    height: auto;
+    margin-top: 0;
+  }
+  html.particle-intro .particle-stage {
+    position: relative;
+    padding-top: 0;
+  }
+  html.particle-intro .particle-bg,
+  html.particle-intro .particle-canvas {
+    display: none;
+  }
+  html.particle-intro .particle-hero {
+    opacity: 1;
+    transform: none;
+  }
+  html.particle-intro nav[data-site-nav],
+  html.particle-intro [data-particle-hide] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+}

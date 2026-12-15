@@ -145,6 +145,18 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
       />
 
+      {/* Particle-morph gate, runs before the homepage markup is
+          parsed so the first paint is the black opening screen, not
+          a flash of hero. No JS, reduced motion, or an anchor hash:
+          no class, hero is simply there. Failsafe removes the class
+          if the intro component never starts. */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html:
+            "(function(){try{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||window.location.hash)return;document.documentElement.classList.add('particle-intro');window.setTimeout(function(){if(!window.__particleIntroStarted)document.documentElement.classList.remove('particle-intro','particle-hero-in');},5000);}catch(e){}})();",
+        }}
+      />
+
       <ProductionHomepage posts={posts || []} categories={categories || []} />
     </>
   );
