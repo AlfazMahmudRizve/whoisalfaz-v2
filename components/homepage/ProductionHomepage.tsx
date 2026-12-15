@@ -25,6 +25,8 @@ import LazyAuditTool from '@/components/LazyAuditTool';
 import NewsletterForm from '@/components/NewsletterForm';
 import HomeContentFooter from '@/components/footers/HomeContentFooter';
 import VerifiedN8nBadge from '@/components/VerifiedN8nBadge';
+import ParticleMorphIntro, { HomeStackingSections } from '@/components/home/ParticleMorphIntro';
+import SectionParticleMorph from '@/components/home/SectionParticleMorph';
 
 interface Post {
   title: string;
@@ -220,7 +222,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
   const totalAnnualSavings = annualPayrollWasted + estimatedSaaSSaved;
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 font-sans overflow-x-hidden relative ${
+    <div className={`home-root min-h-screen transition-colors duration-300 font-sans overflow-x-hidden relative ${
       isLight 
         ? 'bg-slate-50 text-slate-900 selection:bg-teal-500/20 selection:text-teal-900' 
         : 'bg-[#0a0a0a] text-slate-100 selection:bg-teal-500/30 selection:text-teal-200'
@@ -285,22 +287,27 @@ export default function ProductionHomepage({ posts, categories }: Props) {
 
 
 
+      <HomeStackingSections />
+
       {/* MAIN CONTENT LANDMARK CONTAINER */}
       <div id="main-content" className="relative z-10">
 
         {/* ======================================================================= */}
         {/* SECTION 1: SOLUTION-LED HERO                                            */}
         {/* ======================================================================= */}
-        <section className="px-4 sm:px-8 lg:px-12 pt-8 sm:pt-12 pb-16 relative">
+        <section data-home-stack className="px-4 sm:px-8 lg:px-12 pt-8 sm:pt-12 pb-16 relative">
           
           <div className="max-w-[1536px] mx-auto">
             
-            {/* Hero Island Card */}
+            {/* Hero Island Card — inside the particle morph stage:
+                black screen -> particles form the A -> A settles
+                right of the headline as this card fades in. */}
+            <ParticleMorphIntro isLight={isLight}>
             <m.div 
               initial={{ opacity: 0, y: 30, scale: 0.99 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className={`rounded-[2.5rem] p-8 sm:p-14 md:p-16 transition-all duration-300 relative overflow-hidden mb-12 ${
+              className={`rounded-[2.5rem] p-8 sm:p-14 md:p-16 transition-all duration-300 relative overflow-hidden ${
                 isLight 
                   ? 'bg-white border border-slate-200/90 shadow-[0_4px_35px_rgba(0,0,0,0.03)] text-slate-900' 
                   : 'bg-[#111622] border border-white/10 shadow-[0_4px_35px_rgba(0,0,0,0.6)] text-white'
@@ -328,7 +335,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
 
               {/* Editorial Headline with Refined Typography & Kinetic Motion */}
               <h1 
-                className={`text-3xl sm:text-5xl md:text-6xl lg:text-[4.25rem] xl:text-[4.75rem] font-urbanist font-medium tracking-[-0.035em] leading-[1.02] sm:leading-[0.96] mb-8 ${
+                className={`text-3xl sm:text-5xl md:text-6xl lg:text-[4.25rem] xl:text-[4.75rem] particle-headline font-urbanist font-medium tracking-[-0.035em] leading-[1.02] sm:leading-[0.96] mb-8 ${
                   isLight ? 'text-slate-900' : 'text-white'
                 }`}
               >
@@ -511,6 +518,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
               </div>
 
             </m.div>
+            </ParticleMorphIntro>
 
             {/* ========================================================================= */}
             {/* THREE CORE SOLUTIONS // FULL-WIDTH SPLIT SHOWCASE CARDS                   */}
@@ -1211,10 +1219,11 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         {/* ======================================================================= */}
         {/* SECTION 3: SYSTEM ARCHITECTURE (ZERO-HARDWARE KITCHEN OS)                */}
         {/* ======================================================================= */}
-        <section id="case-study" className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
+        <section id="case-study" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-white' : 'border-white/10 bg-[#07080a]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <SectionParticleMorph shape="ring" prevShape="a" className="particle-morph-ring" />
+          <div className="max-w-[1536px] mx-auto relative z-10">
             
             {/* Header (No "Verified Client Outcome" pill) */}
             <m.div 
@@ -1362,10 +1371,11 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         {/* ======================================================================= */}
         {/* SECTION 4: SPEED TO LEAD (No "The Speed-to-Lead Advantage" pill)         */}
         {/* ======================================================================= */}
-        <section id="speed-to-lead" className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
+        <section id="speed-to-lead" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-[#0a0a0a]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <SectionParticleMorph shape="bolt" prevShape="ring" />
+          <div className="max-w-[1536px] mx-auto relative z-10">
             
             <m.div 
               initial={{ opacity: 0, y: 30 }}
@@ -1500,10 +1510,11 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         {/* ======================================================================= */}
         {/* SECTION 5: ROI CALCULATOR (No "Executive Value Calculator" pill)          */}
         {/* ======================================================================= */}
-        <section id="roi-calculator" className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
+        <section id="roi-calculator" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-white' : 'border-white/10 bg-[#07080a]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <SectionParticleMorph shape="bars" prevShape="bolt" className="particle-morph-bars" />
+          <div className="max-w-[1536px] mx-auto relative z-10">
             
             <m.div 
               initial={{ opacity: 0, y: 30 }}
@@ -1697,10 +1708,11 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         {/* ======================================================================= */}
         {/* SECTION 6: HOW WE WORK (No "Zero Friction Delivery" pill)                */}
         {/* ======================================================================= */}
-        <section id="process" className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
+        <section id="process" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-[#090b0f]'
         }`}>
-          <div className="max-w-[1536px] mx-auto text-center">
+          <SectionParticleMorph shape="path" prevShape="bars" className="particle-morph-path" />
+          <div className="max-w-[1536px] mx-auto relative z-10 text-center">
             
             <m.div 
               initial={{ opacity: 0, y: 30 }}
@@ -1729,10 +1741,11 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         {/* ======================================================================= */}
         {/* SECTION 7: AUDIT TOOL (No "Free Instant Diagnostic" pill)                */}
         {/* ======================================================================= */}
-        <section id="audit-tool" className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
+        <section id="audit-tool" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-white' : 'border-white/10 bg-[#07080a]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <SectionParticleMorph shape="ring-check" prevShape="path" />
+          <div className="max-w-[1536px] mx-auto relative z-10">
             
             <m.div 
               initial={{ opacity: 0, y: 30 }}
@@ -1775,10 +1788,11 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         {/* ======================================================================= */}
         {/* SECTION 8: RECENT ARTICLES (No "Knowledgebase & Playbooks" pill)         */}
         {/* ======================================================================= */}
-        <section id="dispatches" className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
+        <section id="dispatches" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-[#090b0f]'
         }`}>
-          <div className="max-w-[1536px] mx-auto">
+          <SectionParticleMorph shape="page-lines" prevShape="ring-check" className="particle-morph-page-lines" />
+          <div className="max-w-[1536px] mx-auto relative z-10">
             
             <m.div 
               initial={{ opacity: 0, y: 30 }}
@@ -1927,9 +1941,10 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         {/* ======================================================================= */}
         {/* SECTION 9: FINALE CALL TO ACTION (No "Let's Work Together" pill)         */}
         {/* ======================================================================= */}
-        <section className={`py-28 px-4 sm:px-8 lg:px-12 relative overflow-hidden text-center border-b ${
-          isLight ? 'bg-slate-100/90 border-slate-200 text-slate-900' : 'bg-[#040507] border-white/10 text-white'
+        <section data-home-stack className={`py-28 px-4 sm:px-8 lg:px-12 relative overflow-hidden text-center border-b ${
+          isLight ? 'bg-slate-100 border-slate-200 text-slate-900' : 'bg-[#040507] border-white/10 text-white'
         }`}>
+          <SectionParticleMorph shape="a" prevShape="page-lines" />
           
           <m.div 
             initial={{ opacity: 0, y: 35 }}
@@ -2076,7 +2091,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
       </div>
 
       {/* Floating Audio Sound Effects Toggle Pill */}
-      <div className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40">
+      <div data-particle-hide className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40">
         <button
           onClick={() => {
             const next = !soundEnabled;

@@ -768,3 +768,235 @@ body {
 .animate-hero-fade-up-smooth {
   animation: heroFadeUpSmooth 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* =======================================================================
+   Particle-morph homepage intro (components/home/ParticleMorphIntro.tsx)
+   Everything below is inert unless html.particle-intro is set by the
+   gate script in app/page.js (JS on, motion allowed, no anchor hash).
+   No JS / reduced motion / anchor jump: plain hero, immediately.
+   ======================================================================= */
+.particle-track {
+  position: relative;
+}
+/* overflow-x: clip (not hidden) so sticky stacking sections keep
+   working on every path, including when the intro class is absent;
+   visual no-op vs the Tailwind overflow-x-hidden it replaces. */
+.home-root {
+  overflow-x: clip;
+}
+[data-home-stack] {
+  scroll-margin-top: 5rem;
+}
+/* Per-section particle glyph: top-right header whitespace, above the
+   section background, below the content container (relative z-10). */
+.particle-section-morph {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 150px;
+  height: 150px;
+  z-index: 0;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .particle-section-morph {
+    top: 2rem;
+    right: 2rem;
+    width: clamp(200px, 24vw, 340px);
+    height: clamp(200px, 24vw, 340px);
+  }
+}
+/* QA fix round: four glyphs crossed text at the default top-right
+   slot, so each moves into its own section's whitespace (bolt and
+   ring-check were clean and keep the default). Mobile headings run
+   full width, so these four sit in the empty bottom padding strip
+   (sections are py-24) instead of over the heading. */
+.particle-section-morph.particle-morph-ring,
+.particle-section-morph.particle-morph-bars,
+.particle-section-morph.particle-morph-path,
+.particle-section-morph.particle-morph-page-lines {
+  top: auto;
+  bottom: 0.25rem;
+  right: 1rem;
+  width: 88px;
+  height: 88px;
+}
+@media (min-width: 768px) {
+  /* Case study: small ring in the empty corner above the
+     right-aligned blueprint label, clear of the heading. */
+  .particle-section-morph.particle-morph-ring {
+    top: 0.5rem;
+    bottom: auto;
+    right: 1rem;
+    width: clamp(140px, 11.5vw, 160px);
+    height: clamp(140px, 11.5vw, 160px);
+  }
+  /* ROI: bars right of the centred subtext, below the heading
+     line and above the calculator cards. */
+  .particle-section-morph.particle-morph-bars {
+    top: 9rem;
+    bottom: auto;
+    right: 0.75rem;
+    width: min(150px, 15vw);
+    height: min(150px, 15vw);
+  }
+  /* Process: stepped path right of the centred subtext, fully
+     above the step cards instead of half-hidden behind card 4. */
+  .particle-section-morph.particle-morph-path {
+    top: 1rem;
+    bottom: auto;
+    right: 1rem;
+    width: 160px;
+    height: 160px;
+  }
+  /* Dispatches: page lines in the empty middle of the header row,
+     left of the READ ALL INSIGHTS link, above the header rule. */
+  .particle-section-morph.particle-morph-page-lines {
+    top: 3rem;
+    bottom: auto;
+    right: 13rem;
+    width: 140px;
+    height: 140px;
+  }
+}
+@media (min-width: 1024px) {
+  .particle-section-morph.particle-morph-path {
+    top: 2rem;
+    width: 220px;
+    height: 220px;
+  }
+  .particle-section-morph.particle-morph-page-lines {
+    top: 3.5rem;
+    right: 16rem;
+    width: 170px;
+    height: 170px;
+  }
+}
+.particle-stage {
+  position: relative;
+}
+.particle-bg,
+.particle-canvas {
+  display: none;
+}
+
+/* The homepage root normally sits below main pt-20 and clips
+   horizontal overflow, which would clip the black stage's top and
+   (overflow-x:hidden creates a scroll container) break position:
+   sticky. In intro mode the root pulls up over the main padding
+   and clips instead of hiding, which keeps sticky working. */
+html.particle-intro .home-root {
+  margin-top: -5rem;
+  overflow-x: clip;
+}
+
+/* Tall scroll track: 165svh of morph travel + the hero stage itself.
+   Negative top margin cancels the hero section pt-8/12 so the black
+   stage starts at the very top of the document; the stage padding
+   below puts the settled hero back at its live position. */
+html.particle-intro .particle-track {
+  height: calc(165svh + var(--particle-stage-h, 100svh));
+  margin-top: -2rem;
+}
+html.particle-intro .particle-stage {
+  position: sticky;
+  top: 0;
+  padding-top: 7rem;
+}
+@media (min-width: 640px) {
+  html.particle-intro .particle-track {
+    margin-top: -3rem;
+  }
+  html.particle-intro .particle-stage {
+    padding-top: 8rem;
+  }
+}
+
+/* Full-viewport-width layers centred on the (max-width) hero column */
+html.particle-intro .particle-bg {
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: #000;
+  z-index: 0;
+}
+html.particle-intro .particle-canvas {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 100%;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+}
+html.particle-intro .particle-hero {
+  position: relative;
+  z-index: 1;
+  opacity: var(--particle-hero-opacity, 0);
+  transform: translateY(var(--particle-hero-y, 28px));
+}
+
+/* Headline column leaves the right side of the hero card to the
+   settled particle A at every width, so the A never overlaps a
+   glyph on mobile. Intro only — reduced-motion and no-JS keep the
+   live full-width headline. */
+html.particle-intro .particle-headline {
+  max-width: 68%;
+}
+@media (min-width: 1024px) {
+  html.particle-intro .particle-headline {
+    font-size: 3.55rem;
+  }
+}
+
+/* Chrome stays off the black opening screen and fades back in as
+   the hero settles (html.particle-hero-in, toggled by scroll). */
+nav[data-site-nav] {
+  transition: opacity 0.5s ease, visibility 0.5s ease, color 0.3s ease;
+}
+html.particle-intro [data-particle-hide] {
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+html.particle-intro:not(.particle-hero-in) nav[data-site-nav],
+html.particle-intro:not(.particle-hero-in) [data-particle-hide] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Belt and braces: even if the class is set, reduced motion gets
+   the plain hero with no black screen and no hidden chrome. */
+@media (prefers-reduced-motion: reduce) {
+  html.particle-intro .home-root {
+    margin-top: 0;
+  }
+  html.particle-intro .particle-track {
+    height: auto;
+    margin-top: 0;
+  }
+  html.particle-intro .particle-stage {
+    position: relative;
+    padding-top: 0;
+  }
+  html.particle-intro .particle-bg,
+  html.particle-intro .particle-canvas,
+  .particle-section-morph {
+    display: none;
+  }
+  html.particle-intro .particle-hero {
+    opacity: 1;
+    transform: none;
+  }
+  html.particle-intro nav[data-site-nav],
+  html.particle-intro [data-particle-hide] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+}
