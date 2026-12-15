@@ -63,8 +63,23 @@ export function isDarkTheme(): boolean {
   return document.documentElement.classList.contains('dark');
 }
 
-/** Data-saver / 2G: the plain hero, immediately (architecture R1). */
-export function connectionWantsPlainPage(): boolean {
+/**
+ * Explicit opt-in: ?particle=1 forces the intro, section morphs and
+ * stacking even under prefers-reduced-motion or with a URL hash, so
+ * the experience can be verified on any machine. Without it, reduced
+ * motion and anchor jumps still get the plain hero immediately.
+ */
+export function forceParticleIntro(): boolean {
+  return new URLSearchParams(window.location.search).get('particle') === '1';
+}
+
+/**
+ * Data-saver / 2G never disables the intro: Chrome's effectiveType is
+ * an RTT estimate and can read "2g" on an ordinary slow link, which
+ * silently removed the whole opening for real visitors (16 Dec 2026
+ * live report). A slow connection only shrinks the particle budget.
+ */
+export function connectionIsSlow(): boolean {
   const conn = (
     navigator as Navigator & {
       connection?: { saveData?: boolean; effectiveType?: string };
@@ -80,10 +95,16 @@ export function reducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** 60% particle budget on low-core devices (architecture §6.1). */
+/**
+ * Particle budget: 60% on low-core devices (architecture §6.1),
+ * halved again on data-saver / 2G connections. The intro always
+ * runs; only its density adapts.
+ */
 export function particleBudget(base: number): number {
-  const lowCore = (navigator.hardwareConcurrency || 8) <= 4;
-  return lowCore ? Math.round(base * 0.6) : base;
+  let budget = base;
+  if ((navigator.hardwareConcurrency || 8) <= 4) budget *= 0.6;
+  if (connectionIsSlow()) budget *= 0.5;
+  return Math.round(budget);
 }
 
 /* ------------------------------------------------------------------ */

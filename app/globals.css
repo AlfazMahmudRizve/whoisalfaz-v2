@@ -971,30 +971,31 @@ html.particle-intro:not(.particle-hero-in) [data-particle-hide] {
 }
 
 /* Belt and braces: even if the class is set, reduced motion gets
-   the plain hero with no black screen and no hidden chrome. */
+   the plain hero with no black screen and no hidden chrome —
+   unless ?particle=1 explicitly forced the intro (particle-force). */
 @media (prefers-reduced-motion: reduce) {
-  html.particle-intro .home-root {
+  html.particle-intro:not(.particle-force) .home-root {
     margin-top: 0;
   }
-  html.particle-intro .particle-track {
+  html.particle-intro:not(.particle-force) .particle-track {
     height: auto;
     margin-top: 0;
   }
-  html.particle-intro .particle-stage {
+  html.particle-intro:not(.particle-force) .particle-stage {
     position: relative;
     padding-top: 0;
   }
-  html.particle-intro .particle-bg,
-  html.particle-intro .particle-canvas,
-  .particle-section-morph {
+  html.particle-intro:not(.particle-force) .particle-bg,
+  html.particle-intro:not(.particle-force) .particle-canvas,
+  html:not(.particle-force) .particle-section-morph {
     display: none;
   }
-  html.particle-intro .particle-hero {
+  html.particle-intro:not(.particle-force) .particle-hero {
     opacity: 1;
     transform: none;
   }
-  html.particle-intro nav[data-site-nav],
-  html.particle-intro [data-particle-hide] {
+  html.particle-intro:not(.particle-force) nav[data-site-nav],
+  html.particle-intro:not(.particle-force) [data-particle-hide] {
     opacity: 1 !important;
     visibility: visible !important;
     pointer-events: auto !important;
