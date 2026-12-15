@@ -851,7 +851,7 @@ html.particle-intro .particle-hero {
 /* Wide screens: headline column leaves the right side of the hero
    card to the settled particle A. Intro only — reduced-motion and
    no-JS keep the live full-width headline. */
-@media (min-width: 1440px) {
+@media (min-width: 1024px) {
   html.particle-intro .particle-headline {
     max-width: 67%;
     font-size: 3.55rem;

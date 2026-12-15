@@ -80,7 +80,7 @@ const segment = (p: number, a: number, b: number) =>
 /** Particle colours: logo cyan on black, deep teal once the ground
  *  is light (raw logo cyan is unreadable on white). */
 const CYAN: [number, number, number] = [4, 254, 247];
-const TEAL_DARK: [number, number, number] = [13, 118, 110];
+const TEAL_DARK: [number, number, number] = [8, 145, 178];
 const BG_BLACK: [number, number, number] = [0, 0, 0];
 const BG_LIGHT: [number, number, number] = [248, 250, 252]; // slate-50
 const BG_DARK: [number, number, number] = [10, 10, 10];
@@ -231,7 +231,7 @@ export default function ParticleMorphIntro({
     let navIn: boolean | null = null;
 
     const particleCount = () =>
-      window.innerWidth < 768 ? 650 : window.innerWidth < 1440 ? 1100 : 1500;
+      window.innerWidth < 768 ? 900 : window.innerWidth < 1440 ? 1700 : 2300;
 
     const buildParticles = () => {
       const count = particleCount();
@@ -278,20 +278,20 @@ export default function ParticleMorphIntro({
         // the card at this width, the A owns the right side.
         settleX = containerLeft + containerWidth * 0.8;
         settleY = padTop + 320;
-        settleSize = Math.min(containerWidth * 0.28, 440);
+        settleSize = Math.min(containerWidth * 0.34, 540);
         settleAlpha = 1;
       } else if (vw >= 1024) {
-        // Headline runs full width here, so the A rests smaller and
-        // quieter in the upper right rather than fighting the type.
+        // Settled A stays clearly visible right-side at every width
+        // (Sheriff 16 Dec: faint watermark read as missing).
         settleX = containerLeft + containerWidth * 0.83;
         settleY = padTop + 200;
-        settleSize = Math.min(containerWidth * 0.24, 300);
-        settleAlpha = 0.22;
+        settleSize = Math.min(containerWidth * 0.30, 400);
+        settleAlpha = 0.95;
       } else {
         settleX = vw * 0.84;
         settleY = padTop + 90;
-        settleSize = Math.min(vw * 0.38, 200);
-        settleAlpha = 0.20;
+        settleSize = Math.min(vw * 0.46, 260);
+        settleAlpha = 0.9;
       }
 
       geometry = {
@@ -384,8 +384,8 @@ export default function ParticleMorphIntro({
           particle.x += (tx - particle.x) * 0.22;
           particle.y += (ty - particle.y) * 0.22;
         }
-        const alpha = lerp(0.08, 0.92, g) * globalAlpha;
-        const radius = lerp(1.1, 1.9, g) * radiusScale;
+        const alpha = lerp(0.08, 1, g) * globalAlpha;
+        const radius = lerp(1.3, 2.6, g) * radiusScale * lerp(1, 1.25, settle);
         ctx.fillStyle = `rgba(${dotRgb[0]},${dotRgb[1]},${dotRgb[2]},${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(particle.x, particle.y, radius, 0, Math.PI * 2);
