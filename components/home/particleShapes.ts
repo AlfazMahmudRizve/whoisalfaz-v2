@@ -64,10 +64,10 @@ export function isDarkTheme(): boolean {
 }
 
 /**
- * Explicit opt-in: ?particle=1 forces the intro, section morphs and
- * stacking even under prefers-reduced-motion or with a URL hash, so
- * the experience can be verified on any machine. Without it, reduced
- * motion and anchor jumps still get the plain hero immediately.
+ * ?particle=1 forces the intro past a URL hash. The intro, section
+ * morphs and stacking are otherwise the default for every visitor
+ * on the plain URL, reduced-motion preference included (Sheriff,
+ * 16 Dec); anchor jumps without the flag get the plain hero.
  */
 export function forceParticleIntro(): boolean {
   return new URLSearchParams(window.location.search).get('particle') === '1';
@@ -89,10 +89,6 @@ export function connectionIsSlow(): boolean {
   return Boolean(
     conn.saveData || /(^|-)2g$/.test(conn.effectiveType ?? ''),
   );
-}
-
-export function reducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /**
