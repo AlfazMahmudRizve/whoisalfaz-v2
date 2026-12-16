@@ -977,8 +977,17 @@ html.particle-intro .particle-canvas {
 html.particle-intro .particle-hero {
   position: relative;
   z-index: 1;
-  opacity: var(--particle-hero-opacity, 0);
-  transform: translateY(var(--particle-hero-y, 28px));
+}
+/* Fix 2 paint decoupling (Sheriff go 16 Dec): below 1024px the hero
+   paints and is tappable from the first frame while the particles
+   morph around it — gating it behind the ~3.4s sequence floored
+   mobile LCP above 2.5s. Desktop >=1024 keeps the gated reveal
+   exactly as approved; settled geometry is identical everywhere. */
+@media (min-width: 1024px) {
+  html.particle-intro .particle-hero {
+    opacity: var(--particle-hero-opacity, 0);
+    transform: translateY(var(--particle-hero-y, 28px));
+  }
 }
 
 /* Headline column leaves the right side of the hero card to the
@@ -1073,16 +1082,21 @@ html.particle-intro .particle-headline {
 }
 
 /* Chrome stays off the black opening screen and fades back in as
-   the hero settles (html.particle-hero-in, toggled by scroll). */
+   the hero settles (html.particle-hero-in, toggled by scroll).
+   Desktop only: below 1024px the hero paints instantly (fix 2),
+   so the nav and chat pill paint with it instead of arriving
+   ~3.1s later over an already-visible hero. */
 nav[data-site-nav] {
   transition: opacity 0.5s ease, visibility 0.5s ease, color 0.3s ease;
 }
 html.particle-intro [data-particle-hide] {
   transition: opacity 0.5s ease, visibility 0.5s ease;
 }
-html.particle-intro:not(.particle-hero-in) nav[data-site-nav],
-html.particle-intro:not(.particle-hero-in) [data-particle-hide] {
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
+@media (min-width: 1024px) {
+  html.particle-intro:not(.particle-hero-in) nav[data-site-nav],
+  html.particle-intro:not(.particle-hero-in) [data-particle-hide] {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
 }

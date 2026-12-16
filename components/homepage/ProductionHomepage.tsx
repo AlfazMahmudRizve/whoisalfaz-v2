@@ -300,11 +300,14 @@ export default function ProductionHomepage({ posts, categories }: Props) {
           <div className="max-w-[1536px] mx-auto">
             
             {/* Hero Island Card — inside the particle morph stage:
-                black screen -> particles form the A -> A settles
-                right of the headline as this card fades in. */}
+                particles form the A and settle beside the headline.
+                initial={false} on every hero element (fix 2): the
+                hero is visible-by-default in SSR/no-JS and paints
+                instantly below 1024px; the desktop reveal is gated
+                by .particle-hero in globals.css, not by framer. */}
             <ParticleMorphIntro isLight={isLight}>
             <m.div 
-              initial={{ opacity: 0, y: 30, scale: 0.99 }}
+              initial={false}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
               className={`particle-hero-card rounded-[2.5rem] p-8 sm:p-14 md:p-16 transition-all duration-300 relative overflow-hidden ${
@@ -316,7 +319,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
               
               {/* Top Credibility Trust Row (Clean, No Repetitive Badges) */}
               <m.div 
-                initial={{ opacity: 0, y: 15 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.15, duration: 0.5 }}
                 className="particle-trust-row flex flex-wrap items-center gap-3.5 mb-8"
@@ -341,7 +344,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
               >
                 <span className="block overflow-hidden">
                   <m.span
-                    initial={{ y: 40, opacity: 0 }}
+                    initial={false}
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
                     className="inline-block"
@@ -352,7 +355,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                 
                 <span className="block overflow-hidden">
                   <m.span
-                    initial={{ y: 40, opacity: 0 }}
+                    initial={false}
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.32 }}
                     className={`inline-block ${
@@ -367,7 +370,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
 
                 <span className="block overflow-hidden">
                   <m.span
-                    initial={{ y: 40, opacity: 0 }}
+                    initial={false}
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.44 }}
                     className="inline-block"
@@ -389,7 +392,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
 
               {/* Conversational Plain English Subtitle */}
               <m.p 
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.52, duration: 0.55 }}
                 className={`particle-subtext text-base sm:text-lg md:text-xl max-w-3xl leading-relaxed mb-10 font-normal ${
@@ -401,7 +404,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
 
               {/* Action Buttons */}
               <m.div 
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.6, duration: 0.5 }}
                 className="particle-ctas flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4 w-full sm:w-auto"
