@@ -295,7 +295,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         {/* ======================================================================= */}
         {/* SECTION 1: SOLUTION-LED HERO                                            */}
         {/* ======================================================================= */}
-        <section data-home-stack className="px-4 sm:px-8 lg:px-12 pt-8 sm:pt-12 pb-16 relative">
+        <section data-home-stack className="px-4 sm:px-8 lg:px-12 pt-8 sm:pt-12 relative">
           
           <div className="max-w-[1536px] mx-auto">
             
@@ -519,11 +519,21 @@ export default function ProductionHomepage({ posts, categories }: Props) {
 
             </m.div>
             </ParticleMorphIntro>
+          </div>
+        </section>
 
-            {/* ========================================================================= */}
-            {/* THREE CORE SOLUTIONS // FULL-WIDTH SPLIT SHOWCASE CARDS                   */}
-            {/* ========================================================================= */}
-            <div id="solutions" className="pt-6 scroll-mt-24">
+        {/* ========================================================================= */}
+        {/* THREE CORE SOLUTIONS // FULL-WIDTH SPLIT SHOWCASE CARDS                   */}
+        {/* Own stacking section (Sheriff, 16 Dec): slides over the   */}
+        {/* hero like every later section; bars glyph rests in the    */}
+        {/* bottom strip (morph completes during the long scroll).    */}
+        {/* ========================================================================= */}
+        <section data-home-stack className={`px-4 sm:px-8 lg:px-12 pt-6 pb-8 border-b relative ${
+          isLight ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-[#0a0a0a]'
+        }`}>
+          <SectionParticleMorph shape="bars" prevShape="a" className="particle-morph-solutions" />
+          <div className="max-w-[1536px] mx-auto relative z-10">
+            <div id="solutions" className="scroll-mt-24">
               
               {/* Section Header (No repetitive pill tag above heading) */}
               <m.div 
@@ -1051,11 +1061,20 @@ export default function ProductionHomepage({ posts, categories }: Props) {
               </m.div>
 
             </div>
+          </div>
+        </section>
 
-            {/* ========================================================================= */}
-            {/* SECTION 2: THE PIPELINE GAP (No badge pills)                              */}
-            {/* ========================================================================= */}
-            <div id="pipeline-gap" className={`rounded-[2.5rem] p-8 sm:p-14 md:p-16 mb-8 transition-all ${
+        {/* ========================================================================= */}
+        {/* SECTION 2: THE PIPELINE GAP (No badge pills)                              */}
+        {/* Own stacking section (Sheriff, 16 Dec), glyph morphs      */}
+        {/* bars -> bolt in the card's top-right whitespace.          */}
+        {/* ========================================================================= */}
+        <section data-home-stack className={`px-4 sm:px-8 lg:px-12 pt-8 pb-24 border-b relative ${
+          isLight ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-[#0a0a0a]'
+        }`}>
+          <SectionParticleMorph shape="bolt" prevShape="bars" className="particle-morph-pipeline" />
+          <div className="max-w-[1536px] mx-auto relative z-10">
+            <div id="pipeline-gap" className={`rounded-[2.5rem] p-8 sm:p-14 md:p-16 transition-all ${
               isLight 
                 ? 'bg-white border border-slate-200/90 shadow-sm text-slate-900' 
                 : 'bg-[#111622] border border-white/[0.08] text-white'
@@ -1222,7 +1241,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
         <section id="case-study" data-home-stack className={`py-24 px-4 sm:px-8 lg:px-12 border-b relative ${
           isLight ? 'border-slate-200 bg-white' : 'border-white/10 bg-[#07080a]'
         }`}>
-          <SectionParticleMorph shape="ring" prevShape="a" className="particle-morph-ring" />
+          <SectionParticleMorph shape="ring" prevShape="bolt" className="particle-morph-ring" />
           <div className="max-w-[1536px] mx-auto relative z-10">
             
             {/* Header (No "Verified Client Outcome" pill) */}

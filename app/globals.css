@@ -813,6 +813,14 @@ body {
    ring-check were clean and keep the default). Mobile headings run
    full width, so these four sit in the empty bottom padding strip
    (sections are py-24) instead of over the heading. */
+.particle-section-morph.particle-morph-solutions {
+  top: auto;
+  bottom: 0.25rem;
+  right: 1rem;
+  width: 56px;
+  height: 56px;
+}
+.particle-section-morph.particle-morph-pipeline,
 .particle-section-morph.particle-morph-ring,
 .particle-section-morph.particle-morph-bars,
 .particle-section-morph.particle-morph-path,
@@ -835,6 +843,26 @@ body {
   }
   /* ROI: bars right of the centred subtext, below the heading
      line and above the calculator cards. */
+  /* Solutions: bars in the empty bottom-right strip below the
+     capabilities directory, clear of the explore link row. */
+  .particle-section-morph.particle-morph-solutions {
+    top: auto;
+    bottom: 0.5rem;
+    right: 2rem;
+    width: clamp(120px, 10vw, 150px);
+    height: clamp(120px, 10vw, 150px);
+  }
+  /* Pipeline Gap: bolt inside the card's top-right whitespace,
+     right of the max-w-3xl heading block. */
+  .particle-section-morph.particle-morph-pipeline {
+    top: 4rem;
+    bottom: auto;
+    right: 2rem;
+    /* Above the opaque pipeline card, in its top-right whitespace */
+    z-index: 11;
+    width: 90px;
+    height: 90px;
+  }
   .particle-section-morph.particle-morph-bars {
     top: 9rem;
     bottom: auto;
@@ -859,6 +887,15 @@ body {
     right: 13rem;
     width: 140px;
     height: 140px;
+  }
+}
+@media (min-width: 1280px) {
+  .particle-section-morph.particle-morph-pipeline {
+    top: 5rem;
+    /* Anchor to the 1536px container, not the full-width section */
+    right: max(5rem, calc((100vw - 1536px) / 2 + 5rem));
+    width: clamp(120px, 10vw, 150px);
+    height: clamp(120px, 10vw, 150px);
   }
 }
 @media (min-width: 1024px) {
