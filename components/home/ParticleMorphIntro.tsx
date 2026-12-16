@@ -15,7 +15,12 @@
  *                the trust badges), lowered to align with the hero
  *                container, at full alpha at
  *                every width, background transitions black -> theme
- *                ground, hero copy fades/rises in, nav returns
+ *                ground; on desktop the hero copy fades/rises in
+ *                and nav returns, while below 1024px the hero and
+ *                nav are visible/tappable from the first frame and
+ *                the particles morph around them (fix 2 paint
+ *                decoupling — gating the hero floored mobile LCP
+ *                above 2.5s)
  *   p = 1        the live hero, unchanged copy, A resting beside it;
  *                the tall track collapses to the stage height so
  *                normal scrolling into the stacking sections has
@@ -393,7 +398,10 @@ export default function ParticleMorphIntro({
         `${((1 - heroT) * 28).toFixed(1)}px`,
       );
 
-      const interactive = p > 0.85;
+      // Below 1024px the hero is decoupled from the sequence
+      // (fix 2): visible and tappable from the first frame, so it
+      // is never inert. Desktop keeps the gated reveal.
+      const interactive = geometry.width < 1024 || p > 0.85;
       if (interactive !== heroInteractive) {
         heroInteractive = interactive;
         (hero as HTMLElement & { inert: boolean }).inert = !interactive;
@@ -541,7 +549,11 @@ export default function ParticleMorphIntro({
       draw(performance.now());
       start();
     };
-    const onStageClick = () => {
+    const onStageClick = (event: MouseEvent) => {
+      // A tap on a real control (the decoupled mobile CTAs) must
+      // reach that control, not skip the intro underneath it.
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('a, button, input, textarea, select')) return;
       if (!done && progress() < 0.85) skipIntro();
     };
     const onSkipKey = (event: KeyboardEvent) => {

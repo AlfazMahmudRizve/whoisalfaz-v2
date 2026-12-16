@@ -146,8 +146,10 @@ export default async function Home() {
       />
 
       {/* Particle-morph gate, runs before the homepage markup is
-          parsed so the first paint is the black opening screen, not
-          a flash of hero. The sequence is the default for every
+          parsed so the first paint is the opening stage (desktop:
+          black screen; below 1024px the hero paints instantly on
+          it, fix 2), not a flash of unstyled hero. The sequence
+          is the default for every
           visitor on the plain URL (Sheriff, 16 Dec): reduced-motion
           preference no longer gates it — accessibility is preserved
           by tap/key skip inside the intro and by anchor hashes,
