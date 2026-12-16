@@ -772,8 +772,10 @@ body {
 /* =======================================================================
    Particle-morph homepage intro (components/home/ParticleMorphIntro.tsx)
    Everything below is inert unless html.particle-intro is set by the
-   gate script in app/page.js (JS on, motion allowed, no anchor hash).
-   No JS / reduced motion / anchor jump: plain hero, immediately.
+   gate script in app/page.js (JS on, no anchor hash). The sequence
+   is the default for every visitor, reduced-motion included
+   (Sheriff, 16 Dec); tap/key skip and anchor hashes reach the plain
+   hero. No JS / anchor jump: plain hero, immediately.
    ======================================================================= */
 .particle-track {
   position: relative;
@@ -944,8 +946,8 @@ html.particle-intro .particle-hero {
 
 /* Headline column leaves the right side of the hero card to the
    settled particle A at every width, so the A never overlaps a
-   glyph on mobile. Intro only — reduced-motion and no-JS keep the
-   live full-width headline. */
+   glyph on mobile. Intro only — no-JS keeps the live full-width
+   headline. */
 html.particle-intro .particle-headline {
   max-width: 68%;
 }
@@ -968,36 +970,4 @@ html.particle-intro:not(.particle-hero-in) [data-particle-hide] {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
-}
-
-/* Belt and braces: even if the class is set, reduced motion gets
-   the plain hero with no black screen and no hidden chrome —
-   unless ?particle=1 explicitly forced the intro (particle-force). */
-@media (prefers-reduced-motion: reduce) {
-  html.particle-intro:not(.particle-force) .home-root {
-    margin-top: 0;
-  }
-  html.particle-intro:not(.particle-force) .particle-track {
-    height: auto;
-    margin-top: 0;
-  }
-  html.particle-intro:not(.particle-force) .particle-stage {
-    position: relative;
-    padding-top: 0;
-  }
-  html.particle-intro:not(.particle-force) .particle-bg,
-  html.particle-intro:not(.particle-force) .particle-canvas,
-  html:not(.particle-force) .particle-section-morph {
-    display: none;
-  }
-  html.particle-intro:not(.particle-force) .particle-hero {
-    opacity: 1;
-    transform: none;
-  }
-  html.particle-intro:not(.particle-force) nav[data-site-nav],
-  html.particle-intro:not(.particle-force) [data-particle-hide] {
-    opacity: 1 !important;
-    visibility: visible !important;
-    pointer-events: auto !important;
-  }
 }

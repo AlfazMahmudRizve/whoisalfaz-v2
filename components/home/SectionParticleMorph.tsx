@@ -10,8 +10,9 @@
  *   process stepped path -> audit ring+check -> dispatches page
  *   lines -> finale A (bookend, sampled from the logo).
  * Progress q is a pure function of scrollY over cached geometry, so
- * it reverses on scroll-up. Reduced motion / no JS: no canvas at all,
- * the section is plain. Decorative only: aria-hidden, no text.
+ * it reverses on scroll-up. Runs for every visitor, reduced-motion
+ * included (Sheriff, 16 Dec); no JS: no canvas, section is plain.
+ * Decorative only: aria-hidden, no text.
  */
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
@@ -24,11 +25,9 @@ import {
   easeInOut,
   isDarkTheme,
   lerp,
-  forceParticleIntro,
   logoTargets,
   mulberry32,
   particleBudget,
-  reducedMotion,
   sampleLogoPoints,
   shapePoints,
   type ParticleShapeName,
@@ -44,11 +43,12 @@ export default function SectionParticleMorph({
   className?: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  // No canvas in server HTML and none under reduced motion: the
-  // plain section is the fallback, identical content either way.
+  // No canvas in server HTML; on the client the glyph always runs
+  // (default for every visitor, Sheriff 16 Dec). The plain section
+  // is the no-JS fallback, identical content either way.
   const enabled = useSyncExternalStore(
     () => () => {},
-    () => forceParticleIntro() || !reducedMotion(),
+    () => true,
     () => false,
   );
 

@@ -19,11 +19,14 @@
  * inside a sticky stage, so there is no duplicated headline for SEO
  * or screen readers. The tall track + black stage only exist while
  * `html.particle-intro` is set (see globals.css): the gate script in
- * app/page.js sets it pre-paint, this component sets it on SPA
- * navigation, and neither runs under prefers-reduced-motion, with a
- * URL hash (anchor jump), or without JS — in all of those cases the
- * hero is simply there, immediately. ?particle=1 forces the intro
- * past reduced motion and the hash. Connection speed never gates
+ * app/page.js sets it pre-paint and this component sets it on SPA
+ * navigation. The sequence is the default for every visitor on the
+ * plain URL, reduced-motion preference included (Sheriff, 16 Dec);
+ * accessibility is preserved by tap/key skip (click, tap, Escape,
+ * Enter or Tab jumps straight to the settled hero) and by URL
+ * hashes, which still land on the plain hero immediately, as does
+ * no-JS. ?particle=1 forces the intro past a hash. Connection
+ * speed never gates
  * it (Chrome effectiveType is an RTT estimate that can read 2g on
  * a slow link); saveData/2G only shrinks the particle budget.
  *
@@ -52,7 +55,6 @@ import {
   logoTargets,
   mulberry32,
   particleBudget,
-  reducedMotion,
   sampleLogoPoints,
   segment,
   shapePoints,
@@ -116,13 +118,13 @@ export default function ParticleMorphIntro({
     const hero = heroRef.current;
     if (!track || !stage || !bg || !canvas || !hero) return;
 
-    // Plain hero immediately under reduced motion or an anchor
-    // jump — unless ?particle=1 explicitly forces the intro.
-    if (!forceParticleIntro() && (reducedMotion() || window.location.hash)) {
+    // Plain hero immediately on an anchor jump — unless
+    // ?particle=1 explicitly forces the intro. Reduced-motion
+    // preference does not gate the sequence (Sheriff, 16 Dec).
+    if (!forceParticleIntro() && window.location.hash) {
       document.documentElement.classList.remove(
         'particle-intro',
         'particle-hero-in',
-        'particle-force',
       );
       return;
     }
@@ -137,9 +139,6 @@ export default function ParticleMorphIntro({
     // the gate script does not re-run) activate before paint.
     window.__particleIntroStarted = true;
     document.documentElement.classList.add('particle-intro');
-    if (forceParticleIntro()) {
-      document.documentElement.classList.add('particle-force');
-    }
 
     let disposed = false;
     let raf = 0;
@@ -402,6 +401,35 @@ export default function ParticleMorphIntro({
     observer.observe(track);
 
     const onScroll = () => start();
+
+    // Accessibility skip: the sequence is scroll-scrubbed and never
+    // locks scroll, but a visitor who does not want it (including
+    // reduced-motion visitors, for whom it now runs by default)
+    // reaches the settled plain hero in one tap or keypress.
+    // Click (not pointerdown, so a scroll drag never triggers it)
+    // on the opening stage, or Escape/Enter/Tab before the hero
+    // settles, jumps to the end of the track.
+    const skipIntro = () => {
+      if (!geometry || progress() >= 0.98) return;
+      window.scrollTo({
+        top: geometry.trackDocTop + geometry.travel,
+        behavior: 'instant' as ScrollBehavior,
+      });
+      start();
+    };
+    const onStageClick = () => {
+      if (progress() < 0.85) skipIntro();
+    };
+    const onSkipKey = (event: KeyboardEvent) => {
+      if (
+        progress() < 0.98 &&
+        (event.key === 'Escape' || event.key === 'Enter' || event.key === 'Tab')
+      ) {
+        skipIntro();
+      }
+    };
+    stage.addEventListener('click', onStageClick);
+    window.addEventListener('keydown', onSkipKey);
     const onResize = () => {
       measure();
       draw(performance.now());
@@ -454,6 +482,8 @@ export default function ParticleMorphIntro({
       themeObserver.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
+      stage.removeEventListener('click', onStageClick);
+      window.removeEventListener('keydown', onSkipKey);
       (hero as HTMLElement & { inert: boolean }).inert = false;
       document.documentElement.classList.remove(
         'particle-intro',
@@ -481,9 +511,11 @@ export default function ParticleMorphIntro({
  * bottom reaches the viewport bottom (top = 100vh - height, negative
  * for tall sections) and the next section slides over it with a
  * rounded, shadowed top edge. Tall content is never trapped: a
- * section only pins after it has fully scrolled through. Runs at all
- * widths (1.5rem radius on mobile, 2.5rem from 1024px); reduced
- * motion keeps plain flow.
+ * section only pins after it has fully scrolled through. Runs at
+ * all widths (1.5rem radius below 1024px, 2.5rem from 1024px) and
+ * for every visitor, reduced-motion included (Sheriff, 16 Dec) —
+ * the old reduced-motion gate silently removed stacking entirely
+ * on the plain URL at tablet widths.
  */
 export function HomeStackingSections() {
   useEffect(() => {
@@ -491,8 +523,6 @@ export function HomeStackingSections() {
       document.querySelectorAll<HTMLElement>('[data-home-stack]'),
     );
     if (sections.length === 0) return;
-
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const clear = (el: HTMLElement) => {
       el.style.position = '';
@@ -504,13 +534,8 @@ export function HomeStackingSections() {
     };
 
     const apply = () => {
-      const on = forceParticleIntro() || !reduced.matches;
       const radius = window.innerWidth >= 1024 ? '2.5rem' : '1.5rem';
       sections.forEach((el, i) => {
-        if (!on) {
-          clear(el);
-          return;
-        }
         el.style.position = 'sticky';
         el.style.top = `${Math.min(0, window.innerHeight - el.offsetHeight)}px`;
         el.style.zIndex = String(i + 1);
@@ -528,12 +553,10 @@ export function HomeStackingSections() {
     const resizeObserver = new ResizeObserver(apply);
     sections.forEach((el) => resizeObserver.observe(el));
     window.addEventListener('resize', apply);
-    reduced.addEventListener('change', apply);
 
     return () => {
       resizeObserver.disconnect();
       window.removeEventListener('resize', apply);
-      reduced.removeEventListener('change', apply);
       sections.forEach(clear);
     };
   }, []);

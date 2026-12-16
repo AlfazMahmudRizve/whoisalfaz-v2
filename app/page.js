@@ -147,17 +147,21 @@ export default async function Home() {
 
       {/* Particle-morph gate, runs before the homepage markup is
           parsed so the first paint is the black opening screen, not
-          a flash of hero. No JS, reduced motion, or an anchor hash:
-          no class, hero is simply there. ?particle=1 forces the
-          intro past both. Connection speed never gates the intro
-          (Chrome effectiveType is an RTT estimate that can read 2g
-          on a slow link); it only shrinks the particle budget.
-          Failsafe removes the class if the intro component never
-          starts — 12s so slow hydration cannot strip it first. */}
+          a flash of hero. The sequence is the default for every
+          visitor on the plain URL (Sheriff, 16 Dec): reduced-motion
+          preference no longer gates it — accessibility is preserved
+          by tap/key skip inside the intro and by anchor hashes,
+          which still land on the plain hero immediately.
+          ?particle=1 forces the intro past a hash. Connection speed
+          never gates the intro (Chrome effectiveType is an RTT
+          estimate that can read 2g on a slow link); it only shrinks
+          the particle budget. Failsafe removes the class if the
+          intro component never starts — 12s so slow hydration
+          cannot strip it first. */}
       <script
         dangerouslySetInnerHTML={{
           __html:
-            "(function(){try{var force=new URLSearchParams(window.location.search).get('particle')==='1';if(!force&&(window.matchMedia('(prefers-reduced-motion: reduce)').matches||window.location.hash))return;document.documentElement.classList.add('particle-intro');if(force)document.documentElement.classList.add('particle-force');window.setTimeout(function(){if(!window.__particleIntroStarted)document.documentElement.classList.remove('particle-intro','particle-hero-in','particle-force');},12000);}catch(e){}})();",
+            "(function(){try{var force=new URLSearchParams(window.location.search).get('particle')==='1';if(!force&&window.location.hash)return;document.documentElement.classList.add('particle-intro');window.setTimeout(function(){if(!window.__particleIntroStarted)document.documentElement.classList.remove('particle-intro','particle-hero-in');},12000);}catch(e){}})();",
         }}
       />
 
