@@ -10,8 +10,10 @@
  *   p 0.04–0.46  particles gather into the A (sampled from /logo.png,
  *                so the shape is Sheriff's actual circuit-A mark)
  *   p 0.46–0.60  the A holds, centred, with a slow drift/breathing
- *   p 0.60–1     the A settles right of the hero headline, lowered
- *                to align with the hero container, at full alpha at
+ *   p 0.60–1     the A settles right of the hero headline (>=768px;
+ *                below 768px smaller, in the card's top-right beside
+ *                the trust badges), lowered to align with the hero
+ *                container, at full alpha at
  *                every width, background transitions black -> theme
  *                ground, hero copy fades/rises in, nav returns
  *   p = 1        the live hero, unchanged copy, A resting beside it;
@@ -232,10 +234,12 @@ export default function ParticleMorphIntro({
       const containerWidth = stage.offsetWidth;
 
       // Settled A sits beside the headline block, measured from the
-      // real headline — never hardcoded padding offsets. Headline is
-      // capped at 68% in intro mode at all widths (globals.css), so
-      // the right column is clear; size is additionally clamped so
-      // the A's left edge never crosses the headline's right edge.
+      // real headline — never hardcoded padding offsets. At >=768px
+      // the headline is capped at 68% in intro mode (globals.css),
+      // so the right column is clear; size is additionally clamped
+      // so the A's left edge never crosses the headline's right
+      // edge. Below 768px the headline is full width and the A
+      // settles in the card's top-right instead (branch below).
       const headline = hero.querySelector<HTMLElement>('.particle-headline');
       let headlineRight = containerLeft + containerWidth * 0.68;
       // Settled A sits a bit lower than the headline's optical
@@ -257,13 +261,27 @@ export default function ParticleMorphIntro({
       } else if (vw >= 1024) {
         settleX = containerLeft + containerWidth * 0.83;
         settleSize = Math.min(containerWidth * 0.3, 400);
-      } else {
+      } else if (vw >= 768) {
         settleX = vw * 0.82;
         settleSize = Math.min(vw * 0.36, 190);
+      } else {
+        // Mobile (fix 1, 16 Dec): headline runs full width, so the
+        // settled A sits smaller in the card's top-right beside the
+        // trust badges (globals.css reserves that corner), clamped
+        // fully inside the card at 360/390/711.
+        settleSize = vw < 640 ? Math.min(112, vw * 0.31) : 128;
+        settleX = containerLeft + containerWidth - 20 - settleSize / 2;
+        const trust = hero.querySelector<HTMLElement>('.particle-trust-row');
+        if (trust) {
+          const off = offsetWithinStage(trust);
+          settleY = off.y + trust.offsetHeight / 2;
+        }
       }
-      const maxBySpace =
-        2 * Math.min(settleX - (headlineRight + 12), vw - 12 - settleX);
-      if (maxBySpace > 0) settleSize = Math.min(settleSize, maxBySpace);
+      if (vw >= 768) {
+        const maxBySpace =
+          2 * Math.min(settleX - (headlineRight + 12), vw - 12 - settleX);
+        if (maxBySpace > 0) settleSize = Math.min(settleSize, maxBySpace);
+      }
 
       geometry = {
         width: vw,

@@ -307,7 +307,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
               initial={{ opacity: 0, y: 30, scale: 0.99 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className={`rounded-[2.5rem] p-8 sm:p-14 md:p-16 transition-all duration-300 relative overflow-hidden ${
+              className={`particle-hero-card rounded-[2.5rem] p-8 sm:p-14 md:p-16 transition-all duration-300 relative overflow-hidden ${
                 isLight 
                   ? 'bg-white border border-slate-200/90 shadow-[0_4px_35px_rgba(0,0,0,0.03)] text-slate-900' 
                   : 'bg-[#111622] border border-white/10 shadow-[0_4px_35px_rgba(0,0,0,0.6)] text-white'
@@ -319,7 +319,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.15, duration: 0.5 }}
-                className="flex flex-wrap items-center gap-3.5 mb-8"
+                className="particle-trust-row flex flex-wrap items-center gap-3.5 mb-8"
               >
                 <VerifiedN8nBadge variant="full" className="shadow-xs" />
                 
@@ -392,7 +392,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.52, duration: 0.55 }}
-                className={`text-base sm:text-lg md:text-xl max-w-3xl leading-relaxed mb-10 font-normal ${
+                className={`particle-subtext text-base sm:text-lg md:text-xl max-w-3xl leading-relaxed mb-10 font-normal ${
                   isLight ? 'text-slate-600' : 'text-slate-300'
                 }`}
               >
@@ -404,7 +404,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.6, duration: 0.5 }}
-                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4 w-full sm:w-auto"
+                className="particle-ctas flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4 w-full sm:w-auto"
               >
                 <m.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
                   <Link
@@ -440,7 +440,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
               {/* ======================================================================= */}
               {/* UPGRADED MARQUEE: TECH STACK & ENTERPRISE INTEGRATION ECOSYSTEM          */}
               {/* ======================================================================= */}
-              <div className={`mt-10 sm:mt-14 pt-8 border-t transition-colors ${
+              <div className={`particle-marquee mt-10 sm:mt-14 pt-8 border-t transition-colors ${
                 isLight ? 'border-slate-200/90' : 'border-white/10'
               }`}>
                 {/* Header row with live status beacon */}
@@ -1293,8 +1293,8 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                     className="object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-70" />
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs">
-                    <span className="px-3 py-1 rounded-full bg-teal-500 text-slate-950 font-bold">
+                  <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center gap-x-3 gap-y-2 justify-between text-xs">
+                    <span className="px-3 py-1 rounded-full bg-teal-500 text-slate-950 font-bold max-w-full">
                       $2,000 HARDWARE EXPENSE ELIMINATED
                     </span>
                     <span className="text-white font-semibold">0% PLATFORM COMMISSIONS</span>
@@ -2110,14 +2110,14 @@ export default function ProductionHomepage({ posts, categories }: Props) {
       </div>
 
       {/* Floating Audio Sound Effects Toggle Pill */}
-      <div data-particle-hide className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40">
+      <div data-particle-hide className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] sm:bottom-6 sm:left-6 z-40">
         <button
           onClick={() => {
             const next = !soundEnabled;
             setSoundEnabled(next);
             if (next) playSound(1080, 'sine', 0.05);
           }}
-          className={`flex items-center gap-2 p-2 sm:px-3.5 sm:py-2 rounded-full border text-xs font-mono transition-all backdrop-blur-md shadow-lg cursor-pointer ${
+          className={`flex items-center justify-center gap-2 min-w-11 min-h-11 p-2 lg:min-w-0 lg:min-h-0 sm:px-3.5 sm:py-2 rounded-full border text-xs font-mono transition-all backdrop-blur-md shadow-lg cursor-pointer ${
             soundEnabled
               ? (isLight ? 'bg-white/95 text-teal-800 border-teal-200 hover:bg-white' : 'bg-slate-900/95 text-teal-300 border-teal-500/40 hover:bg-slate-900')
               : (isLight ? 'bg-slate-100/95 text-slate-500 border-slate-300 hover:bg-slate-200' : 'bg-neutral-900/95 text-neutral-500 border-white/10 hover:bg-neutral-800')

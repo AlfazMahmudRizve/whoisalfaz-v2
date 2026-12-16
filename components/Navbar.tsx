@@ -31,10 +31,10 @@ export default function Navbar() {
 
   return (
     <nav data-site-nav className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4 transition-colors duration-300">
-      <div className="w-full max-w-6xl bg-white/80 dark:bg-[#0a0a0a]/80 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-full shadow-lg dark:shadow-2xl px-6 h-14 flex items-center justify-between relative transition-colors duration-300">
+      <div className="w-full max-w-6xl bg-white/95 lg:bg-white/80 dark:bg-[#0a0a0a]/95 lg:dark:bg-[#0a0a0a]/80 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-full shadow-lg dark:shadow-2xl px-6 h-14 flex items-center justify-between relative transition-colors duration-300">
 
         {/* Logo Area */}
-        <Link href="/" className="flex items-center gap-2 group">
+        <Link href="/" className="flex items-center gap-2 group min-h-11 lg:min-h-0">
           <Image 
             src="/logo.png" 
             alt="Logo" 
@@ -128,7 +128,7 @@ export default function Navbar() {
                 }
               }
             }}
-            className="hidden sm:inline-flex px-3.5 py-1.5 bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 text-[10px] font-bold rounded-full hover:bg-teal-500/20 transition-all uppercase tracking-wider"
+            className="hidden sm:inline-flex items-center min-h-11 px-3.5 py-1.5 bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 text-[10px] font-bold rounded-full hover:bg-teal-500/20 transition-all uppercase tracking-wider"
           >
             Free Audit
           </Link>

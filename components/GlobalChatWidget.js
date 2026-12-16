@@ -104,7 +104,7 @@ export default function GlobalChatWidget() {
             <button
                 onClick={() => isOpen ? handleClose() : setIsOpen(true)}
                 aria-label={isOpen ? "Close chat" : "Open chat"}
-                className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-12 h-12 sm:w-14 sm:h-14 bg-teal-500 rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(45,212,191,0.3)] text-black hover:bg-teal-400 hover:scale-105 active:scale-95 transition-all duration-200"
+                className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] sm:bottom-6 sm:right-6 z-50 w-12 h-12 sm:w-14 sm:h-14 bg-teal-500 rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(45,212,191,0.3)] text-black hover:bg-teal-400 hover:scale-105 active:scale-95 transition-all duration-200"
             >
                 {isOpen ? <X size={22} className="sm:w-6 sm:h-6" /> : <MessageCircle size={24} className="sm:w-7 sm:h-7" />}
             </button>

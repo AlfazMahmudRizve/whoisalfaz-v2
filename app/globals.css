@@ -994,6 +994,84 @@ html.particle-intro .particle-headline {
   }
 }
 
+/* Mobile hero geometry (Sheriff go 16 Dec, fix 1+3): below 768px
+   the headline runs full width instead of reserving a right column
+   the phone does not have; the settled A sits smaller in the card's
+   top-right, beside the trust badges (geometry in
+   ParticleMorphIntro.measure), fully inside the card. Rhythm is
+   compressed so both CTAs clear the fold and the fixed pills at
+   360x740. Desktop >=1024 untouched; text untouched. All rules scoped to
+   html.particle-intro so the plain no-JS/hash hero is unchanged.
+   NOTE: these unlayered rules intentionally beat Tailwind utility
+   classes; wrapping globals.css in @layer would silently break
+   this compression. */
+@media (max-width: 767px) {
+  html.particle-intro .particle-stage {
+    padding-top: 5.5rem;
+  }
+  html.particle-intro .particle-hero-card {
+    padding: 1.125rem;
+  }
+  html.particle-intro .particle-trust-row {
+    gap: 0.5rem;
+    margin-bottom: 0.875rem;
+  }
+  html.particle-intro .particle-trust-row > a,
+  html.particle-intro .particle-trust-row > div {
+    padding: 0.5rem 0.625rem;
+    gap: 0.5rem;
+  }
+  html.particle-intro .particle-trust-row > a div span {
+    font-size: 0.6875rem;
+    line-height: 1.3;
+  }
+  html.particle-intro .particle-trust-row > div {
+    font-size: 0.6875rem;
+    line-height: 1.35;
+  }
+  html.particle-intro .particle-trust-row {
+    /* Leave the card's top-right to the settled A */
+    max-width: calc(100% - 8.25rem);
+  }
+  html.particle-intro .particle-headline {
+    max-width: 100%;
+    font-size: 1.625rem;
+    line-height: 1.02;
+    margin-bottom: 1rem;
+  }
+  html.particle-intro .particle-subtext {
+    font-size: 1rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+  }
+  html.particle-intro .particle-ctas {
+    gap: 0.5rem;
+  }
+  html.particle-intro .particle-ctas a {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    min-height: 2.75rem;
+  }
+  html.particle-intro .particle-marquee {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+  }
+}
+@media (min-width: 640px) and (max-width: 767px) {
+  html.particle-intro .particle-hero-card {
+    padding: 2rem;
+  }
+  html.particle-intro .particle-trust-row {
+    max-width: calc(100% - 9.25rem);
+  }
+  html.particle-intro .particle-headline {
+    font-size: 2.5rem;
+  }
+  html.particle-intro .particle-subtext {
+    font-size: 1.0625rem;
+  }
+}
+
 /* Chrome stays off the black opening screen and fades back in as
    the hero settles (html.particle-hero-in, toggled by scroll). */
 nav[data-site-nav] {
