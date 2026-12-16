@@ -1,19 +1,23 @@
 'use client';
 
 /**
- * ParticleMorphIntro — scroll-scrubbed homepage opening.
+ * ParticleMorphIntro — autoplay homepage opening (Sheriff, 16 Dec:
+ * no repeated scrolling; the motion happens on its own).
  *
- * Sequence (driven purely by scroll progress through a tall track,
- * never by a timer and never locking scroll):
- *   p = 0        black, empty screen (scatter alpha 0.04)
+ * Sequence (time-driven, ~3.4s; one scroll gesture fast-forwards
+ * to the hero in ~0.65s, skip controls jump straight there):
+ *   p = 0        scattered cyan particles on black, visible at once
  *   p 0.04–0.46  particles gather into the A (sampled from /logo.png,
  *                so the shape is Sheriff's actual circuit-A mark)
  *   p 0.46–0.60  the A holds, centred, with a slow drift/breathing
- *   p 0.60–1     the A settles right of the hero headline at full
- *                alpha at every width, background transitions black
- *                -> theme ground, hero copy fades/rises in, nav
- *                returns
- *   p = 1        the live hero, unchanged copy, A resting beside it
+ *   p 0.60–1     the A settles right of the hero headline, lowered
+ *                to align with the hero container, at full alpha at
+ *                every width, background transitions black -> theme
+ *                ground, hero copy fades/rises in, nav returns
+ *   p = 1        the live hero, unchanged copy, A resting beside it;
+ *                the tall track collapses to the stage height so
+ *                normal scrolling into the stacking sections has
+ *                no dead travel
  *
  * The hero card itself is passed as children and stays in normal flow
  * inside a sticky stage, so there is no duplicated headline for SEO
@@ -148,6 +152,13 @@ export default function ParticleMorphIntro({
     let geometry: Geometry | null = null;
     let heroInteractive: boolean | null = null;
     let navIn: boolean | null = null;
+    // Autoplay state: intro runs on a clock from mount; a scroll
+    // gesture fast-forwards it; `done` collapses the tall track.
+    let introStart = 0;
+    let lastDraw = 0;
+    let done = false;
+    let ffStart = 0;
+    let ffFrom = 0;
 
     // Particle state in typed arrays; no per-frame allocation.
     let count = 0;
@@ -214,6 +225,7 @@ export default function ParticleMorphIntro({
       const vh = window.innerHeight;
       const stageHeight = stage.offsetHeight;
       track.style.setProperty('--particle-stage-h', `${stageHeight}px`);
+      if (done) track.style.height = `${stageHeight}px`;
 
       const stageRect = stage.getBoundingClientRect();
       const containerLeft = stageRect.left;
@@ -226,11 +238,15 @@ export default function ParticleMorphIntro({
       // the A's left edge never crosses the headline's right edge.
       const headline = hero.querySelector<HTMLElement>('.particle-headline');
       let headlineRight = containerLeft + containerWidth * 0.68;
-      let settleY = vh * 0.42;
+      // Settled A sits a bit lower than the headline's optical
+      // centre so it aligns with the hero container (Sheriff,
+      // 16 Dec): +48px desktop, +36px below 1024px.
+      const settleDrop = vw >= 1024 ? 48 : 36;
+      let settleY = vh * 0.42 + settleDrop;
       if (headline) {
         const off = offsetWithinStage(headline);
         headlineRight = containerLeft + off.x + headline.offsetWidth;
-        settleY = off.y + headline.offsetHeight * 0.4;
+        settleY = off.y + headline.offsetHeight * 0.4 + settleDrop;
       }
 
       let settleX: number;
@@ -274,15 +290,78 @@ export default function ParticleMorphIntro({
       if (count !== particleBudget(baseCount())) buildParticles();
     };
 
-    const progress = () =>
-      geometry
-        ? clamp01((window.scrollY - geometry.trackDocTop) / geometry.travel)
-        : 0;
+    // Autoplay timeline (ms from mount): scattered particles are
+    // visible immediately, gather into the A by ~1.7s, hold to
+    // ~2.2s, settle into the hero by ~3.4s. Deliberate, not
+    // rushed, and bounded — unlike the old scroll-scrub, the hero
+    // (and its LCP headline) always arrives.
+    const timeProgress = (now: number) => {
+      if (!introStart) return 0;
+      const t = now - introStart;
+      if (t < 200) return lerp(0, 0.04, t / 200);
+      if (t < 1700) return lerp(0.04, 0.46, (t - 200) / 1500);
+      if (t < 2200) return lerp(0.46, 0.6, (t - 1700) / 500);
+      if (t < 3400) return lerp(0.6, 1, (t - 2200) / 1200);
+      return 1;
+    };
+
+    const progress = (now: number = performance.now()) => {
+      if (done) return 1;
+      if (!geometry) return 0;
+      if (ffStart) {
+        const t = clamp01((now - ffStart) / 650);
+        return lerp(ffFrom, 1, easeInOut(t));
+      }
+      const scrollP = clamp01(
+        (window.scrollY - geometry.trackDocTop) / geometry.travel,
+      );
+      return Math.max(timeProgress(now), scrollP);
+    };
+
+    /** Intro finished: collapse the tall track to the stage so
+     *  scrolling on into the stacking sections is normal, and land
+     *  the visitor on the settled hero. */
+    const finishIntro = () => {
+      if (done || !geometry) return;
+      done = true;
+      const travel = geometry.travel;
+      const trackEnd = geometry.trackDocTop + travel;
+      track.style.height = `${geometry.stageHeight}px`;
+      // Land on the hero if the visitor is still inside the track;
+      // if they are already beyond it (scroll restoration, End
+      // key, scrollbar drag), compensate for the collapsed travel
+      // so the content they are reading does not move.
+      if (window.scrollY > Math.max(0, geometry.trackDocTop) + 4) {
+        window.scrollTo({
+          top:
+            window.scrollY <= trackEnd
+              ? Math.max(0, geometry.trackDocTop)
+              : window.scrollY - travel,
+          behavior: 'instant' as ScrollBehavior,
+        });
+      }
+      // Section glyphs cache their document position at mount;
+      // the collapse shifts every section up by the travel, so
+      // force a re-measure or every morph runs a section late.
+      window.dispatchEvent(new Event('resize'));
+      // Intro gestures are done: drop the non-passive listeners
+      // so scrolling keeps its compositor fast path.
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchmove', onTouchMove);
+    };
+
+    /** One scroll gesture takes the visitor through to the hero. */
+    const fastForward = () => {
+      if (done || ffStart) return;
+      ffFrom = progress();
+      ffStart = performance.now();
+      start();
+    };
 
     /** Draw one frame; returns max position delta for idle-stop. */
     const draw = (time: number): number => {
       if (!geometry) return 0;
-      const p = progress();
+      const p = progress(time);
       const gather = segment(p, 0.04, 0.46);
       const settle = segment(p, 0.6, 0.98);
       const bgT = segment(p, 0.66, 1);
@@ -334,22 +413,28 @@ export default function ParticleMorphIntro({
           posX[i] = tx;
           posY[i] = ty;
         } else {
-          // Slight lag behind the scrub target keeps fast scrolls
-          // fluid instead of rigid; settles in ~0.3s.
-          const dx = (tx - posX[i]) * 0.22;
-          const dy = (ty - posY[i]) * 0.22;
+          // Slight lag behind the target keeps motion fluid
+          // instead of rigid; time-based (not per-frame) so the
+          // A converges in ~0.3s of wall time at any frame rate,
+          // including throttled rAF.
+          const dt = Math.min(250, Math.max(0, time - lastDraw));
+          const k = 1 - Math.exp(-dt / 67);
+          const dx = (tx - posX[i]) * k;
+          const dy = (ty - posY[i]) * k;
           posX[i] += dx;
           posY[i] += dy;
           const d = Math.max(Math.abs(dx), Math.abs(dy));
           if (d > maxDelta) maxDelta = d;
         }
-        // Scatter alpha 0.04 (empty black screen) -> gathered and
+        // Scattered particles are visible from the first frame
+        // (alpha 0.55 on black, Sheriff 16 Dec) -> gathered and
         // settled alpha 1.0 at every width, never a watermark.
-        bucketOf[i] = alphaBucket(lerp(0.04, 1, g));
+        bucketOf[i] = alphaBucket(lerp(0.55, 1, g));
         radiusOf[i] =
-          lerp(1.1, gatheredRadius, g) * lerp(1, 1.25, settle);
+          lerp(1.35, gatheredRadius, g) * lerp(1, 1.25, settle);
       }
       placed = true;
+      lastDraw = time;
 
       ctx.clearRect(0, 0, geometry.width, geometry.stageHeight);
       for (let b = 0; b < ALPHA_BUCKETS.length; b++) {
@@ -369,12 +454,12 @@ export default function ParticleMorphIntro({
 
     const loop = (time: number) => {
       if (disposed || !running) return;
-      const p = progress();
+      const p = progress(time);
       const maxDelta = draw(time);
-      // Idle stop at either end once converged: the resting A and
-      // the empty opening cost no rAF. Mid-morph drift keeps the
-      // loop alive while the stage is on screen.
-      if ((p === 0 || p === 1) && maxDelta < 0.05) {
+      if (p >= 1) finishIntro();
+      // Idle stop once settled and converged: the resting A costs
+      // no rAF. The autoplay clock keeps the loop alive until then.
+      if (done && maxDelta < 0.05) {
         running = false;
         return;
       }
@@ -400,36 +485,69 @@ export default function ParticleMorphIntro({
     );
     observer.observe(track);
 
-    const onScroll = () => start();
+    const onScroll = () => {
+      // Scrollbar drag / keyboard scroll during the intro counts
+      // as the one scroll: fast-forward to the hero.
+      if (!done && geometry && window.scrollY > geometry.trackDocTop + 4) {
+        fastForward();
+      }
+      start();
+    };
+    // One wheel tick or touch swipe during the intro fast-forwards
+    // to the hero instead of scrolling through a tall track; the
+    // gesture is consumed only while the intro runs (max ~3.4s,
+    // ~0.65s once triggered), then scrolling is fully normal.
+    const onWheel = (event: WheelEvent) => {
+      // Exempt browser zoom (ctrl+wheel), horizontal and upward
+      // gestures: only a downward scroll fast-forwards.
+      if (done || event.ctrlKey || event.deltaY <= 0) return;
+      event.preventDefault();
+      fastForward();
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      if (done || event.touches.length > 1) return;
+      event.preventDefault();
+      fastForward();
+    };
 
-    // Accessibility skip: the sequence is scroll-scrubbed and never
-    // locks scroll, but a visitor who does not want it (including
-    // reduced-motion visitors, for whom it now runs by default)
-    // reaches the settled plain hero in one tap or keypress.
+    // Accessibility skip: a visitor who does not want the intro
+    // (including reduced-motion visitors, for whom it runs by
+    // default) reaches the settled hero in one tap or keypress.
     // Click (not pointerdown, so a scroll drag never triggers it)
     // on the opening stage, or Escape/Enter/Tab before the hero
-    // settles, jumps to the end of the track.
+    // settles, finishes the intro instantly.
     const skipIntro = () => {
-      if (!geometry || progress() >= 0.98) return;
-      window.scrollTo({
-        top: geometry.trackDocTop + geometry.travel,
-        behavior: 'instant' as ScrollBehavior,
-      });
+      if (!geometry || done) return;
+      ffStart = 0;
+      finishIntro();
+      draw(performance.now());
       start();
     };
     const onStageClick = () => {
-      if (progress() < 0.85) skipIntro();
+      if (!done && progress() < 0.85) skipIntro();
     };
     const onSkipKey = (event: KeyboardEvent) => {
-      if (
-        progress() < 0.98 &&
-        (event.key === 'Escape' || event.key === 'Enter' || event.key === 'Tab')
-      ) {
+      if (done) return;
+      // Never hijack activation keys on a focused link/button.
+      const target = event.target as HTMLElement | null;
+      const interactive = !!target?.closest('a, button, input, textarea, select');
+      if (event.key === 'Escape' || event.key === 'Tab') {
         skipIntro();
+      } else if (event.key === 'Enter' && !interactive) {
+        skipIntro();
+      } else if (!interactive && (
+        event.key === 'ArrowDown' ||
+        event.key === 'PageDown' ||
+        event.key === ' ')
+      ) {
+        event.preventDefault();
+        fastForward();
       }
     };
     stage.addEventListener('click', onStageClick);
     window.addEventListener('keydown', onSkipKey);
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
     const onResize = () => {
       measure();
       draw(performance.now());
@@ -457,7 +575,23 @@ export default function ParticleMorphIntro({
 
     buildParticles();
     measure();
-    draw(performance.now());
+    introStart = performance.now();
+    draw(introStart);
+    start();
+    // Watchdog: if rAF is throttled (background tab, headless),
+    // the autoplay clock still advances and particles still
+    // converge; the hero always arrives on schedule.
+    const watchdog = window.setInterval(() => {
+      if (disposed) return;
+      const now = performance.now();
+      if (!done) {
+        const maxDelta = draw(now);
+        if (progress(now) >= 1) finishIntro();
+        if (done && maxDelta < 0.05) window.clearInterval(watchdog);
+      } else {
+        window.clearInterval(watchdog);
+      }
+    }, 100);
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
         if (disposed) return;
@@ -476,6 +610,7 @@ export default function ParticleMorphIntro({
 
     return () => {
       disposed = true;
+      window.clearInterval(watchdog);
       stop();
       observer.disconnect();
       stageObserver.disconnect();
@@ -484,6 +619,9 @@ export default function ParticleMorphIntro({
       window.removeEventListener('resize', onResize);
       stage.removeEventListener('click', onStageClick);
       window.removeEventListener('keydown', onSkipKey);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchmove', onTouchMove);
+      track.style.height = '';
       (hero as HTMLElement & { inert: boolean }).inert = false;
       document.documentElement.classList.remove(
         'particle-intro',
