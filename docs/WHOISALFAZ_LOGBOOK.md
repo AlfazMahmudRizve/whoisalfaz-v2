@@ -123,3 +123,5 @@
 - 2026-12-15 RevOps claim fixes in Sanity (HubSpot/Apollo/Brevo prices, n8n source-available, duplicate parenthetical removed; QA PASS, reviewer APPROVE). Rebuild trigger.
 
 - 2026-12-16 ManyChat guide consistency fixes in Sanity (pick lists/table/verdict/FAQ reconciled, dated prices; QA PASS). Rebuild trigger.
+
+- 2026-12-17 ManyChat guide merged answer block in Sanity (Direct Answer + Short answer merged into one; QA PASS). Rebuild trigger.
