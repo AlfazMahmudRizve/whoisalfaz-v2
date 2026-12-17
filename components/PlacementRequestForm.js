@@ -9,7 +9,7 @@ export default function PlacementRequestForm() {
         name: '',
         email: '',
         companyUrl: '',
-        placementType: 'Sponsored Technical Guide & Blueprint ($450-$650)',
+        placementType: 'Partner Slot — Sponsored Guide Listing, Test-Gated ($280 flat)',
         budget: '',
         message: ''
     });
@@ -53,7 +53,7 @@ export default function PlacementRequestForm() {
                 </div>
                 <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-3 uppercase tracking-tight">Request Received</h3>
                 <p className="text-slate-600 dark:text-slate-400 max-w-md mx-auto mb-8">
-                    I review all placement requests within 24 hours. If your site and niche qualify, I&apos;ll reply with available inventory and turnaround.
+                    I review placement requests and reply with next steps, including the product access and walkthrough needed for the hands-on test.
                 </p>
                 <button onClick={() => setStatus('idle')} className="px-6 py-3 rounded-xl bg-white dark:bg-white/5 text-teal-700 dark:text-teal-400 font-bold hover:bg-slate-100 dark:hover:bg-white/10 transition-colors uppercase tracking-tight text-sm">
                     Submit Another
@@ -68,7 +68,7 @@ export default function PlacementRequestForm() {
 
             <div className="flex items-center gap-3 mb-2">
                 <ShieldCheck size={20} className="text-teal-700 dark:text-teal-400" />
-                <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Vetted Submissions Only</span>
+                <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Test-Gated Placements</span>
             </div>
             <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-8 uppercase tracking-tight">Submit a Placement Request</h3>
 
@@ -94,12 +94,8 @@ export default function PlacementRequestForm() {
                         <div className="relative">
                             <select required className={`${inputClass} appearance-none font-medium [&>option]:bg-white dark:[&>option]:bg-[#1e293b] [&>option]:text-slate-900 dark:[&>option]:text-white`} value={formData.budget} onChange={(e) => setFormData({ ...formData, budget: e.target.value })}>
                                 <option value="" disabled>Select your budget</option>
-                                <option value="$100-$180 (Link Placement)">$100-$180 (Link Placement)</option>
-                                <option value="$250-$350 (Comparison Feature)">$250-$350 (Comparison Feature)</option>
-                                <option value="$450-$650 (Sponsored Guide & Blueprint)">$450-$650 (Sponsored Guide & Blueprint)</option>
-                                <option value="$950-$1,400 (360° Multichannel Bundle)">$950-$1,400 (360° Multichannel Bundle)</option>
-                                <option value="Hybrid (Base Fee + Performance CPA)">Hybrid (Base Fee + Performance CPA)</option>
-                                <option value="$1,500+ (Custom Enterprise Integration)">$1,500+ (Custom Enterprise Integration)</option>
+                                <option value="$280 flat (flat-fee package)">$280 flat (flat-fee package)</option>
+                                <option value="Other — to discuss">Other — to discuss</option>
                             </select>
                             <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-600 dark:text-slate-400">
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -112,12 +108,8 @@ export default function PlacementRequestForm() {
                     <label className={labelClass}>Placement Type</label>
                     <div className="relative">
                         <select className={`${inputClass} appearance-none font-medium [&>option]:bg-white dark:[&>option]:bg-[#1e293b] [&>option]:text-slate-900 dark:[&>option]:text-white`} value={formData.placementType} onChange={(e) => setFormData({ ...formData, placementType: e.target.value })}>
-                            <option value="Sponsored Technical Guide & Blueprint ($450-$650)">Sponsored Technical Guide & Blueprint ($450-$650)</option>
-                            <option value="Contextual Link Placement ($100-$180)">Contextual Link Placement ($100-$180)</option>
-                            <option value="SaaS Comparison & Alternatives Feature ($250-$350)">SaaS Comparison & Alternatives Feature ($250-$350)</option>
-                            <option value="360° Multichannel Launch Bundle ($950-$1,400)">360° Multichannel Launch Bundle ($950-$1,400)</option>
-                            <option value="Hybrid Partnership (Base Fee + CPA / Rev-Share)">Hybrid Partnership (Base Fee + CPA / Rev-Share)</option>
-                            <option value="Custom Technical Partnership">Custom Technical Partnership</option>
+                            <option value="Partner Slot — Sponsored Guide Listing, Test-Gated ($280 flat)">Partner Slot — Sponsored Guide Listing, Test-Gated ($280 flat)</option>
+                            <option value="Other — to discuss">Other — to discuss</option>
                         </select>
                         <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-600 dark:text-slate-400">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -127,7 +119,7 @@ export default function PlacementRequestForm() {
 
                 <div className="space-y-2">
                     <label className={labelClass}>Additional Details</label>
-                    <textarea rows={4} placeholder="Describe your product, target keywords, and any specific content you'd like the link placed in..." className={`${inputClass} resize-none`} value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })}></textarea>
+                    <textarea rows={4} placeholder="Describe your product and what you would like tested..." className={`${inputClass} resize-none`} value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })}></textarea>
                 </div>
 
                 {status === 'error' && (
