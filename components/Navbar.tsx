@@ -21,6 +21,36 @@ export default function Navbar() {
     return () => clearTimeout(timer);
   }, []);
 
+  // Escape closes whichever overlay is open
+  useEffect(() => {
+    if (!isOpen && !isSearchOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+        setIsSearchOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, isSearchOpen]);
+
+  // Body scroll-lock while the mobile menu is open; the panel is lg:hidden,
+  // so close it if the viewport grows to desktop while open
+  useEffect(() => {
+    if (!isOpen) return;
+    const lg = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setIsOpen(false);
+    };
+    lg.addEventListener('change', onChange);
+    const prevOverflow = document.body.style.overflow;
+    if (!lg.matches) document.body.style.overflow = 'hidden';
+    return () => {
+      lg.removeEventListener('change', onChange);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
   const navLinks = [
     { name: 'Services', href: '/services/' },
     { name: 'Case Studies', href: '/case-studies/' },
@@ -31,7 +61,7 @@ export default function Navbar() {
 
   return (
     <nav data-site-nav className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4 transition-colors duration-300">
-      <div className="w-full max-w-6xl bg-white/95 lg:bg-white/80 dark:bg-[#0a0a0a]/95 lg:dark:bg-[#0a0a0a]/80 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-full shadow-lg dark:shadow-2xl px-6 h-14 flex items-center justify-between relative transition-colors duration-300">
+      <div className="w-full max-w-6xl bg-white/95 lg:bg-white/80 dark:bg-[#0a0a0a]/95 lg:dark:bg-[#0a0a0a]/80 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-full shadow-lg dark:shadow-2xl px-6 h-14 flex items-center justify-between relative z-50 transition-colors duration-300">
 
         {/* Logo Area */}
         <Link href="/" className="flex items-center gap-2 group min-h-11 lg:min-h-0">
@@ -75,6 +105,8 @@ export default function Navbar() {
             onClick={() => setIsSearchOpen(!isSearchOpen)}
             className={`hover:text-teal-600 dark:hover:text-white transition-colors duration-200 ${isSearchOpen ? 'text-teal-600 dark:text-white' : ''}`}
             aria-label="Toggle Search"
+            aria-expanded={isSearchOpen}
+            aria-controls="desktop-search-panel"
           >
             <Search size={18} />
           </button>
@@ -143,6 +175,8 @@ export default function Navbar() {
             className="p-2.5 rounded-full hover:bg-slate-200 dark:hover:bg-white/10 transition-colors text-slate-700 dark:text-slate-300 w-11 h-11 flex items-center justify-center cursor-pointer" 
             onClick={() => setIsOpen(!isOpen)} 
             aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isOpen}
+            aria-controls="mobile-nav-menu"
           >
             {isOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -157,7 +191,8 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="absolute top-20 w-full max-w-md px-4 hidden md:block"
+            id="desktop-search-panel"
+            className="absolute top-16 w-full max-w-md px-4 hidden md:block"
           >
             <div className="bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/10 rounded-xl p-2 shadow-2xl flex items-center gap-2">
               <Search size={16} className="text-slate-500 ml-2" />
@@ -197,7 +232,7 @@ export default function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-slate-900/60 dark:bg-black/60 backdrop-blur-sm z-40"
+              className="fixed inset-0 bg-slate-900/60 dark:bg-black/60 backdrop-blur-sm z-40 lg:hidden"
               onClick={() => setIsOpen(false)}
             />
 
@@ -206,7 +241,8 @@ export default function Navbar() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -20, scale: 0.95 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="absolute top-20 left-4 right-4 sm:left-auto sm:right-6 w-[calc(100%-2rem)] sm:w-84 max-w-sm bg-white/95 dark:bg-[#0c0d12]/95 backdrop-blur-2xl border border-slate-200 dark:border-white/10 rounded-2xl p-3 space-y-1.5 shadow-2xl z-50"
+              id="mobile-nav-menu"
+              className="absolute top-16 left-4 right-4 sm:left-auto w-[calc(100%-2rem)] sm:w-84 max-w-sm max-h-[calc(100dvh-7rem)] overflow-y-auto lg:hidden bg-white/95 dark:bg-[#0c0d12]/95 backdrop-blur-2xl border border-slate-200 dark:border-white/10 rounded-2xl p-3 space-y-1.5 shadow-2xl z-50"
             >
               {/* Mobile Search Input */}
               <div className="px-2 pt-2 mb-2">
