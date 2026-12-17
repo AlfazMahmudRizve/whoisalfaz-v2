@@ -121,3 +121,5 @@
 * **Still owed after this push:** live verification (curl 200, title + CTA present), publish logged in `~/workspace/directory-logbooks/whoisalfaz.md`. Distribution follows after live verification. Tonight's 18:00 round stays the n8n CVE piece — this case study does not take that slot.
 
 - 2026-12-15 RevOps claim fixes in Sanity (HubSpot/Apollo/Brevo prices, n8n source-available, duplicate parenthetical removed; QA PASS, reviewer APPROVE). Rebuild trigger.
+
+- 2026-12-16 ManyChat guide consistency fixes in Sanity (pick lists/table/verdict/FAQ reconciled, dated prices; QA PASS). Rebuild trigger.
