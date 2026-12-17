@@ -6,6 +6,7 @@ import AuditBar from './AuditBar';
 import CategoryBars from './CategoryBars';
 import EmailCapture from './EmailCapture';
 import FixList from './FixList';
+import { rankedFixes } from './presentation';
 import ShareActions from './ShareActions';
 import VerdictPanel from './VerdictPanel';
 import {
@@ -286,6 +287,18 @@ export default function AuditTool({
                     resultId={done.resultId}
                   />
                 </div>
+                <p className="border-t border-[var(--audit-border)] pt-6 text-sm leading-relaxed text-[var(--audit-muted)]">
+                  {done.result.grade === 'A' ||
+                  rankedFixes(done.result.findings).length === 0
+                    ? 'No diagnostic is needed on this result. If a later change raises questions, '
+                    : 'Want a second pair of eyes before you start? '}
+                  Alfaz offers a 45-minute diagnostic call for $99, credited
+                  in full toward the $1,500 n8n Revenue System or toward
+                  audit fixes quoted in writing before work starts, if you
+                  start within 60 days of the call. The fix list above is
+                  complete either way. To ask about the call, request the
+                  fix-plan email above, then reply to that email.
+                </p>
                 {done.result.methodology ? (
                   <p className="text-xs leading-relaxed text-[var(--audit-muted)]">
                     Method: {done.result.methodology}

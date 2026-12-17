@@ -113,7 +113,7 @@ const auditJsonLd = {
                     "name": "How often should I audit my website?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "After a major deployment or design change, and about once a month otherwise. Shared results carry the date they were checked, and results older than 90 days are flagged as stale."
+                        "text": "After a major deployment or design change, and about once a month otherwise. New shared result links carry the date they were checked and work for 30 days from the run, then expire; the step-by-step plan emailed to you stays in your inbox. Re-run the audit for a current score."
                     }
                 }
             ]

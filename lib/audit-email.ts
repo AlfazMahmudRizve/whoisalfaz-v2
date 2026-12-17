@@ -12,6 +12,7 @@ import {
   sendBrevoEmail,
   sendBrevoTemplateEmail,
 } from './brevo';
+import { SHARE_TTL_DAYS } from './audit-share';
 import { mentionOnlyFindings, rankedFixes } from './audit/ranked-fixes';
 import type { AuditResult, Finding } from './audit/types';
 
@@ -210,6 +211,18 @@ export function buildAuditEmailParams(result: AuditResult, resultUrl?: string) {
   ].join(' · ');
   const totalMinutes = fixes.reduce((sum, f) => sum + num(f.fix?.effortMinutes), 0);
   const closingStep = fixes.length + 1;
+  // Retention + $99 diagnostic (Variant B soft mention) ride the
+  // existing closing param so no Brevo template edit is needed for
+  // them. Approved terms only: no booking/payment CTA, provider,
+  // unapproved-terms claims until those terms are signed off.
+  const retentionLine = safeUrl
+    ? ` Keep this email${fixes.length ? ': the full step list above stays here' : ''}. The result link expires ${SHARE_TTL_DAYS} days after the run; after that, re-run the audit for a current score.`
+    : '';
+  const diagnosticLine =
+    (grade === 'A' || !fixes.length
+      ? ' No diagnostic is needed on this result; if a later change raises questions, Alfaz offers'
+      : ' If you want a second pair of eyes before you start, Alfaz offers') +
+    ' a 45-minute diagnostic call for $99, credited in full toward the $1,500 n8n Revenue System or toward audit fixes quoted in writing before work starts, if you start within 60 days of the call. Reply to this email if that would help.';
 
   return {
     headline: `Grade ${grade} (${score}/100) for ${host}`,
@@ -270,9 +283,12 @@ export function buildAuditEmailParams(result: AuditResult, resultUrl?: string) {
     closing_reply: fixes.length
       ? 'That is the full fix list from this run — nothing held back. If you would rather have it done in code and checked again afterwards, that is the service Alfaz offers: technical SEO and AI readiness fixes, worked through step by step. Reply to this email, or see '
       : 'No fixes flagged in the checks that ran. If you want a second look after your next change, or help with technical SEO and AI readiness work, reply to this email, or see ',
-    closing_reply_after_link: fixes.length
-      ? ' for what that covers. No pressure either way — the steps above are yours to use.'
-      : ' for what Alfaz offers.',
+    closing_reply_after_link:
+      (fixes.length
+        ? ' for what that covers. No pressure either way — the steps above are yours to use.'
+        : ' for what Alfaz offers.') +
+      retentionLine +
+      diagnosticLine,
     methodology: result.methodology,
     checked_date: String(result.checkedAt).slice(0, 10),
   };

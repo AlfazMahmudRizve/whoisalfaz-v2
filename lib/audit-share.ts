@@ -2,7 +2,7 @@
  * lib/audit-share.ts — shareable audit results.
  *
  * v2 (current): results are stored server-side only. POST /api/audit
- * stores the run and returns a short random resultId (180-day TTL, no
+ * stores the run and returns a short random resultId (30-day TTL, no
  * PII); share/email routes reference that id and nothing else — a
  * client-supplied result object is never accepted, so nobody can mint a
  * stored result with invented scores. There is deliberately NO
@@ -27,7 +27,10 @@ import {
   type Severity,
 } from './audit/types';
 
-export const SHARE_TTL_SECONDS = 180 * 24 * 60 * 60;
+/** Stored-result retention: new runs expire after this many days. Results
+ * stored before a retention change keep the TTL set at write time. */
+export const SHARE_TTL_DAYS = 30;
+export const SHARE_TTL_SECONDS = SHARE_TTL_DAYS * 24 * 60 * 60;
 
 /** Stored ids are 9 random bytes, base64url — exactly 12 chars. */
 export const RESULT_ID_PATTERN = /^[A-Za-z0-9_-]{12}$/;

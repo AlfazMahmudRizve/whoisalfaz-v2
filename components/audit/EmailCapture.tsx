@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Check } from 'lucide-react';
+import { SHARE_TTL_DAYS } from '@/lib/audit-share';
 import { trackAudit } from './track';
 import type { AuditResult } from './types';
 
@@ -87,8 +88,10 @@ export default function EmailCapture({
       <p className="flex items-center gap-2 text-sm font-medium text-[var(--audit-text)]" role="status">
         <Check size={16} className="text-[var(--audit-good)]" aria-hidden />
         Requested for {email.trim()} — check your inbox for your grade,
-        result link and step-by-step fix plan. Reply to that email if you
-        want a hand with any of it.
+        result link and step-by-step fix plan. The result link expires{' '}
+        {SHARE_TTL_DAYS} days after the run; the step-by-step plan stays in
+        the email, so keep it. Reply to that email if you want a hand with
+        any of it.
       </p>
     );
   }
@@ -127,7 +130,9 @@ export default function EmailCapture({
       ) : null}
       <p className="mt-2 text-xs text-[var(--audit-muted)]">
         We will email your grade, result link and step-by-step fix plan.
-        Requesting it also adds this address to the whoisalfaz.me list,
+        The result link expires {SHARE_TTL_DAYS} days after the run — the
+        step-by-step plan stays in the email, so keep it. Requesting it
+        also adds this address to the whoisalfaz.me list,
         unless it was unsubscribed before. Unsubscribe anytime.
       </p>
     </form>

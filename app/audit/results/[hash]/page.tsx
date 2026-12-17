@@ -4,7 +4,11 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, ArrowRight, Check, Copy } from 'lucide-react';
-import { decodeAuditResult, type ShareableResult } from '@/lib/audit-share';
+import {
+  decodeAuditResult,
+  SHARE_TTL_DAYS,
+  type ShareableResult,
+} from '@/lib/audit-share';
 import CategoryBars from '@/components/audit/CategoryBars';
 import FixList from '@/components/audit/FixList';
 import VerdictPanel from '@/components/audit/VerdictPanel';
@@ -221,6 +225,13 @@ export default function SharedResultsPage() {
               <p className="text-sm text-[var(--audit-muted)]">{badgeLine3}</p>
             </div>
           )}
+          {!legacy ? (
+            <p className="mt-3 text-xs leading-relaxed text-[var(--audit-muted)]">
+              New result links work for {SHARE_TTL_DAYS} days from the run,
+              then expire — this badge links to this result, so re-run the
+              audit and swap in a fresh badge before then.
+            </p>
+          ) : null}
           <div className="mt-4 flex flex-wrap gap-3">
             {!legacy ? (
               <button

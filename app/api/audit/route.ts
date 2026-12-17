@@ -11,7 +11,7 @@
  *
  * Email: the frontend captures email AFTER results via POST /api/audit/email.
  * An email passed here is still honoured (sent after the response) for
- * older callers. resultId is the stored-result id (180-day TTL, no PII)
+ * older callers. resultId is the stored-result id (30-day TTL, no PII)
  * when Redis is available; sharing also works via POST /api/audit/share.
  */
 import { after, NextResponse } from 'next/server';

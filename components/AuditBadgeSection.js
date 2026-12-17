@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Check, Copy } from 'lucide-react';
+import { SHARE_TTL_DAYS } from '@/lib/audit-share';
 import { badgeLines, badgeSnippetHtml } from './audit/presentation';
 import { recallLatestSnapshot } from './audit/share';
 import { trackAudit } from './audit/track';
@@ -79,6 +80,13 @@ export default function AuditBadgeSection({ result: resultProp, resultId: result
               ? 'This snippet carries the score, grade and date from the audit above. Sharing is temporarily unavailable for this run, so it links to the audit tool instead of the stored result.'
               : 'Run the audit above and this snippet fills in with your score, grade and the date it was checked. Until then it claims no score.'}
         </p>
+        {result && resultId ? (
+          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[var(--audit-muted)]">
+            New result links work for {SHARE_TTL_DAYS} days from the run,
+            then expire — this badge links to that result, so re-run the
+            audit and swap in a fresh badge before then.
+          </p>
+        ) : null}
 
         <div className="mt-8 grid gap-8 @lg:grid-cols-2">
           <div>

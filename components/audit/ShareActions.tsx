@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
+import { SHARE_TTL_DAYS } from '@/lib/audit-share';
 import { badgeLines, badgeSnippetHtml, hostOf } from './presentation';
 import { requestShare, type ShareTarget } from './share';
 import { trackAudit } from './track';
@@ -143,6 +144,13 @@ export default function ShareActions({
           Get dated badge
         </button>
       </div>
+
+      <p className="mt-2 text-xs text-[var(--audit-muted)]">
+        This result link works for {SHARE_TTL_DAYS} days from the run, then
+        expires. Re-run the audit any time for a current score. The dated
+        badge links to this result, so it stops resolving after{' '}
+        {SHARE_TTL_DAYS} days too.
+      </p>
 
       {error ? (
         <p className="mt-2 text-sm text-[var(--audit-bad)]" role="alert">{error}</p>

@@ -118,7 +118,7 @@ const faqs = [
   },
   {
     q: 'How often should I audit my website?',
-    a: 'After a major deployment or design change, and about once a month otherwise. Certificates, headers and robots rules change without you noticing. Shared results carry the date they were checked, and results older than 90 days are flagged as stale.',
+    a: 'After a major deployment or design change, and about once a month otherwise. Certificates, headers and robots rules change without you noticing. New shared result links carry the date they were checked and work for 30 days from the run, then expire; the step-by-step plan emailed to you stays in your inbox. Re-run the audit for a current score.',
     link: { text: 'Automate your monitoring with custom workflows', href: '/services/n8n-automation/' },
   },
   {
