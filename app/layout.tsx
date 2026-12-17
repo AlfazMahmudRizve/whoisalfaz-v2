@@ -1,6 +1,5 @@
 import "./globals.css";
 import Script from 'next/script';
-import { inter, mono, urbanist } from "@/app/fonts";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 
@@ -124,7 +123,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   ];
 
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable} ${urbanist.variable}`} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@100..800&family=Urbanist:wght@500;600;700&display=swap" rel="stylesheet" />
+      </head>
       <body
         className="bg-[var(--background)] text-[var(--foreground)] min-h-screen flex flex-col transition-colors duration-300"
         suppressHydrationWarning

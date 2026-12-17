@@ -32,7 +32,7 @@
   --audit-radius: 0.75rem;
   --font-inter: "Inter", sans-serif;
   --font-jetbrains-mono: "JetBrains Mono", monospace;
-  --font-urbanist: var(--font-urbanist), "Urbanist", sans-serif;
+  --font-urbanist: "Urbanist", sans-serif;
 }
 
 .dark {
