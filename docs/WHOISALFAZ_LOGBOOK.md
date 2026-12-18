@@ -125,3 +125,5 @@
 - 2026-12-16 ManyChat guide consistency fixes in Sanity (pick lists/table/verdict/FAQ reconciled, dated prices; QA PASS). Rebuild trigger.
 
 - 2026-12-17 ManyChat guide merged answer block in Sanity (Direct Answer + Short answer merged into one; QA PASS). Rebuild trigger.
+
+- 2026-12-18: Qdrant post key-like example scrubbed in Sanity to placeholders; rebuild trigger.
