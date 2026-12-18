@@ -127,3 +127,5 @@
 - 2026-12-17 ManyChat guide merged answer block in Sanity (Direct Answer + Short answer merged into one; QA PASS). Rebuild trigger.
 
 - 2026-12-18: Qdrant post key-like example scrubbed in Sanity to placeholders; rebuild trigger.
+
+- 2026-12-18: ManyChat guide count corrected to 14 ranked tools in Sanity; rebuild trigger.
