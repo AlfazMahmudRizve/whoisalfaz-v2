@@ -34,16 +34,19 @@ export const FAQ_SCHEMA_SLUG_ALLOWLIST = new Set([
   'manychat-alternatives-2026-top-tools-by-use-case',
 ]);
 
-// Prepared for a future ItemList node — NOT shipped in the graph.
-// Count unresolved: guide states 13 ranked tools; table also carries a
-// ManyChat baseline row and a Kadenzo row (14 non-baseline rows).
-// Array below is the 13 ranked tools in table order, excluding baseline
-// and Kadenzo. Ship ItemList only after the count/label is resolved.
-export const MANYCHAT_RANKED_TOOLS_PREPARED = [
+// ItemList for the ManyChat alternatives guide: 14 ranked tools in table
+// order (Sheriff go 18 Dec 2026, Kadenzo 14th). Excludes the ManyChat
+// baseline and not-ranked rows (InstantDM, Meta Business Suite, HubSpot
+// Chatflows, YourGPT, Intercom Fin, Chatbase, n8n). Names/positions only.
+export const MANYCHAT_RANKED_TOOLS = [
   'Chatfuel', 'SendPulse', 'ReplyKaro', 'Uchat', 'respond.io', 'ChatbotX',
   'Inrō', 'Reachlee', 'CreatorFlow', 'LinkDM', 'Tidio', 'Botpress',
-  'GoHighLevel',
+  'GoHighLevel', 'Kadenzo',
 ] as const;
+
+export const ITEMLIST_SCHEMA_SLUG_ALLOWLIST = new Set([
+  'manychat-alternatives-2026-top-tools-by-use-case',
+]);
 
 export interface SchemaNode {
   '@type': string | string[];
@@ -574,6 +577,21 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
     };
 
     graph.push(faqNode);
+  }
+
+  // 8. ItemList node only for allowlisted guide slug.
+  if (ITEMLIST_SCHEMA_SLUG_ALLOWLIST.has(slug)) {
+    graph.push({
+      '@type': 'ItemList',
+      '@id': `${cleanCanonical}#itemlist`,
+      isPartOf: { '@id': `${cleanCanonical}#webpage` },
+      numberOfItems: MANYCHAT_RANKED_TOOLS.length,
+      itemListElement: MANYCHAT_RANKED_TOOLS.map((name, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name,
+      })),
+    });
   }
 
   return {
