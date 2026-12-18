@@ -391,7 +391,7 @@ export default async function ServiceDetailPage({ params }) {
                                             <article className="flex gap-4 md:gap-6 items-start p-5 bg-slate-50 dark:bg-white/5 rounded-2xl border border-slate-100 dark:border-white/5 hover:border-slate-300 dark:hover:border-white/20 transition-all">
                                                 <div className="relative w-16 h-16 md:w-20 md:h-20 shrink-0 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
                                                     {cs.image ? (
-                                                        <Image src={cs.image} alt={cs.title} fill className="object-cover" />
+                                                        <Image src={cs.image} alt={cs.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
                                                     ) : (
                                                         <div className="absolute inset-0 flex items-center justify-center text-slate-400">
                                                             <span className="text-[10px] font-black uppercase">CS</span>

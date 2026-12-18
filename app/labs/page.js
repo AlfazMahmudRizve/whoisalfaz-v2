@@ -108,7 +108,7 @@ export default function ToolsPage() {
                         {/* Icon or Image */}
                         <div className={`w-16 h-16 rounded-2xl ${tool.bg} ${tool.border} border-2 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-500 overflow-hidden relative shadow-sm`}>
                             {tool.image ? (
-                                <Image src={tool.image} alt={tool.title} fill className="object-contain p-2" />
+                                <Image src={tool.image} alt={tool.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-contain p-2" />
                             ) : (
                                 <tool.icon size={30} className={tool.color} />
                             )}

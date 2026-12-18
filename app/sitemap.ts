@@ -11,6 +11,7 @@ export const revalidate = 86400; // 24 hours — sitemap only needs daily regene
 interface SanityPost {
     slug: { current: string };
     date: string;
+    modified?: string;
 }
 
 // 5 High-Impact Diamond Posts for Maximum Search Authority & Crawl Prioritization
@@ -130,7 +131,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         const isDiamond = DIAMOND_POST_SLUGS.has(slug);
         blogRoutes.push({
             url,
-            lastModified: new Date(post.date || new Date().toISOString()),
+            lastModified: new Date(post.modified || post.date || new Date().toISOString()),
             changeFrequency: 'weekly' as const,
             priority: isDiamond ? 1.0 : 0.7,
         });

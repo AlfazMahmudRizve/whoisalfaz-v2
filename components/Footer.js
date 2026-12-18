@@ -10,7 +10,7 @@ export default function Footer() {
 
                     {/* Brand Column */}
                     <div className="col-span-2 md:col-span-3 lg:col-span-2 space-y-4">
-                        <Link href="/" className="inline-flex items-center gap-1.5 group">
+                        <Link href="/" className="inline-flex items-center gap-1.5 group" prefetch={false}>
                             <span className="font-urbanist font-black tracking-tight text-xl">
                                 <span className="text-teal-700 dark:text-teal-400">whois</span>
                                 <span className="text-purple-600 dark:text-purple-400">alfaz</span>
@@ -28,7 +28,7 @@ export default function Footer() {
                         </p>
 
                         <div className="pt-1">
-                            <Link 
+                            <Link prefetch={false}
                                 href="/portfolio/" 
                                 className="inline-flex items-center gap-1.5 text-xs font-bold font-mono uppercase tracking-wider text-teal-700 dark:text-teal-400 hover:underline"
                             >
@@ -43,12 +43,12 @@ export default function Footer() {
                             Solutions
                         </h3>
                         <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
-                            <li><Link href="/services/custom-full-stack/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">Custom Web Apps</Link></li>
-                            <li><Link href="/services/headless-architecture/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">Headless CMS</Link></li>
-                            <li><Link href="/services/n8n-automation/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">Workflow Automation</Link></li>
-                            <li><Link href="/services/seo-organic-growth/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">Organic Demand &amp; SEO</Link></li>
-                            <li><Link href="/store/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">System Vault &amp; Blueprints</Link></li>
-                            <li><Link href="/services/growth-consulting/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">Growth Advisory</Link></li>
+                            <li><Link href="/services/custom-full-stack/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>Custom Web Apps</Link></li>
+                            <li><Link href="/services/headless-architecture/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>Headless CMS</Link></li>
+                            <li><Link href="/services/n8n-automation/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>Workflow Automation</Link></li>
+                            <li><Link href="/services/seo-organic-growth/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>Organic Demand &amp; SEO</Link></li>
+                            <li><Link href="/store/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>System Vault &amp; Blueprints</Link></li>
+                            <li><Link href="/services/growth-consulting/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>Growth Advisory</Link></li>
                         </ul>
                     </div>
 
@@ -59,11 +59,11 @@ export default function Footer() {
                         </h3>
                         <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
                             <li><Link href="/audit/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">Website Audit Tool</Link></li>
-                            <li><Link href="/labs/roi/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">ROI Calculator</Link></li>
-                            <li><Link href="/labs/chat/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">AI Assistant</Link></li>
+                            <li><Link href="/labs/roi/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>ROI Calculator</Link></li>
+                            <li><Link href="/labs/chat/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>AI Assistant</Link></li>
                             <li><a href="https://careerops.whoisalfaz.me/" target="_blank" rel="noopener noreferrer" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">CareerOps AI</a></li>
                             <li><a href="https://cashops.whoisalfaz.me/" target="_blank" rel="noopener noreferrer" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">CashOps Dashboard</a></li>
-                            <li><Link href="/partners/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">Sponsorships</Link></li>
+                            <li><Link href="/partners/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>Sponsorships</Link></li>
                         </ul>
                     </div>
 
@@ -73,11 +73,11 @@ export default function Footer() {
                             Guides
                         </h3>
                         <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
-                            <li><Link href="/blog/automation-operating-system-for-saas/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">SaaS Automation OS</Link></li>
-                            <li><Link href="/blog/n8n-global-error-handling/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">n8n Error Handling</Link></li>
-                            <li><Link href="/blog/automate-personal-branding-with-n8n/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">Brand Syndication</Link></li>
-                            <li><Link href="/blog/pinecone-vs-qdrant-vultr-benchmark/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">Vector DB Benchmark</Link></li>
-                            <li><Link href="/blog/" className="text-teal-700 dark:text-teal-400 font-medium hover:underline pt-1 inline-block">View All Guides →</Link></li>
+                            <li><Link href="/blog/automation-operating-system-for-saas/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>SaaS Automation OS</Link></li>
+                            <li><Link href="/blog/n8n-global-error-handling/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>n8n Error Handling</Link></li>
+                            <li><Link href="/blog/automate-personal-branding-with-n8n/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>Brand Syndication</Link></li>
+                            <li><Link href="/blog/pinecone-vs-qdrant-vultr-benchmark/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>Vector DB Benchmark</Link></li>
+                            <li><Link href="/blog/" className="text-teal-700 dark:text-teal-400 font-medium hover:underline pt-1 inline-block" prefetch={false}>View All Guides →</Link></li>
                         </ul>
                     </div>
 
@@ -146,10 +146,10 @@ export default function Footer() {
                         &copy; {currentYear} Alfaz Mahmud Rizve &bull; High-Velocity Revenue Systems
                     </p>
                     <div className="flex flex-wrap justify-center gap-6 font-mono text-[11px] uppercase tracking-wider">
-                        <Link href="/about/" className="hover:text-teal-700 dark:hover:text-white transition-colors">About</Link>
-                        <Link href="/editorial-policy/" className="hover:text-teal-700 dark:hover:text-white transition-colors">Editorial</Link>
-                        <Link href="/terms/" className="hover:text-teal-700 dark:hover:text-white transition-colors">Terms</Link>
-                        <Link href="/privacy-policy/" className="hover:text-teal-700 dark:hover:text-white transition-colors">Privacy</Link>
+                        <Link href="/about/" className="hover:text-teal-700 dark:hover:text-white transition-colors" prefetch={false}>About</Link>
+                        <Link href="/editorial-policy/" className="hover:text-teal-700 dark:hover:text-white transition-colors" prefetch={false}>Editorial</Link>
+                        <Link href="/terms/" className="hover:text-teal-700 dark:hover:text-white transition-colors" prefetch={false}>Terms</Link>
+                        <Link href="/privacy-policy/" className="hover:text-teal-700 dark:hover:text-white transition-colors" prefetch={false}>Privacy</Link>
                     </div>
                 </div>
             </div>

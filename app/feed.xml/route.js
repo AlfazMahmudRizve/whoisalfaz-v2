@@ -1,5 +1,7 @@
 import { getSanityPosts } from '@/lib/sanity.client';
 
+export const revalidate = 86400;
+
 const escapeXml = (unsafe) => {
     return unsafe.replace(/[<>&'"]/g, (c) => {
         switch (c) {
@@ -15,6 +17,8 @@ const escapeXml = (unsafe) => {
 export async function GET() {
     const posts = await getSanityPosts();
     const baseUrl = 'https://whoisalfaz.me';
+    const latest = posts.reduce((max, post) => Math.max(max, new Date(post.modified || post.date).getTime() || 0), 0);
+    const lastBuildDate = new Date(latest || 0).toUTCString();
 
     let rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
@@ -23,7 +27,7 @@ export async function GET() {
     <link>${baseUrl}</link>
     <description>Insights on AI Automation, Business Growth, and Technical SEO.</description>
     <language>en-us</language>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <lastBuildDate>${lastBuildDate}</lastBuildDate>
     <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml" />`;
 
     posts.forEach((post) => {

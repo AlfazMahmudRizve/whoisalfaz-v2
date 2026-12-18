@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { getSanityPosts, getSanityPostBySlug, getSanityCategories } from '@/lib/sanity.client';
+import { getSanityPosts, getSanityPostBySlug, getSanityCategories, sanityImageUrl } from '@/lib/sanity.client';
 import { generateUnifiedArticleGraph } from '@/lib/seo-schema';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -336,7 +336,7 @@ export default async function Post({ params }) {
         {post.image && (
           <div className="mt-8 relative w-full aspect-[21/9] rounded-[2.5rem] overflow-hidden border border-slate-200 dark:border-white/10 shadow-xl group bg-white dark:bg-[#0a0a0a]">
             <Image
-              src={post.image}
+              src={sanityImageUrl(post.image, 1600)}
               alt={post.title}
               fill
               unoptimized

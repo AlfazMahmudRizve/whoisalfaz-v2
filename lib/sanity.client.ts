@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { createClient } from 'next-sanity'
 import { projectId, dataset, apiVersion } from '../sanity/env'
 
@@ -22,12 +23,18 @@ export function normalizePostSlug(slug: string): string {
   return LEGACY_SLUG_MAP[slug] || slug
 }
 
-export async function getSanityPosts() {
+export function sanityImageUrl(url: string | null | undefined, width: number): string | undefined {
+  if (!url || !url.startsWith('https://cdn.sanity.io/') || url.includes('?')) return url || undefined
+  return `${url}?w=${width}&auto=format`
+}
+
+export const getSanityPosts = cache(async () => {
   const query = `*[_type == "post"] | order(date desc) {
     title,
     slug,
     description,
     date,
+    "modified": _updatedAt,
     "image": image.asset->url,
     "categories": categories[]->name
   }`
@@ -38,9 +45,9 @@ export async function getSanityPosts() {
     }
     return post
   })
-}
+})
 
-export async function getSanityPostBySlug(slug: string) {
+export const getSanityPostBySlug = cache(async (slug: string) => {
   const query = `*[_type == "post" && slug.current == $slug][0] {
     title,
     slug,
@@ -56,23 +63,24 @@ export async function getSanityPostBySlug(slug: string) {
     schemaMarkup
   }`
   return client.fetch(query, { slug })
-}
+})
 
-export async function getSanityCategories() {
+export const getSanityCategories = cache(async () => {
   const query = `*[_type == "category"] {
     name,
     slug,
     "count": count(*[_type == "post" && references(^._id)])
   } | order(count desc)`
   return client.fetch(query)
-}
+})
 
-export async function getSanityPostsByCategory(categorySlug: string) {
+export const getSanityPostsByCategory = cache(async (categorySlug: string) => {
   const query = `*[_type == "post" && $categorySlug in categories[]->slug.current] | order(date desc) {
     title,
     slug,
     description,
     date,
+    "modified": _updatedAt,
     "image": image.asset->url,
     "categories": categories[]->name
   }`
@@ -83,16 +91,16 @@ export async function getSanityPostsByCategory(categorySlug: string) {
     }
     return post
   })
-}
+})
 
-export async function getSanityCategoryBySlug(categorySlug: string) {
+export const getSanityCategoryBySlug = cache(async (categorySlug: string) => {
   const query = `*[_type == "category" && slug.current == $categorySlug][0] {
     name,
     slug,
     description
   }`
   return client.fetch(query, { categorySlug })
-}
+})
 
 // Utility: Slugify a string (matches the old MDX slugify for sitemap compatibility)
 export function slugify(text: string): string {

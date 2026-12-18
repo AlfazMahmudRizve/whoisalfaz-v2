@@ -273,7 +273,7 @@ export default function ServicesPage() {
                     </div>
                     {/* Book visual placeholder */}
                     <div className="hidden md:flex w-48 h-64 border border-slate-200 dark:border-white/10 rounded-xl items-center justify-center relative shadow-2xl skew-y-3 transform hover:skew-y-0 transition-transform duration-500 overflow-hidden bg-slate-50 dark:bg-[#050505]">
-                        <Image src="/playbook.jpg" alt="Playbook Cover" fill className="object-contain" />
+                        <Image src="/playbook.jpg" alt="Playbook Cover" fill sizes="(max-width: 768px) 100vw, 400px" className="object-contain" />
                     </div>
                 </div>
             </section>
@@ -285,7 +285,7 @@ export default function ServicesPage() {
 
                 <div className="bg-white dark:bg-black/40 border border-slate-200 dark:border-white/10 rounded-[2.5rem] p-10 flex flex-col md:flex-row items-center gap-8 hover:border-teal-500/50 hover:shadow-2xl dark:hover:border-emerald-500/30 transition-all cursor-pointer group shadow-xl dark:shadow-sm">
                     <div className="w-24 h-24 relative rounded-2xl overflow-hidden border border-slate-100 dark:border-white/10 flex-shrink-0 bg-slate-50 dark:bg-[#050505] shadow-inner">
-                        <Image src="/icon.png" alt="Project" fill className="object-contain p-2" />
+                        <Image src="/icon.png" alt="Project" fill sizes="200px" className="object-contain p-2" />
                     </div>
                     <div className="text-center md:text-left flex-1">
                         <h3 className="text-slate-900 dark:text-white font-black text-2xl mb-3 group-hover:text-teal-600 dark:group-hover:text-emerald-400 transition-colors uppercase tracking-tight">WhoIsAlfaz.me</h3>

@@ -410,7 +410,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                 className="particle-ctas flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4 w-full sm:w-auto"
               >
                 <m.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
-                  <Link
+                  <Link prefetch={false}
                     href="/contact/"
                     onMouseEnter={() => playSound(980, 'sine', 0.04)}
                     className={`w-full sm:w-auto px-8 py-4 font-bold text-xs uppercase tracking-wider rounded-full transition-all duration-200 flex items-center justify-center gap-2 group text-center ${
@@ -617,7 +617,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                         </div>
                       </div>
 
-                      <Link
+                      <Link prefetch={false}
                         href="/services/seo-organic-growth/"
                         className={`inline-flex items-center justify-between w-full text-xs font-bold uppercase tracking-wider transition-colors hover:underline ${
                           isLight ? 'text-slate-900 group-hover:text-teal-700' : 'text-white group-hover:text-teal-400'
@@ -732,7 +732,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                         </div>
                       </div>
 
-                      <Link
+                      <Link prefetch={false}
                         href="/services/custom-full-stack/"
                         className={`inline-flex items-center justify-between w-full text-xs font-bold uppercase tracking-wider transition-colors hover:underline ${
                           isLight ? 'text-slate-900 group-hover:text-purple-700' : 'text-white group-hover:text-purple-400'
@@ -854,7 +854,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                         </div>
                       </div>
 
-                      <Link
+                      <Link prefetch={false}
                         href="/services/n8n-automation/"
                         className={`inline-flex items-center justify-between w-full text-xs font-bold uppercase tracking-wider transition-colors hover:underline ${
                           isLight ? 'text-slate-900 group-hover:text-amber-700' : 'text-white group-hover:text-amber-400'
@@ -991,7 +991,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                       link: '/services/headless-architecture/'
                     }
                   ].map((service, idx) => (
-                    <Link
+                    <Link prefetch={false}
                       key={service.name}
                       href={service.link}
                       className="block group"
@@ -1053,7 +1053,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                   <p className={`text-xs font-mono uppercase tracking-wider ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
                     Looking for a tailored architecture or enterprise scope?
                   </p>
-                  <Link
+                  <Link prefetch={false}
                     href="/services/"
                     className="inline-flex items-center gap-1.5 text-xs font-bold font-mono uppercase tracking-wider text-teal-700 dark:text-teal-400 hover:underline"
                   >
@@ -1371,7 +1371,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                 </div>
 
                 <m.div whileHover={{ x: 4 }}>
-                  <Link
+                  <Link prefetch={false}
                     href="/blog/case-study-urban-cafe-foodtech-platform/"
                     onMouseEnter={() => playSound(880, 'sine', 0.04)}
                     className={`inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider hover:underline ${
@@ -1513,7 +1513,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
               </div>
 
               <m.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }} className="shrink-0">
-                <Link
+                <Link prefetch={false}
                   href="/contact/"
                   className={`px-6 py-3.5 font-bold text-xs uppercase tracking-wider rounded-xl transition-all block text-center ${
                     isLight 
@@ -1695,7 +1695,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
 
                 <div className="flex flex-col sm:flex-row items-center gap-4">
                   <m.div whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.98 }} className="w-full">
-                    <Link
+                    <Link prefetch={false}
                       href="/contact/"
                       className={`w-full py-4 font-bold text-xs uppercase tracking-wider rounded-xl transition-all block text-center ${
                         isLight 
@@ -1707,7 +1707,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                     </Link>
                   </m.div>
                   <m.div whileHover={{ scale: 1.02, y: -1 }} whileTap={{ scale: 0.98 }} className="w-full">
-                    <Link
+                    <Link prefetch={false}
                       href="/services/n8n-automation/"
                       className={`w-full py-4 text-xs font-semibold uppercase tracking-wider rounded-xl transition-all block text-center ${
                         isLight 
@@ -1786,7 +1786,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                 isLight ? 'text-slate-600' : 'text-slate-300'
               }`}>
                 Run an instant diagnostic on your domain to inspect page speed, security headers, Core Web Vitals, and indexing health using our browser-native{' '}
-                <Link href="/blog/screaming-frog-alternatives-free-seo-audit-tools/" className="text-teal-700 dark:text-teal-400 font-bold hover:underline">
+                <Link href="/blog/screaming-frog-alternatives-free-seo-audit-tools/" className="text-teal-700 dark:text-teal-400 font-bold hover:underline" prefetch={false}>
                   free SEO audit tool
                 </Link>.
               </p>
@@ -1833,7 +1833,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
                 </h2>
               </div>
 
-              <Link
+              <Link prefetch={false}
                 href="/blog/"
                 className={`text-xs font-bold uppercase tracking-wider flex items-center gap-2 group hover:underline ${
                   isLight ? 'text-purple-700' : 'text-purple-400'
@@ -2002,7 +2002,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
             {/* Direct Booking Actions */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto mb-16">
               <m.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
-                <Link
+                <Link prefetch={false}
                   href="/contact/"
                   onMouseEnter={() => playSound(1080, 'sine', 0.05)}
                   className={`w-full sm:w-auto px-8 py-4 font-bold text-xs uppercase tracking-wider rounded-full transition-all duration-200 flex items-center justify-center gap-2 group ${
@@ -2017,7 +2017,7 @@ export default function ProductionHomepage({ posts, categories }: Props) {
               </m.div>
 
               <m.div whileHover={{ scale: 1.02, y: -1 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
-                <Link
+                <Link prefetch={false}
                   href="/about/"
                   onMouseEnter={() => playSound(720, 'triangle', 0.04)}
                   className={`w-full sm:w-auto px-8 py-4 text-xs font-semibold uppercase tracking-wider rounded-full transition-all block text-center ${

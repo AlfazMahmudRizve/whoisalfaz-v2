@@ -29,6 +29,22 @@ export interface UnifiedArticleGraphParams {
   proficiencyLevel?: string;
 }
 
+// FAQPage schema only where FAQ content is visibly rendered and verified.
+export const FAQ_SCHEMA_SLUG_ALLOWLIST = new Set([
+  'manychat-alternatives-2026-top-tools-by-use-case',
+]);
+
+// Prepared for a future ItemList node — NOT shipped in the graph.
+// Count unresolved: guide states 13 ranked tools; table also carries a
+// ManyChat baseline row and a Kadenzo row (14 non-baseline rows).
+// Array below is the 13 ranked tools in table order, excluding baseline
+// and Kadenzo. Ship ItemList only after the count/label is resolved.
+export const MANYCHAT_RANKED_TOOLS_PREPARED = [
+  'Chatfuel', 'SendPulse', 'ReplyKaro', 'Uchat', 'respond.io', 'ChatbotX',
+  'Inrō', 'Reachlee', 'CreatorFlow', 'LinkDM', 'Tidio', 'Botpress',
+  'GoHighLevel',
+] as const;
+
 export interface SchemaNode {
   '@type': string | string[];
   '@id': string;
@@ -539,11 +555,8 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
     articleNode,
   ];
 
-  // 7. FAQPage Node disabled per Google guidelines & Q4 audit remediation
-  // (Content must be visibly rendered in the page DOM to be eligible for schema markup;
-  // FAQ rich results were retired for general sites, and unrendered schema poses manual action risk)
-  /*
-  if (resolvedFaqs.length > 0) {
+  // 7. FAQPage node only for allowlisted slugs with visibly rendered FAQ.
+  if (FAQ_SCHEMA_SLUG_ALLOWLIST.has(slug) && resolvedFaqs.length > 0) {
     const faqNode: SchemaNode = {
       '@type': 'FAQPage',
       '@id': `${cleanCanonical}#faq`,
@@ -562,7 +575,6 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
 
     graph.push(faqNode);
   }
-  */
 
   return {
     '@context': 'https://schema.org',

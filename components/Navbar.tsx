@@ -64,7 +64,7 @@ export default function Navbar() {
       <div className="w-full max-w-6xl bg-white/95 lg:bg-white/80 dark:bg-[#0a0a0a]/95 lg:dark:bg-[#0a0a0a]/80 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-full shadow-lg dark:shadow-2xl px-6 h-14 flex items-center justify-between relative z-50 transition-colors duration-300">
 
         {/* Logo Area */}
-        <Link href="/" className="flex items-center gap-2 group min-h-11 lg:min-h-0">
+        <Link href="/" className="flex items-center gap-2 group min-h-11 lg:min-h-0" prefetch={false}>
           <Image 
             src="/logo.png" 
             alt="Logo" 
@@ -83,7 +83,7 @@ export default function Navbar() {
           {navLinks.map((link) => {
             const isActive = pathname === link.href || (pathname?.startsWith(link.href) && link.href !== '/');
             return (
-              <Link
+              <Link prefetch={false}
                 key={link.name}
                 href={link.href}
                 className="relative px-3 py-1.5 rounded-full hover:text-teal-600 dark:hover:text-white transition-colors duration-200"
@@ -140,7 +140,7 @@ export default function Navbar() {
           >
             Free Audit
           </Link>
-          <Link href="/contact/" className="px-5 py-2 bg-slate-900 dark:bg-white text-white dark:text-black text-xs font-bold rounded-full hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors shadow-sm">
+          <Link href="/contact/" className="px-5 py-2 bg-slate-900 dark:bg-white text-white dark:text-black text-xs font-bold rounded-full hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors shadow-sm" prefetch={false}>
             Work With Me
           </Link>
         </div>
@@ -267,7 +267,7 @@ export default function Navbar() {
               </div>
 
               {navLinks.map((link) => (
-                <Link
+                <Link prefetch={false}
                   key={link.name}
                   href={link.href}
                   className="block px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 font-medium hover:text-teal-600 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-white/10 transition-all active:scale-95 flex items-center justify-between group"
@@ -296,7 +296,7 @@ export default function Navbar() {
               >
                 Free Audit
               </Link>
-              <Link
+              <Link prefetch={false}
                 href="/contact/"
                 className="block px-4 py-3 text-center bg-slate-900 dark:bg-white text-white dark:text-black text-xs font-bold rounded-xl hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors mx-2 mb-2"
                 onClick={() => setIsOpen(false)}

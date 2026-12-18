@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 
-import { getSanityPosts, getSanityCategories } from '@/lib/sanity.client';
+import { getSanityPosts, getSanityCategories, sanityImageUrl } from '@/lib/sanity.client';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronRight, Clock, ArrowRight } from 'lucide-react';
@@ -100,7 +100,7 @@ export default async function BlogPage() {
                                 </div>
                                 {/* Playbook Image */}
                                 <div className="relative h-64 w-full flex items-center justify-center overflow-hidden">
-                                    <Image src="/playbook.jpg" alt="Start Your AI Automation Today with n8n" fill className="object-contain drop-shadow-2xl" />
+                                    <Image src="/playbook.jpg" alt="Start Your AI Automation Today with n8n" fill sizes="(max-width: 768px) 100vw, 400px" className="object-contain drop-shadow-2xl" />
                                 </div>
                             </div>
                             {/* Glow Effect */}
@@ -140,7 +140,7 @@ export default async function BlogPage() {
                                             {/* TOP IMAGE AREA WITH PILLS */}
                                             <div className="h-64 bg-slate-100 dark:bg-slate-800 relative overflow-hidden p-6 flex flex-col justify-start">
                                                 {post.image ? (
-                                                    <Image src={post.image} alt={post.title} fill unoptimized priority={postIndex === 0} sizes="(max-width: 768px) 100vw, 50vw" className="object-cover group-hover:scale-105 transition-transform duration-1000" />
+                                                    <Image src={sanityImageUrl(post.image, 800)} alt={post.title} fill unoptimized priority={postIndex === 0} sizes="(max-width: 768px) 100vw, 50vw" className="object-cover group-hover:scale-105 transition-transform duration-1000" />
                                                 ) : (
                                                     <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-teal-500/20" />
                                                 )}

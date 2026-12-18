@@ -83,6 +83,7 @@ export default function PortfolioProjectsSection() {
                     src={project.image}
                     alt={project.title}
                     fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover rounded-2xl transition-transform duration-700 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent rounded-2xl" />
@@ -97,6 +98,7 @@ export default function PortfolioProjectsSection() {
                     src={project.image}
                     alt={`${project.title} Logo`}
                     fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-contain"
                   />
                 </div>
