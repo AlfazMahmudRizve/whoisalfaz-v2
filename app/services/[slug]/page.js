@@ -16,9 +16,10 @@ import {
     ShieldCheck 
 } from 'lucide-react';
 import { serviceData } from '../../../lib/serviceData';
-import { getSanityPosts } from '@/lib/sanity.client';
+import { getSanityPostsBySlugs, sanityImageUrl } from '@/lib/sanity.client';
 
 export const dynamicParams = false;
+export const revalidate = false;
 
 export async function generateStaticParams() {
     return Object.keys(serviceData).map((slug) => ({ slug }));
@@ -56,7 +57,6 @@ export const generateMetadata = async ({ params }) => {
 const serviceCaseStudyMap = {
     'n8n-automation': ['case-study-cashops-financial-dashboard', 'case-study-careerops-ai-resume-builder'],
     'seo-organic-growth': ['case-study-whoisalfaz-seo-indexing-engine'],
-    'technical-seo': ['case-study-whoisalfaz-seo-indexing-engine'],
     'custom-full-stack': ['case-study-cashops-financial-dashboard', 'case-study-urban-cafe-foodtech-platform', 'case-study-veloryc-premium-ecommerce'],
 };
 
@@ -76,6 +76,7 @@ function renderFormattedParagraph(text) {
                 <Link
                     key={match.index}
                     href={match[2]}
+                    prefetch={false}
                     className="text-teal-600 dark:text-teal-400 font-semibold hover:underline transition-colors"
                 >
                     {match[1]}
@@ -102,9 +103,12 @@ export default async function ServiceDetailPage({ params }) {
         notFound();
     }
 
-    const allPosts = await getSanityPosts();
-    const relatedCaseStudies = (serviceCaseStudyMap[slug] || [])
-        .map(csSlug => allPosts.find(p => p.slug.current === csSlug))
+    const caseStudySlugs = serviceCaseStudyMap[slug] || [];
+    const fetchedCaseStudies = caseStudySlugs.length > 0
+        ? await getSanityPostsBySlugs(caseStudySlugs)
+        : [];
+    const relatedCaseStudies = caseStudySlugs
+        .map(csSlug => fetchedCaseStudies.find(p => p.slug.current === csSlug))
         .filter(Boolean)
         .slice(0, 3);
 
@@ -184,7 +188,7 @@ export default async function ServiceDetailPage({ params }) {
     }
 
     return (
-        <main className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
+        <div className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
             {/* STRUCTURED DATA — Service & FAQPage Rich Result Schemas */}
             <script
                 type="application/ld+json"
@@ -203,7 +207,7 @@ export default async function ServiceDetailPage({ params }) {
             />
 
             <div className="max-w-6xl mx-auto">
-                <Link href="/services/" className="inline-flex items-center gap-2 text-slate-500 font-bold uppercase tracking-widest hover:text-slate-900 dark:hover:text-white transition-colors mb-12 text-xs">
+                <Link href="/services/" prefetch={false} className="inline-flex items-center gap-2 text-slate-500 font-bold uppercase tracking-widest hover:text-slate-900 dark:hover:text-white transition-colors mb-12 text-xs">
                     <ArrowRight className="rotate-180" size={16} /> Back to Services
                 </Link>
 
@@ -387,11 +391,11 @@ export default async function ServiceDetailPage({ params }) {
                                 <p className="text-slate-500 dark:text-slate-400 text-xs font-medium mb-6">Real-world examples of this architecture in production.</p>
                                 <div className="space-y-4">
                                     {relatedCaseStudies.map((cs) => (
-                                        <Link key={cs.slug.current} href={`/blog/${cs.slug.current}/`} className="group block">
+                                        <Link key={cs.slug.current} href={`/blog/${cs.slug.current}/`} prefetch={false} className="group block">
                                             <article className="flex gap-4 md:gap-6 items-start p-5 bg-slate-50 dark:bg-white/5 rounded-2xl border border-slate-100 dark:border-white/5 hover:border-slate-300 dark:hover:border-white/20 transition-all">
                                                 <div className="relative w-16 h-16 md:w-20 md:h-20 shrink-0 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
                                                     {cs.image ? (
-                                                        <Image src={cs.image} alt={cs.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+                                                        <Image src={sanityImageUrl(cs.image, 400)} alt={cs.title} fill unoptimized sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
                                                     ) : (
                                                         <div className="absolute inset-0 flex items-center justify-center text-slate-400">
                                                             <span className="text-[10px] font-black uppercase">CS</span>
@@ -410,7 +414,7 @@ export default async function ServiceDetailPage({ params }) {
                                         </Link>
                                     ))}
                                 </div>
-                                <Link href="/case-studies/" className="mt-6 flex items-center justify-center gap-2 w-full py-3.5 bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-slate-200 dark:hover:bg-white/20 transition-colors">
+                                <Link href="/case-studies/" prefetch={false} className="mt-6 flex items-center justify-center gap-2 w-full py-3.5 bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-slate-200 dark:hover:bg-white/20 transition-colors">
                                     View All Case Studies <ArrowRight size={14} />
                                 </Link>
                             </div>
@@ -487,6 +491,6 @@ export default async function ServiceDetailPage({ params }) {
                     </div>
                 </div>
             </div>
-        </main>
+        </div>
     );
 }

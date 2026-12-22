@@ -73,7 +73,7 @@ export default function ToolsPage() {
     ];
 
     return (
-        <main className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] selection:bg-teal-500/30 selection:text-white relative overflow-hidden transition-colors duration-300">
+        <div className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] selection:bg-teal-500/30 selection:text-white relative overflow-hidden transition-colors duration-300">
 
             {/* Background Gradients */}
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-teal-500/10 via-slate-50 to-slate-50 dark:from-blue-900/10 dark:via-[#0a0a0a] dark:to-[#0a0a0a] -z-10 transition-colors duration-300" />
@@ -95,6 +95,7 @@ export default function ToolsPage() {
                     <Link
                         key={i}
                         href={tool.href}
+                        prefetch={false}
                         className={`
                             group relative p-10 rounded-[3rem] border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 shadow-xl dark:shadow-sm
                             hover:border-slate-300 dark:hover:border-white/20 hover:bg-slate-50 dark:hover:bg-white/10 transition-all duration-300 hover:-translate-y-2
@@ -192,7 +193,7 @@ export default function ToolsPage() {
                 </p> 
             </div>
 
-        </main>
+        </div>
     );
 }
 

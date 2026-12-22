@@ -14,20 +14,23 @@ import { runAudit } from '@/lib/audit/index';
 import { auditError, mapAuditException } from '@/lib/audit/http';
 import { clientIp } from '@/lib/audit/rate-limit';
 import type { CategoryId } from '@/lib/audit/types';
+import { BASE_AGENT_CORS_HEADERS, corsPreflightResponse } from '@/lib/api-cors';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+const extraCorsHeaders = {
   Deprecation: 'true',
   Link: '</api/audit>; rel="successor-version", </api/mcp>; rel="successor-version"',
 };
 
+const corsHeaders = {
+  ...BASE_AGENT_CORS_HEADERS,
+  ...extraCorsHeaders,
+};
+
 export async function OPTIONS() {
-  return new NextResponse(null, { status: 204, headers: corsHeaders });
+  return corsPreflightResponse(extraCorsHeaders);
 }
 
 const agentAuditSchema = z.object({

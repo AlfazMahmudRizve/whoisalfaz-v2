@@ -47,7 +47,7 @@ export default function EditorialPolicy() {
     };
 
     return (
-        <main className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] selection:bg-blue-500/30 selection:text-slate-900 dark:selection:text-white">
+        <div className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] selection:bg-blue-500/30 selection:text-slate-900 dark:selection:text-white">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -261,11 +261,11 @@ export default function EditorialPolicy() {
                                 <span className="text-slate-900 dark:text-white font-bold">Legal Resources</span>
                             </div>
                             <ul className="space-y-2 pl-0 list-none m-0">
-                                <li><Link href="/about/" className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline">&rarr; About Alfaz Mahmud Rizve</Link></li>
-                                <li><Link href="/portfolio/" className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline">&rarr; Portfolio</Link></li>
-                                <li><Link href="/privacy-policy/" className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline">&rarr; Privacy Notice</Link></li>
-                                <li><Link href="/terms/" className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline">&rarr; Terms of Service</Link></li>
-                                <li><Link href="/contact/" className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline">&rarr; Contact Us</Link></li>
+                                <li><Link href="/about/" prefetch={false} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline">&rarr; About Alfaz Mahmud Rizve</Link></li>
+                                <li><Link href="/portfolio/" prefetch={false} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline">&rarr; Portfolio</Link></li>
+                                <li><Link href="/privacy-policy/" prefetch={false} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline">&rarr; Privacy Notice</Link></li>
+                                <li><Link href="/terms/" prefetch={false} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline">&rarr; Terms of Service</Link></li>
+                                <li><Link href="/contact/" prefetch={false} className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline">&rarr; Contact Us</Link></li>
                             </ul>
                         </div>
                     </div>
@@ -277,15 +277,15 @@ export default function EditorialPolicy() {
             <div className="hidden sr-only" aria-hidden="true">
                 <span className="author" name="author" rel="author">Alfaz Mahmud Rizve</span>
                 <span className="byline">RevOps Architect & Full Stack Automation Engineer</span>
-                <Link href="/editorial-policy/">Editorial & AI Policy</Link>
-                <Link href="/about/">About Alfaz Mahmud Rizve</Link>
-                <Link href="/portfolio/">Portfolio</Link>
-                <Link href="/privacy-policy/">Privacy Notice</Link>
-                <Link href="/terms/">Terms of Service</Link>
-                <Link href="/contact/">Contact Us</Link>
+                <Link href="/editorial-policy/" prefetch={false}>Editorial & AI Policy</Link>
+                <Link href="/about/" prefetch={false}>About Alfaz Mahmud Rizve</Link>
+                <Link href="/portfolio/" prefetch={false}>Portfolio</Link>
+                <Link href="/privacy-policy/" prefetch={false}>Privacy Notice</Link>
+                <Link href="/terms/" prefetch={false}>Terms of Service</Link>
+                <Link href="/contact/" prefetch={false}>Contact Us</Link>
                 <a href="https://schema.org/WebPage" target="_blank" rel="noopener noreferrer">Schema.org WebPage</a>
                 <a href="https://developers.google.com/search/docs/appearance/helpful-content-system" target="_blank" rel="noopener noreferrer">Google Helpful Content</a>
             </div>
-        </main>
+        </div>
     );
 }

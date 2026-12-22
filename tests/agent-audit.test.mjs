@@ -27,23 +27,20 @@ test('agent audit endpoint: must validate inputs and reject non-URL or missing U
   assert.equal(fs.existsSync(ROUTE_PATH), true, 'app/api/agent/audit/route.ts must exist');
   const content = fs.readFileSync(ROUTE_PATH, 'utf8');
 
-  // Must validate that target URL is present and valid
+  // Must validate that target URL is present via Zod schema
   const hasUrlValidation =
-    (content.includes('url') && content.includes('z.string().url')) ||
-    /url\s*:\s*z\.string\(\)\.url/.test(content) ||
-    content.includes('new URL(') ||
-    content.includes('isValidUrl');
+    /agentAuditSchema\s*=\s*z\.object\([\s\S]*url\s*:\s*z\.string\(\)/.test(content) &&
+    content.includes('agentAuditSchema.safeParse(');
 
   assert.equal(
     hasUrlValidation,
     true,
-    'Endpoint must enforce URL validation for the target parameter'
+    'Endpoint must enforce Zod schema validation (agentAuditSchema) for the target url parameter'
   );
 
-  // Must reject invalid or missing inputs with HTTP 400
+  // Must reject invalid or missing inputs with HTTP 400 (via auditError(..., 400) or status: 400)
   const returns400OnInvalid =
-    content.includes('status: 400') ||
-    content.includes('status: 400') ||
+    /auditError\s*\([^)]*,\s*400\s*\)/.test(content) ||
     /status:\s*400/.test(content);
 
   assert.equal(
@@ -53,41 +50,49 @@ test('agent audit endpoint: must validate inputs and reject non-URL or missing U
   );
 });
 
-test('agent audit endpoint: must call runFullAudit from lib/audit and return overallScore, grade, and checks', () => {
+test('agent audit endpoint: must call runAudit from lib/audit/index and return Phase 2 AuditResult', () => {
   assert.equal(fs.existsSync(ROUTE_PATH), true, 'app/api/agent/audit/route.ts must exist');
   const content = fs.readFileSync(ROUTE_PATH, 'utf8');
 
-  // Must import runFullAudit from lib/audit
-  const importsRunFullAudit =
-    /import\s+\{[^}]*runFullAudit[^}]*\}\s+from\s+['"](@\/lib\/audit|(\.\.\/)+lib\/audit)['"]/.test(
+  // Must import runAudit from @/lib/audit/index
+  const importsRunAudit =
+    /import\s+\{[^}]*runAudit[^}]*\}\s+from\s+['"](@\/lib\/audit(\/index)?|(\.\.\/)+lib\/audit(\/index)?)['"]/.test(
       content
     );
   assert.equal(
-    importsRunFullAudit,
+    importsRunAudit,
     true,
-    'Endpoint must import runFullAudit from lib/audit or @/lib/audit'
+    'Endpoint must import runAudit from @/lib/audit/index'
   );
 
-  // Must call runFullAudit
+  // Must call runAudit
   assert.match(
     content,
-    /runFullAudit\s*\(/,
-    'Endpoint handler must invoke runFullAudit'
+    /runAudit\s*\(/,
+    'Endpoint handler must invoke runAudit'
   );
 
-  // Must return JSON with overallScore, grade, and checks
-  const returnsScoreAndChecks =
-    content.includes('overallScore') &&
-    content.includes('grade') &&
-    content.includes('checks');
-
-  const returnsResultsObject =
-    content.includes('results') && content.includes('NextResponse.json');
+  // Must return JSON carrying Phase 2 result object
+  const returnsResultObject =
+    content.includes('NextResponse.json') && /\bresult\b/.test(content);
 
   assert.equal(
-    returnsScoreAndChecks || returnsResultsObject,
+    returnsResultObject,
     true,
-    'Endpoint response must return overallScore, grade, and checks (either directly or within results object)'
+    'Endpoint response must return Phase 2 AuditResult via NextResponse.json'
+  );
+
+  // Verify Phase 2 audit orchestrator returns score, grade, categories, and findings
+  const auditIndexPath = path.resolve('lib/audit/index.ts');
+  assert.equal(fs.existsSync(auditIndexPath), true, 'lib/audit/index.ts must exist');
+  const auditIndexContent = fs.readFileSync(auditIndexPath, 'utf8');
+  assert.equal(
+    auditIndexContent.includes('score') &&
+      auditIndexContent.includes('grade') &&
+      auditIndexContent.includes('categories') &&
+      auditIndexContent.includes('findings'),
+    true,
+    'lib/audit/index.ts runAudit must return score, grade, categories, and findings'
   );
 });
 

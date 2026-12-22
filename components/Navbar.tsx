@@ -4,8 +4,19 @@ import Image from 'next/image';
 import { Menu, X, Search, Sun, Moon } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useTheme } from 'next-themes';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { m, AnimatePresence } from 'framer-motion';
+
+function trackNavEvent(eventName: string, eventLabel: string) {
+  if (typeof window === 'undefined') return;
+  const globalWindow = window as unknown as Record<string, unknown>;
+  if (typeof globalWindow.gtag === 'function') {
+    (globalWindow.gtag as (...args: unknown[]) => void)('event', eventName, {
+      event_category: 'Navigation',
+      event_label: eventLabel,
+    });
+  }
+}
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -13,6 +24,18 @@ export default function Navbar() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>, fieldName: string) => {
+    e.preventDefault();
+    const input = e.currentTarget.elements.namedItem(fieldName) as HTMLInputElement | null;
+    const query = input?.value?.trim();
+    if (query) {
+      setIsSearchOpen(false);
+      setIsOpen(false);
+      router.push(`/search/?q=${encodeURIComponent(query)}`);
+    }
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -125,17 +148,8 @@ export default function Navbar() {
         <div className="hidden lg:flex items-center gap-2">
           <Link
             href="/audit/"
-            onClick={() => {
-              if (typeof window !== 'undefined') {
-                const globalWindow = window as unknown as Record<string, unknown>;
-                if (typeof globalWindow.gtag === 'function') {
-                  (globalWindow.gtag as (...args: unknown[]) => void)('event', 'click_free_audit_nav', {
-                    event_category: 'Navigation',
-                    event_label: 'Free Audit Teal Pill'
-                  });
-                }
-              }
-            }}
+            prefetch={false}
+            onClick={() => trackNavEvent('click_free_audit_nav', 'Free Audit Teal Pill')}
             className="px-4 py-2 bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 text-xs font-bold rounded-full hover:bg-teal-500/20 transition-all uppercase tracking-wider"
           >
             Free Audit
@@ -149,17 +163,8 @@ export default function Navbar() {
         <div className="flex items-center gap-1.5 sm:gap-3 lg:hidden">
           <Link
             href="/audit/"
-            onClick={() => {
-              if (typeof window !== 'undefined') {
-                const globalWindow = window as unknown as Record<string, unknown>;
-                if (typeof globalWindow.gtag === 'function') {
-                  (globalWindow.gtag as (...args: unknown[]) => void)('event', 'click_free_audit_nav_tablet', {
-                    event_category: 'Navigation',
-                    event_label: 'Free Audit Tablet Header'
-                  });
-                }
-              }
-            }}
+            prefetch={false}
+            onClick={() => trackNavEvent('click_free_audit_nav_tablet', 'Free Audit Tablet Header')}
             className="hidden sm:inline-flex items-center min-h-11 px-3.5 py-1.5 bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 text-[10px] font-bold rounded-full hover:bg-teal-500/20 transition-all uppercase tracking-wider"
           >
             Free Audit
@@ -198,13 +203,7 @@ export default function Navbar() {
               <Search size={16} className="text-slate-500 ml-2" />
               <form
                 className="flex-1"
-                onSubmit={(e: React.FormEvent<HTMLFormElement>) => {
-                  e.preventDefault();
-                  const target = e.currentTarget;
-                  const input = target.elements.namedItem('search') as HTMLInputElement;
-                  const query = input?.value;
-                  if (query) window.location.href = `/search/?q=${encodeURIComponent(query)}`;
-                }}
+                onSubmit={(e) => handleSearchSubmit(e, 'search')}
               >
                 <input
                   name="search"
@@ -248,13 +247,7 @@ export default function Navbar() {
               <div className="px-2 pt-2 mb-2">
                 <form
                   className="relative"
-                  onSubmit={(e: React.FormEvent<HTMLFormElement>) => {
-                    e.preventDefault();
-                    const target = e.currentTarget;
-                    const input = target.elements.namedItem('searchMobile') as HTMLInputElement;
-                    const query = input?.value;
-                    if (query) window.location.href = `/search/?q=${encodeURIComponent(query)}`;
-                  }}
+                  onSubmit={(e) => handleSearchSubmit(e, 'searchMobile')}
                 >
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                   <input
@@ -280,17 +273,10 @@ export default function Navbar() {
               <div className="h-px bg-slate-200 dark:bg-white/10 my-2 mx-2"></div>
               <Link
                 href="/audit/"
+                prefetch={false}
                 onClick={() => {
                   setIsOpen(false);
-                  if (typeof window !== 'undefined') {
-                    const globalWindow = window as unknown as Record<string, unknown>;
-                    if (typeof globalWindow.gtag === 'function') {
-                      (globalWindow.gtag as (...args: unknown[]) => void)('event', 'click_free_audit_nav_mobile', {
-                        event_category: 'Navigation',
-                        event_label: 'Free Audit Mobile Menu'
-                      });
-                    }
-                  }
+                  trackNavEvent('click_free_audit_nav_mobile', 'Free Audit Mobile Menu');
                 }}
                 className="block px-4 py-3 text-center bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 text-xs font-bold rounded-xl hover:bg-teal-500/20 transition-all uppercase tracking-wider mx-2 mb-2"
               >

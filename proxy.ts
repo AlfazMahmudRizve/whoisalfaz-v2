@@ -8,8 +8,18 @@ const PROBE_PATTERNS = [
     '.php',
     'wp-admin',
     'wp-login',
+    'wp-content',
+    'wp-includes',
     'xmlrpc',
     '.env',
+    '.git',
+    'cgi-bin',
+    'phpmyadmin',
+    '.sql',
+    '.bak',
+    '.asp',
+    '.jsp',
+    'vendor/phpunit',
     'actuator',
     'eval-stdin',
 ];
@@ -33,6 +43,8 @@ const BLOCKED_BOTS = [
     'anthropic-ai',
     'PetalBot',
     'DataForSeoBot',
+    'Diffbot',
+    'Scrapy',
 ];
 
 // ─── Rate limiting ───────────────────────────────────────────────────────────
@@ -49,7 +61,7 @@ const standardLimiter = redis
         redis,
         limiter: Ratelimit.slidingWindow(5, '60 s'),
         prefix: 'ratelimit:standard',
-        analytics: true,
+        analytics: false,
     })
     : null;
 
@@ -88,7 +100,8 @@ export async function proxy(request: NextRequest) {
         return NextResponse.next();
     }
     // MCP is limited in its route (only tools/call counts, not the handshake).
-    if (lowerPath.startsWith('/api/mcp')) {
+    // Revalidate is already authenticated via secret header.
+    if (lowerPath.startsWith('/api/mcp') || lowerPath.startsWith('/api/revalidate')) {
         return NextResponse.next();
     }
 
@@ -154,6 +167,6 @@ export async function proxy(request: NextRequest) {
 // ─── Matcher ─────────────────────────────────────────────────────────────────
 export const config = {
     matcher: [
-        '/((?!_next/static|_next/image|studio|favicon.ico|robots.txt|sitemap.xml).*)',
+        '/((?!_next/static|_next/image|studio|favicon\\.ico|robots\\.txt|sitemap\\.xml|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2|ttf|eot|css|js|map|txt|xml|json|zip|spline)$).*)',
     ],
 };

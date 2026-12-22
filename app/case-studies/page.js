@@ -7,6 +7,8 @@ import { Clock, ArrowRight } from 'lucide-react';
 import SearchWidget from '../../components/SearchWidget';
 import DefaultContentFooter from '../../components/footers/DefaultContentFooter';
 
+export const revalidate = false;
+
 export const metadata = {
     title: "Case Studies & Architecture Teardowns | Alfaz Mahmud Rizve",
     description: "Deep dive technical case studies detailing production automated systems, Next.js architecture, n8n RevOps pipelines, and enterprise AI agents.",
@@ -75,33 +77,12 @@ export default async function CaseStudiesPage() {
                         "item": "https://whoisalfaz.me/case-studies/"
                     }
                 ]
-            },
-            {
-                "@type": "FAQPage",
-                "mainEntity": [
-                    {
-                        "@type": "Question",
-                        "name": "What technologies are covered in these case studies?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "Our case studies cover self-hosted n8n automation, Next.js headless web applications, vector databases (Qdrant/Pinecone), AI agents (Dify/OpenAI), and RevOps integration pipelines."
-                        }
-                    },
-                    {
-                        "@type": "Question",
-                        "name": "Can these architectural blueprints be deployed for my business?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "Yes. Each case study details production-ready architecture that can be customized and deployed via our custom engineering and consulting services."
-                        }
-                    }
-                ]
             }
         ]
     };
 
     return (
-        <main className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
+        <div className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
             {/* JSON-LD SCHEMA */}
             <script
                 type="application/ld+json"
@@ -142,7 +123,7 @@ export default async function CaseStudiesPage() {
                         ) : (
                             <div className="grid md:grid-cols-2 gap-8">
                                 {posts.map((post, i) => (
-                                    <Link key={post.slug.current} href={`/blog/${post.slug.current}/`} className="group">
+                                    <Link key={post.slug.current} href={`/blog/${post.slug.current}/`} prefetch={false} className="group">
                                         <article style={{ animationDelay: `${i * 150}ms` }} className="animate-in fade-in zoom-in-95 duration-700 fill-mode-both h-full bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/10 rounded-[2rem] overflow-hidden hover:border-blue-400/50 dark:hover:border-blue-500/50 transition-all hover:-translate-y-2 shadow-xl dark:shadow-sm">
                                             <div className="h-48 bg-slate-100 dark:bg-slate-800 relative overflow-hidden">
                                                 {post.image ? (
@@ -212,13 +193,13 @@ export default async function CaseStudiesPage() {
                         <div className="relative z-10">
                             <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-4 uppercase tracking-tight">Build This Stack</h3>
                             <p className="text-slate-600 dark:text-slate-400 text-[15px] font-medium mb-6 leading-relaxed">
-                                Want to deploy one of these exact architectures? Explore our <Link href="/services/growth-consulting/" className="text-purple-600 dark:text-purple-400 font-bold underline hover:text-purple-500 transition-colors">Strategy &amp; Growth Consulting</Link> or book a discovery call.
+                                Want to deploy one of these exact architectures? Explore our <Link href="/services/growth-consulting/" prefetch={false} className="text-purple-600 dark:text-purple-400 font-bold underline hover:text-purple-500 transition-colors">Strategy &amp; Growth Consulting</Link> or book a discovery call.
                             </p>
                             <div className="flex flex-col gap-3">
-                                <Link href="/services/growth-consulting/" className="block text-center w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-black uppercase tracking-widest text-[11px] rounded-xl transition-colors shadow-md">
+                                <Link href="/services/growth-consulting/" prefetch={false} className="block text-center w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-black uppercase tracking-widest text-[11px] rounded-xl transition-colors shadow-md">
                                     Growth Consulting
                                 </Link>
-                                <Link href="/contact/" className="block text-center w-full py-3.5 bg-slate-900 dark:bg-white text-white dark:text-black font-black uppercase tracking-widest text-[11px] rounded-xl hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors shadow-lg dark:shadow-none">
+                                <Link href="/contact/" prefetch={false} className="block text-center w-full py-3.5 bg-slate-900 dark:bg-white text-white dark:text-black font-black uppercase tracking-widest text-[11px] rounded-xl hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors shadow-lg dark:shadow-none">
                                     Book a Technical Call
                                 </Link>
                             </div>
@@ -234,6 +215,6 @@ export default async function CaseStudiesPage() {
             <div className="max-w-7xl mx-auto mt-20 border-t border-slate-200 dark:border-white/10">
                 <DefaultContentFooter />
             </div>
-        </main>
+        </div>
     );
 }

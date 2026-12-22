@@ -1,4 +1,5 @@
 import { getSanityPosts } from '@/lib/sanity.client';
+import { NON_CANONICAL_SLUGS } from '@/lib/seo-constants';
 
 export const revalidate = 86400;
 
@@ -15,7 +16,10 @@ const escapeXml = (unsafe) => {
 };
 
 export async function GET() {
-    const posts = await getSanityPosts();
+    const rawPosts = await getSanityPosts();
+    const posts = (rawPosts || []).filter(
+        (post) => post?.slug?.current && !NON_CANONICAL_SLUGS.has(post.slug.current)
+    );
     const baseUrl = 'https://whoisalfaz.me';
     const latest = posts.reduce((max, post) => Math.max(max, new Date(post.modified || post.date).getTime() || 0), 0);
     const lastBuildDate = new Date(latest || 0).toUTCString();

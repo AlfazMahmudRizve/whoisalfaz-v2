@@ -1,34 +1,48 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { escapeHtml } from '@/lib/utils';
+import { addBrevoContact, getBrevoConfig, sendBrevoEmail } from '@/lib/brevo';
+import { AUTHOR_NAME, CONTACT_EMAIL, SITE_URL } from '@/lib/site-config';
 
 export const dynamic = 'force-dynamic';
+
+const claimBonusSchema = z.object({
+  name: z.string().trim().max(120).optional().nullable(),
+  email: z.string().trim().email('Please provide a valid work email address.'),
+  orderId: z.string().trim().max(120).optional().nullable(),
+  hp_website: z.string().optional().nullable(),
+});
 
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { name, email, orderId, hp_website } = body;
 
     // 1. Honeypot anti-bot check
-    if (hp_website && hp_website.trim().length > 0) {
+    if (typeof body?.hp_website === 'string' && body.hp_website.trim().length > 0) {
       console.warn('[Security] Bot detected via honeypot field.');
       return NextResponse.json({ success: true, message: 'Your request is being processed.' });
     }
 
-    // 2. Email Validation
-    if (!email || !email.includes('@') || !email.includes('.')) {
-      return NextResponse.json({ error: 'Please provide a valid work email address.' }, { status: 400 });
+    // 2. Zod Input Validation
+    const parsed = claimBonusSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Please provide a valid work email address.' },
+        { status: 400 },
+      );
     }
 
-    const rawName = (name || 'Friend').trim();
-    const cleanName = escapeHtml(rawName);
-    const cleanEmail = escapeHtml(email.toLowerCase().trim());
-    const _cleanOrderId = escapeHtml((orderId || 'FREE_COMMUNITY_ACCESS').trim());
+    const rawName = (parsed.data.name || 'Friend').trim() || 'Friend';
+    const rawEmail = parsed.data.email.toLowerCase();
 
-    const downloadUrl = 'https://whoisalfaz.me/downloads/manychat-automation-bonus-pack.zip';
+    // Escape ONLY for HTML template interpolations (never for JSON SMTP recipients, subjects, or CRM fields)
+    const safeName = escapeHtml(rawName);
+    const safeEmail = escapeHtml(rawEmail);
+
+    const downloadUrl = `${SITE_URL}/downloads/manychat-automation-bonus-pack.zip`;
 
     // 3. Brevo Transactional Email & CRM Sync
-    const apiKey = process.env.BREVO_API_KEY;
-    const senderEmail = process.env.BREVO_SENDER_EMAIL || 'info@whoisalfaz.me';
+    const { apiKey, senderEmail, adminEmail } = getBrevoConfig();
 
     if (apiKey) {
       // Transactional Email HTML
@@ -54,7 +68,7 @@ export async function POST(request) {
               <h1>🎉 Your ManyChat Automation Blueprint Pack</h1>
             </div>
             <div class="content">
-              <p>Hi <strong>${cleanName}</strong>,</p>
+              <p>Hi <strong>${safeName}</strong>,</p>
               <p>Thank you for requesting your <strong>Production Automation Blueprint Pack</strong> for ManyChat and n8n!</p>
               
               <p>Your production-ready n8n workflow templates, schemas, and Quick Start Guide are ready to download below:</p>
@@ -73,12 +87,12 @@ export async function POST(request) {
               <hr style="border: 0; border-top: 1px solid #1e293b; margin: 28px 0;" />
 
               <p style="font-size: 13px; color: #94a3b8;">
-                Need help deploying this into your agency or e-commerce stack? Feel free to reply directly to this email or book a triage call at <a href="https://whoisalfaz.me/contact/" style="color: #0d9488;">whoisalfaz.me/contact/</a>.
+                Need help deploying this into your agency or e-commerce stack? Feel free to reply directly to this email or book a triage call at <a href="${SITE_URL}/contact/" style="color: #0d9488;">whoisalfaz.me/contact/</a>.
               </p>
 
               <p style="margin-top: 24px; font-size: 14px;">
                 Best regards,<br>
-                <strong>Alfaz Mahmud Rizve</strong><br>
+                <strong>${AUTHOR_NAME}</strong><br>
                 <span style="font-size: 12px; color: #64748b;">Systems Architect · whoisalfaz.me</span>
               </p>
             </div>
@@ -97,8 +111,8 @@ export async function POST(request) {
             <h2 style="color: #38bdf8; margin-top: 0;">🚨 New Blueprint Pack Download</h2>
             <p>A new user has requested the ManyChat &amp; n8n Automation Blueprint Pack:</p>
             <div style="background: #1e293b; padding: 16px; border-radius: 8px; margin: 16px 0;">
-              <p style="margin: 6px 0;"><strong>👤 Name:</strong> ${cleanName}</p>
-              <p style="margin: 6px 0;"><strong>✉️ Email:</strong> <a href="mailto:${cleanEmail}" style="color: #2dd4bf;">${cleanEmail}</a></p>
+              <p style="margin: 6px 0;"><strong>👤 Name:</strong> ${safeName}</p>
+              <p style="margin: 6px 0;"><strong>✉️ Email:</strong> <a href="mailto:${safeEmail}" style="color: #2dd4bf;">${safeEmail}</a></p>
               <p style="margin: 6px 0;"><strong>🕒 Date:</strong> ${new Date().toUTCString()}</p>
             </div>
             <p style="font-size: 12px; color: #94a3b8;">
@@ -107,49 +121,43 @@ export async function POST(request) {
           </div>
         `;
 
+        const adminRecipients = [{ email: CONTACT_EMAIL, name: 'Alfaz Contact' }];
+        if (adminEmail && adminEmail.toLowerCase() !== CONTACT_EMAIL.toLowerCase()) {
+          adminRecipients.push({ email: adminEmail, name: 'Alfaz Admin' });
+        }
+
+        const parsedListId = parseInt(process.env.BREVO_CONTACT_LIST_ID || '10', 10);
+        const listId = Number.isNaN(parsedListId) ? 10 : parsedListId;
+
         await Promise.allSettled([
           // 1. Email to User with Download Link
-          fetch('https://api.brevo.com/v3/smtp/email', {
-            method: 'POST',
-            headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              sender: { name: 'Alfaz Mahmud Rizve', email: senderEmail },
-              to: [{ email: cleanEmail, name: cleanName }],
-              replyTo: { email: senderEmail, name: 'Alfaz Mahmud Rizve' },
-              subject: '🎁 Your ManyChat & n8n Automation Blueprint Pack is Ready!',
-              htmlContent: htmlContent
-            })
+          sendBrevoEmail({
+            senderName: AUTHOR_NAME,
+            to: [{ email: rawEmail, name: rawName }],
+            replyTo: { email: senderEmail, name: AUTHOR_NAME },
+            subject: '🎁 Your ManyChat & n8n Automation Blueprint Pack is Ready!',
+            htmlContent,
           }),
 
           // 2. Instant Admin Alert to Alfaz (contact@whoisalfaz.me + configured admin email)
-          fetch('https://api.brevo.com/v3/smtp/email', {
-            method: 'POST',
-            headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              sender: { name: 'WhoisAlfaz Lead Engine', email: senderEmail },
-              to: [
-                { email: 'contact@whoisalfaz.me', name: 'Alfaz Contact' },
-                ...(process.env.BREVO_ADMIN_EMAIL ? [{ email: process.env.BREVO_ADMIN_EMAIL, name: 'Alfaz Admin' }] : [])
-              ],
-              replyTo: { email: cleanEmail, name: cleanName },
-              subject: `🚨 New Blueprint Download: ${cleanName}`,
-              htmlContent: adminAlertHtml
-            })
+          sendBrevoEmail({
+            senderName: 'WhoisAlfaz Lead Engine',
+            to: adminRecipients,
+            replyTo: { email: rawEmail, name: rawName },
+            subject: `🚨 New Blueprint Download: ${rawName}`,
+            htmlContent: adminAlertHtml,
           }),
 
           // 3. Upsert Contact in Brevo CRM with Tag
-          fetch('https://api.brevo.com/v3/contacts', {
-            method: 'POST',
-            headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              email: cleanEmail,
-              attributes: {
-                FIRSTNAME: cleanName,
-                MANYCHAT_BLUEPRINT_DOWNLOAD: true
-              },
-              updateEnabled: true
-            })
-          })
+          addBrevoContact({
+            email: rawEmail,
+            name: rawName,
+            listId,
+            attributes: {
+              FIRSTNAME: rawName,
+              MANYCHAT_BLUEPRINT_DOWNLOAD: true,
+            },
+          }),
         ]);
       } catch (brevoErr) {
         console.error('[Brevo Sync Error]', brevoErr);
@@ -158,10 +166,9 @@ export async function POST(request) {
 
     return NextResponse.json({
       success: true,
-      downloadUrl: downloadUrl,
-      message: 'Download link successfully prepared and dispatched to your email.'
+      downloadUrl,
+      message: 'Download link successfully prepared and dispatched to your email.',
     });
-
   } catch (err) {
     console.error('[Claim API Error]', err);
     return NextResponse.json({ error: 'An unexpected server error occurred.' }, { status: 500 });

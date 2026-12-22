@@ -21,20 +21,49 @@ function isPrivateOrLocalUrl(rawUrl) {
   }
 }
 
-test('SSRF Protection: lib/audit.ts must export isPrivateOrLocalUrl and self-guard runFullAudit', async () => {
-  const auditLibPath = path.resolve('lib/audit.ts');
-  assert.equal(fs.existsSync(auditLibPath), true, 'lib/audit.ts must exist');
+test('SSRF Protection: lib/audit/guard.ts must export SSRF guards and lib/audit must self-guard fetches', async () => {
+  const guardPath = path.resolve('lib/audit/guard.ts');
+  const auditIndexPath = path.resolve('lib/audit/index.ts');
+  const fetchContextPath = path.resolve('lib/audit/fetch-context.ts');
 
-  const content = fs.readFileSync(auditLibPath, 'utf8');
+  assert.equal(fs.existsSync(guardPath), true, 'lib/audit/guard.ts must exist');
+  assert.equal(fs.existsSync(auditIndexPath), true, 'lib/audit/index.ts must exist');
+  assert.equal(fs.existsSync(fetchContextPath), true, 'lib/audit/fetch-context.ts must exist');
+
+  const guardContent = fs.readFileSync(guardPath, 'utf8');
   assert.equal(
-    content.includes('export function isPrivateOrLocalUrl'),
+    guardContent.includes('export async function assertUrlAllowed'),
     true,
-    'lib/audit.ts must export isPrivateOrLocalUrl function'
+    'lib/audit/guard.ts must export assertUrlAllowed function'
   );
   assert.equal(
-    content.includes('isPrivateOrLocalUrl(normalized)'),
+    guardContent.includes('export function isPrivateIp'),
     true,
-    'lib/audit.ts runFullAudit must self-guard against SSRF'
+    'lib/audit/guard.ts must export isPrivateIp function'
+  );
+  assert.equal(
+    guardContent.includes('export function isPrivateOrLocalUrl'),
+    true,
+    'lib/audit/guard.ts must export isPrivateOrLocalUrl function'
+  );
+  assert.equal(
+    guardContent.includes('export function normalizeTargetUrl'),
+    true,
+    'lib/audit/guard.ts must export normalizeTargetUrl function'
+  );
+
+  const indexContent = fs.readFileSync(auditIndexPath, 'utf8');
+  assert.equal(
+    indexContent.includes('assertUrlAllowed(url'),
+    true,
+    'lib/audit/index.ts runAudit must self-guard against SSRF via assertUrlAllowed'
+  );
+
+  const fetchContent = fs.readFileSync(fetchContextPath, 'utf8');
+  assert.equal(
+    fetchContent.includes('assertUrlAllowed(current'),
+    true,
+    'lib/audit/fetch-context.ts fetchGuarded must enforce assertUrlAllowed on every redirect hop'
   );
 });
 
@@ -60,13 +89,20 @@ test('SSRF Protection: app/api/audit/route.ts must enforce SSRF guard against pr
 
   const content = fs.readFileSync(routePath, 'utf8');
   assert.equal(
-    content.includes('isPrivateOrLocalUrl'),
+    content.includes("from '@/lib/audit/guard'") &&
+      content.includes('normalizeTargetUrl') &&
+      content.includes('AuditGuardError'),
     true,
-    'app/api/audit/route.ts must check target URLs using isPrivateOrLocalUrl'
+    'app/api/audit/route.ts must import normalizeTargetUrl and AuditGuardError from @/lib/audit/guard'
   );
   assert.equal(
-    content.includes('isPrivateOrLocalUrl(normalizedUrl)'),
+    content.includes('normalizeTargetUrl(url)'),
     true,
-    'app/api/audit/route.ts must block private/local URLs before executing runFullAudit'
+    'app/api/audit/route.ts must validate target URLs via normalizeTargetUrl before executing runAudit'
+  );
+  assert.equal(
+    content.includes('runAudit(url)'),
+    true,
+    'app/api/audit/route.ts must delegate to runAudit (which enforces assertUrlAllowed DNS + IP SSRF checks)'
   );
 });

@@ -27,7 +27,7 @@ export default function ROICalculator() {
     };
 
     return (
-        <main className="min-h-screen pt-32 pb-20 px-6 bg-[#0a0a0a] text-white selection:bg-red-500/30">
+        <div className="min-h-screen pt-32 pb-20 px-6 bg-[#0a0a0a] text-white selection:bg-red-500/30">
 
             {/* Background Ambience */}
             <div className="fixed inset-0 bg-[#0a0a0a] -z-20" />
@@ -36,7 +36,7 @@ export default function ROICalculator() {
 
             <div className="max-w-4xl mx-auto">
                 {/* Nav Back */}
-                <Link href="/labs/" className="inline-flex items-center gap-2 text-slate-500 hover:text-white transition-colors mb-12 text-sm font-medium group">
+                <Link href="/labs/" prefetch={false} className="inline-flex items-center gap-2 text-slate-500 hover:text-white transition-colors mb-12 text-sm font-medium group">
                     <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
                     Back to Labs
                 </Link>
@@ -151,6 +151,7 @@ export default function ROICalculator() {
 
                             <Link
                                 href="/contact/"
+                                prefetch={false}
                                 className="w-full py-4 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl shadow-lg shadow-red-600/20 transition-all transform hover:-translate-y-1 text-center flex items-center justify-center gap-2 group text-sm uppercase tracking-wider"
                             >
                                 Stop Losing Money – Book a Fix
@@ -230,6 +231,7 @@ export default function ROICalculator() {
                 <div className="grid sm:grid-cols-2 gap-5">
                     <Link
                         href="/audit/"
+                        prefetch={false}
                         className="group p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-teal-500/30 transition-all hover:-translate-y-1"
                     >
                         <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-400 mb-4 group-hover:scale-110 transition-transform">
@@ -243,6 +245,7 @@ export default function ROICalculator() {
                     </Link>
                     <Link
                         href="/services/"
+                        prefetch={false}
                         className="group p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-purple-500/30 transition-all hover:-translate-y-1"
                     >
                         <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 mb-4 group-hover:scale-110 transition-transform">
@@ -257,7 +260,7 @@ export default function ROICalculator() {
                 </div>
 
             </div>
-        </main>
+        </div>
     );
 }
 

@@ -52,7 +52,7 @@ export default function ContactPage() {
     ];
 
     return (
-        <main className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300 relative overflow-hidden">
+        <div className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300 relative overflow-hidden">
             {/* BACKGROUND ELEMENTS */}
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-teal-500/10 via-slate-50 to-slate-50 dark:from-blue-900/20 dark:via-[#0a0a0a] dark:to-[#0a0a0a] -z-10 transition-colors duration-300" />
 
@@ -87,7 +87,7 @@ export default function ContactPage() {
                             <div>
                                 <h2 className="text-slate-900 dark:text-white font-black text-xl tracking-tight uppercase transition-colors duration-300">Consulting Calls</h2>
                                 <p className="text-slate-500 dark:text-slate-400 text-sm mb-2 font-medium">Book a 30-minute deep-dive architecture session.</p>
-                                <Link href="#contact-form" className="text-purple-600 dark:text-purple-400 font-bold hover:underline transition-colors duration-300">Book availability &rarr;</Link>
+                                <Link href="#contact-form" prefetch={false} className="text-purple-600 dark:text-purple-400 font-bold hover:underline transition-colors duration-300">Book availability &rarr;</Link>
                             </div>
                         </div>
                     </div>
@@ -197,7 +197,7 @@ export default function ContactPage() {
 
             {/* SEO CONTENT FOOTER */}
             <DefaultContentFooter />
-        </main>
+        </div>
     );
 }
 

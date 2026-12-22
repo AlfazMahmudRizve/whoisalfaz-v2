@@ -22,12 +22,14 @@ export default function NotFound() {
             <div className="flex flex-col sm:flex-row gap-4">
                 <Link
                     href="/"
+                    prefetch={false}
                     className="px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-lg transition-colors shadow-lg shadow-blue-500/20"
                 >
                     Return Home
                 </Link>
                 <Link
                     href="/blog/"
+                    prefetch={false}
                     className="px-8 py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg border border-white/10 transition-colors"
                 >
                     Read Blog

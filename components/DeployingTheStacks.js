@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { ShieldCheck, Star } from 'lucide-react';
 import { normalizeAffiliateKey } from '@/lib/affiliate-catalog';
 
@@ -285,12 +284,17 @@ export const AFFILIATE_DATA = {
     }
 };
 
-const AffiliateCard = ({ data, id, index = 0 }) => (
-    <Link 
-        href={data.url} 
-        target="_blank" 
-        rel="noopener noreferrer sponsored" 
-        key={id} 
+const AffiliateCard = ({ data, id, index = 0 }) => {
+    const href = data.url.startsWith('/go/') && !data.url.endsWith('/')
+        ? `${data.url}/`
+        : data.url;
+
+    return (
+    <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer sponsored"
+        key={id}
         style={{ animationDelay: `${index * 150}ms` }}
         className="animate-in fade-in zoom-in-[0.98] duration-700 fill-mode-both bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/10 rounded-2xl p-6 shadow-xl dark:shadow-none hover:border-teal-500/50 hover:shadow-2xl transition-all group overflow-hidden relative block flex flex-col justify-between h-full"
     >
@@ -331,8 +335,9 @@ const AffiliateCard = ({ data, id, index = 0 }) => (
                 )}
             </div>
         </div>
-    </Link>
-);
+    </a>
+    );
+};
 
 export default function DeployingTheStacks({ affiliates = [] }) {
     // Determine Primary (explicitly requested) Affiliates with normalization

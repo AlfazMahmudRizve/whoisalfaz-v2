@@ -28,6 +28,15 @@ export function sanityImageUrl(url: string | null | undefined, width: number): s
   return `${url}?w=${width}&auto=format`
 }
 
+function normalizePostList(posts: any[]) {
+  return (posts || []).map((post: any) => {
+    if (post?.slug?.current) {
+      post.slug.current = normalizePostSlug(post.slug.current)
+    }
+    return post
+  })
+}
+
 export const getSanityPosts = cache(async () => {
   const query = `*[_type == "post"] | order(date desc) {
     title,
@@ -39,12 +48,63 @@ export const getSanityPosts = cache(async () => {
     "categories": categories[]->name
   }`
   const posts = await client.fetch(query)
-  return (posts || []).map((post: any) => {
-    if (post?.slug?.current) {
-      post.slug.current = normalizePostSlug(post.slug.current)
-    }
-    return post
-  })
+  return normalizePostList(posts)
+})
+
+export const getRecentSanityPosts = cache(async (limit = 3) => {
+  const query = `*[_type == "post"] | order(date desc)[0...$limit] {
+    title,
+    slug,
+    description,
+    date,
+    "modified": _updatedAt,
+    "image": image.asset->url,
+    "categories": categories[]->name
+  }`
+  const posts = await client.fetch(query, { limit })
+  return normalizePostList(posts)
+})
+
+export const getSanityPostsBySlugs = cache(async (slugs: string[]) => {
+  if (!slugs || slugs.length === 0) return []
+  const query = `*[_type == "post" && slug.current in $slugs] | order(date desc) {
+    title,
+    slug,
+    description,
+    date,
+    "modified": _updatedAt,
+    "image": image.asset->url,
+    "categories": categories[]->name
+  }`
+  const posts = await client.fetch(query, { slugs })
+  return normalizePostList(posts)
+})
+
+export const getSanityPostSlugs = cache(async () => {
+  const query = `*[_type == "post"]{ "slug": slug.current }`
+  const rows: Array<{ slug?: string }> = await client.fetch(query)
+  const seen = new Set<string>()
+  const result: Array<{ slug: string }> = []
+  for (const row of rows || []) {
+    if (!row?.slug) continue
+    const normalized = normalizePostSlug(row.slug)
+    if (!normalized || seen.has(normalized)) continue
+    seen.add(normalized)
+    result.push({ slug: normalized })
+  }
+  return result
+})
+
+export const getSanityPostsLite = cache(async () => {
+  const query = `*[_type == "post"] | order(date desc) {
+    title,
+    slug,
+    date,
+    "modified": _updatedAt,
+    "categories": categories[]->name
+  }`
+  const posts = await client.fetch(query)
+  return normalizePostList(posts)
 })
 
 export const getSanityPostBySlug = cache(async (slug: string) => {
@@ -74,6 +134,22 @@ export const getSanityCategories = cache(async () => {
   return client.fetch(query)
 })
 
+const DEFAULT_REQUIRED_CATEGORIES = [
+  { name: 'AI Content Systems', slug: { current: 'ai-content-systems' }, count: 1 },
+  { name: '30 Days of n8n Automation', slug: { current: '30-days-of-n8n-automation' }, count: 1 },
+]
+
+export const getSanityCategoriesWithDefaults = cache(async () => {
+  const rawCategories = await getSanityCategories()
+  const categories = [...(rawCategories || [])]
+  for (const req of DEFAULT_REQUIRED_CATEGORIES) {
+    if (!categories.some((c: any) => c.slug?.current === req.slug.current)) {
+      categories.push({ ...req })
+    }
+  }
+  return categories
+})
+
 export const getSanityPostsByCategory = cache(async (categorySlug: string) => {
   const query = `*[_type == "post" && $categorySlug in categories[]->slug.current] | order(date desc) {
     title,
@@ -85,12 +161,7 @@ export const getSanityPostsByCategory = cache(async (categorySlug: string) => {
     "categories": categories[]->name
   }`
   const posts = await client.fetch(query, { categorySlug })
-  return (posts || []).map((post: any) => {
-    if (post?.slug?.current) {
-      post.slug.current = normalizePostSlug(post.slug.current)
-    }
-    return post
-  })
+  return normalizePostList(posts)
 })
 
 export const getSanityCategoryBySlug = cache(async (categorySlug: string) => {

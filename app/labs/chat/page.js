@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, Send, User, Sparkles, ArrowRight, Search, Zap, Bot, ShieldCheck, HelpCircle, Terminal } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
+import { getChatReply } from '@/components/GlobalChatWidget';
 
 export default function ChatPage() {
     const [messages, setMessages] = useState([
@@ -18,13 +19,14 @@ export default function ChatPage() {
     const [inputValue, setInputValue] = useState('');
     const [isTyping, setIsTyping] = useState(false);
 
-    const handleSend = async (e) => {
+    const handleSend = (e) => {
         e.preventDefault();
-        if (!inputValue.trim()) return;
+        const userText = inputValue.trim();
+        if (!userText || isTyping) return;
 
         const userMsg = {
             id: Date.now() + Math.random(),
-            text: inputValue,
+            text: userText,
             sender: 'user',
             timestamp: new Date()
         };
@@ -33,38 +35,17 @@ export default function ChatPage() {
         setInputValue('');
         setIsTyping(true);
 
-        try {
-            const response = await fetch('/api/chat', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: inputValue }),
-            });
-
-            const data = await response.json();
-
-            if (response.ok) {
-                const aiMsg = {
-                    id: Date.now() + 1 + Math.random(),
-                    text: data.reply,
-                    sender: 'ai',
-                    timestamp: new Date()
-                };
-                setMessages(prev => [...prev, aiMsg]);
-            } else {
-                throw new Error(data.error || 'Failed to fetch');
-            }
-        } catch (error) {
-            console.error('Chat Error:', error);
-            const errorMsg = {
+        setTimeout(() => {
+            const reply = getChatReply(userText);
+            const aiMsg = {
                 id: Date.now() + 1 + Math.random(),
-                text: "Sorry, I'm having trouble connecting to my brain right now. Please try again later.",
+                text: reply,
                 sender: 'ai',
                 timestamp: new Date()
             };
-            setMessages(prev => [...prev, errorMsg]);
-        } finally {
+            setMessages(prev => [...prev, aiMsg]);
             setIsTyping(false);
-        }
+        }, 500);
     };
 
     const sampleQueries = [
@@ -75,7 +56,7 @@ export default function ChatPage() {
     ];
 
     return (
-        <main className="min-h-screen bg-[#0a0a0a] flex flex-col pt-24 pb-16 px-4 md:px-0 relative overflow-hidden selection:bg-teal-500/30 text-white">
+        <div className="min-h-screen bg-[#0a0a0a] flex flex-col pt-24 pb-16 px-4 md:px-0 relative overflow-hidden selection:bg-teal-500/30 text-white">
 
             {/* Background Ambience */}
             <div className="fixed inset-0 bg-[#0a0a0a] -z-20" />
@@ -85,7 +66,7 @@ export default function ChatPage() {
             {/* Header */}
             <div className="max-w-3xl mx-auto w-full flex items-center justify-between mb-6 px-4">
                 <h1 className="sr-only">Alfaz AI Chat - Automation & RevOps Assistant</h1>
-                <Link href="/labs/" className="flex items-center gap-2 text-slate-500 hover:text-white transition-colors text-sm font-medium group">
+                <Link href="/labs/" prefetch={false} className="flex items-center gap-2 text-slate-500 hover:text-white transition-colors text-sm font-medium group">
                     <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
                     Back to Labs
                 </Link>
@@ -102,7 +83,7 @@ export default function ChatPage() {
                 <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
                     <AnimatePresence initial={false}>
                         {messages.map((msg) => (
-                            <motion.div
+                            <m.div
                                 key={msg.id}
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -128,12 +109,12 @@ export default function ChatPage() {
                                 `}>
                                     {msg.text}
                                 </div>
-                            </motion.div>
+                            </m.div>
                         ))}
 
                         {/* Typing Indicator */}
                         {isTyping && (
-                            <motion.div
+                            <m.div
                                 initial={{ opacity: 0, y: 10 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 className="flex gap-4"
@@ -146,7 +127,7 @@ export default function ChatPage() {
                                     <div className="w-1.5 h-1.5 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                                     <div className="w-1.5 h-1.5 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                                 </div>
-                            </motion.div>
+                            </m.div>
                         )}
                     </AnimatePresence>
                 </div>
@@ -236,7 +217,7 @@ export default function ChatPage() {
 
             {/* Cross-links to prevent dead end */}
             <div className="max-w-3xl mx-auto w-full grid grid-cols-2 gap-3 px-4">
-                <Link href="/audit/" className="group flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-teal-500/20 transition-all">
+                <Link href="/audit/" prefetch={false} className="group flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-teal-500/20 transition-all">
                     <div className="w-8 h-8 rounded-lg bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-400 flex-shrink-0 group-hover:scale-110 transition-transform">
                         <Search size={14} />
                     </div>
@@ -245,7 +226,7 @@ export default function ChatPage() {
                         <span className="text-slate-500 text-[10px]">Check your site</span>
                     </div>
                 </Link>
-                <Link href="/services/" className="group flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-purple-500/20 transition-all">
+                <Link href="/services/" prefetch={false} className="group flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-purple-500/20 transition-all">
                     <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 flex-shrink-0 group-hover:scale-110 transition-transform">
                         <Zap size={14} />
                     </div>
@@ -255,7 +236,7 @@ export default function ChatPage() {
                     </div>
                 </Link>
             </div>
-        </main>
+        </div>
     );
 }
 

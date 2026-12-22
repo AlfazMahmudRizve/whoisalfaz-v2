@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSanityPosts, getSanityCategories } from '@/lib/sanity.client';
-import { serviceData } from '@/lib/serviceData';
+import { getCanonicalSiteData } from '@/lib/site-urls';
 import { submitToBing, submitToIndexNow } from '@/lib/bing';
 
 // Explicitly set dynamic force so Next.js doesn't cache this route and always executes it
@@ -20,41 +19,8 @@ export async function GET(request: Request) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const baseUrl = 'https://whoisalfaz.me';
-
-        // 1. Static Routes (Core Pages - mirrors sitemap.ts)
-        const staticRoutes = [
-            '/',
-            '/about/',
-            '/portfolio/',
-            '/blog/',
-            '/blog/30-days-of-n8n/',
-            '/case-studies/',
-            '/contact/',
-            '/services/',
-            '/partners/',
-            '/labs/',
-            '/labs/roi/',
-            '/audit/',
-            '/terms/',
-            '/privacy-policy/',
-        ].map(route => `${baseUrl}${route}`);
-
-        // 2. Dynamic Service Pages (mirrors sitemap.ts)
-        const serviceSlugs = Object.keys(serviceData).filter(slug => slug !== 'technical-seo');
-        const serviceRoutes = serviceSlugs.map(slug => `${baseUrl}/services/${slug}/`);
-
-        // 3. Dynamic Blog Posts (mirrors sitemap.ts)
-        const posts = await getSanityPosts();
-        const blogRoutes = posts.map((post: { slug: { current: string } }) => `${baseUrl}/blog/${post.slug.current}/`);
-
-        // 4. Dynamic Blog Categories (mirrors sitemap.ts)
-        const categories = await getSanityCategories();
-        const validCategories = categories.filter((cat: { count: number }) => cat.count > 0);
-        const categoryRoutes = validCategories.map((cat: { slug: { current: string } }) => `${baseUrl}/blog/category/${cat.slug.current}`);
-
-        // Combine all canonical search engine indexable routes
-        const allUrls = [...staticRoutes, ...serviceRoutes, ...blogRoutes, ...categoryRoutes];
+        // Combine all canonical search engine indexable routes (mirrors sitemap.ts)
+        const { allUrls } = await getCanonicalSiteData();
 
         console.log(`[Bing Submit] Starting submission for ${allUrls.length} URLs`);
 

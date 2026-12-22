@@ -1,5 +1,5 @@
 
-import { getSanityPosts } from '@/lib/sanity.client';
+import { getSanityPosts, sanityImageUrl } from '@/lib/sanity.client';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Search, Clock, ArrowRight } from 'lucide-react';
@@ -17,21 +17,22 @@ export const metadata = {
 };
 
 export default async function SearchPage({ searchParams }) {
-    const posts = await getSanityPosts();
-
-    // Handle Search Filter (Next.js 15+ async searchParams)
+    // Handle Search Filter (Next.js 15+ async searchParams) — skip Sanity read if query is empty
     const { q } = searchParams ? await searchParams : {};
+    const query = (q || '').trim();
 
-    // Filter posts if query exists
-    const displayPosts = q
-        ? posts.filter(post =>
-            post.title.toLowerCase().includes(q.toLowerCase()) ||
-            (post.description || '').toLowerCase().includes(q.toLowerCase())
-        )
-        : [];
+    let displayPosts = [];
+    if (query) {
+        const posts = await getSanityPosts();
+        const lowerQuery = query.toLowerCase();
+        displayPosts = posts.filter(post =>
+            post.title.toLowerCase().includes(lowerQuery) ||
+            (post.description || '').toLowerCase().includes(lowerQuery)
+        );
+    }
 
     return (
-        <main className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
+        <div className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
             {/* BACKGROUND */}
             <div className="fixed inset-0 bg-slate-50 dark:bg-[#0a0a0a] -z-20 transition-colors duration-300" />
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teal-50/30 via-slate-50 to-slate-50 dark:from-blue-900/10 dark:via-[#0a0a0a] dark:to-[#0a0a0a] -z-10 transition-colors duration-300" />
@@ -46,20 +47,20 @@ export default async function SearchPage({ searchParams }) {
                     </div>
                 </div>
 
-                {q && (
+                {query && (
                     <div className="mb-8 text-slate-500 dark:text-slate-400 text-sm transition-colors duration-300">
-                        Showing results for: <span className="text-slate-900 dark:text-white font-bold transition-colors duration-300">&quot;{q}&quot;</span>
+                        Showing results for: <span className="text-slate-900 dark:text-white font-bold transition-colors duration-300">&quot;{query}&quot;</span>
                     </div>
                 )}
 
                 {displayPosts?.length > 0 ? (
                     <div className="grid md:grid-cols-2 gap-8">
                         {displayPosts?.map((post) => (
-                            <Link key={post.slug.current} href={`/blog/${post.slug.current}/`} className="group">
+                            <Link key={post.slug.current} href={`/blog/${post.slug.current}/`} prefetch={false} className="group">
                                 <article className="h-full bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden hover:border-teal-500/50 dark:hover:border-blue-500/50 transition-all hover:-translate-y-1 shadow-sm dark:shadow-none">
                                     <div className="h-48 bg-slate-100 dark:bg-slate-800 relative">
                                         {post.image ? (
-                                            <Image src={post.image} alt={post.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
+                                            <Image src={sanityImageUrl(post.image, 800)} alt={post.title} fill unoptimized sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
                                         ) : (
                                             <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-700">
                                                 <span className="text-xs">No Image</span>
@@ -87,11 +88,11 @@ export default async function SearchPage({ searchParams }) {
                 ) : (
                     <div className="text-center py-20 bg-slate-100 dark:bg-white/5 rounded-2xl border border-slate-200 dark:border-white/10 transition-colors duration-300">
                         <Search size={48} className="mx-auto text-slate-300 dark:text-slate-600 mb-4" />
-                        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 transition-colors duration-300">{q ? "No results found" : "Enter a search term"}</h3>
-                        <p className="text-slate-500 dark:text-slate-400">Try searching for a different keyword or browse our <Link href="/blog/" className="text-teal-600 dark:text-blue-400 hover:underline">Blog</Link>.</p>
+                        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 transition-colors duration-300">{query ? "No results found" : "Enter a search term"}</h3>
+                        <p className="text-slate-500 dark:text-slate-400">Try searching for a different keyword or browse our <Link href="/blog/" prefetch={false} className="text-teal-600 dark:text-blue-400 hover:underline">Blog</Link>.</p>
                     </div>
                 )}
             </div>
-        </main>
+        </div>
     );
 }

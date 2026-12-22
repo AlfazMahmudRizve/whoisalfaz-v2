@@ -1,7 +1,9 @@
-import { getSanityPostsByCategory } from '@/lib/sanity.client';
+import { getSanityPostsByCategory, sanityImageUrl } from '@/lib/sanity.client';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, Clock, ArrowRight, PlayCircle } from 'lucide-react';
+
+export const revalidate = false;
 
 export const metadata = {
   title: '30 Days of n8n & Automation Series | whoisalfaz',
@@ -84,7 +86,7 @@ export default async function SeriesIndexPage() {
   };
 
   return (
-    <main className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
+    <div className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
       {/* JSON-LD SCHEMA */}
       <script
         type="application/ld+json"
@@ -129,6 +131,7 @@ export default async function SeriesIndexPage() {
             <div className="mt-8">
               <Link
                 href="/store/"
+                prefetch={false}
                 className="btn-shimmer inline-flex items-center gap-2 px-8 py-3 bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold uppercase tracking-wider rounded-xl transition-all"
               >
                 Get the Complete Bundle <ArrowRight size={16} />
@@ -151,7 +154,7 @@ export default async function SeriesIndexPage() {
                 {/* Thumbnail */}
                 {post.image && (
                   <div className="shrink-0 w-full md:w-48 aspect-video rounded-2xl overflow-hidden relative border border-slate-100 dark:border-white/5">
-                    <Image src={post.image} alt={post.title} fill sizes="(max-width: 768px) 100vw, 300px" className="object-cover group-hover:scale-105 transition-transform duration-700" />
+                    <Image src={sanityImageUrl(post.image, 600)} alt={post.title} fill unoptimized sizes="(max-width: 768px) 100vw, 300px" className="object-cover group-hover:scale-105 transition-transform duration-700" />
                   </div>
                 )}
 
@@ -203,6 +206,6 @@ export default async function SeriesIndexPage() {
         </section>
 
       </div>
-    </main>
+    </div>
   );
 }

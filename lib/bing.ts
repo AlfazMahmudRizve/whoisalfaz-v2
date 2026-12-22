@@ -84,20 +84,3 @@ export async function submitToIndexNow(urls: string[]) {
         throw error;
     }
 }
-
-export async function pingGoogle() {
-    const sitemapUrl = encodeURIComponent('https://whoisalfaz.me/sitemap.xml');
-    const endpoint = `https://www.google.com/ping?sitemap=${sitemapUrl}`;
-
-    try {
-        const response = await fetch(endpoint, { method: 'GET' });
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`Google Ping Error: ${response.status} - ${errorText}`);
-        }
-        return { success: true, message: "Google sitemap ping successful" };
-    } catch (error) {
-        console.error('[Google Ping] Failed:', error);
-        throw error;
-    }
-}

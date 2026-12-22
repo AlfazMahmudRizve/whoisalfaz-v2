@@ -1,5 +1,7 @@
-import { getSanityPosts, getSanityCategories } from '@/lib/sanity.client';
+import { getRecentSanityPosts, getSanityCategories } from '@/lib/sanity.client';
 import ProductionHomepage from '@/components/homepage/ProductionHomepage';
+
+export const revalidate = false;
 
 export const metadata = {
   title: "Alfaz Mahmud Rizve | GTM & RevOps Architect",
@@ -33,20 +35,16 @@ export const metadata = {
 };
 
 export default async function Home() {
-  let posts = [];
-  let categories = [];
-  try {
-    posts = await getSanityPosts();
-  } catch (err) {
-    console.error('Failed to fetch Sanity posts for homepage:', err);
-    posts = [];
-  }
-  try {
-    categories = await getSanityCategories();
-  } catch (err) {
-    console.error('Failed to fetch Sanity categories for homepage:', err);
-    categories = [];
-  }
+  const [posts, categories] = await Promise.all([
+    getRecentSanityPosts(3).catch((err) => {
+      console.error('Failed to fetch Sanity posts for homepage:', err);
+      return [];
+    }),
+    getSanityCategories().catch((err) => {
+      console.error('Failed to fetch Sanity categories for homepage:', err);
+      return [];
+    }),
+  ]);
 
   const homeFaqSchema = {
     "@context": "https://schema.org",
@@ -95,54 +93,12 @@ export default async function Home() {
     ]
   };
 
-  const personSchema = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Alfaz Mahmud Rizve",
-    "url": "https://whoisalfaz.me",
-    "image": "https://whoisalfaz.me/profile.jpg",
-    "jobTitle": "GTM & RevOps Architect",
-    "description": "Alfaz Mahmud Rizve is a GTM & RevOps architect. He specializes in building autonomous revenue systems for SaaS companies, digital agencies, and scaling businesses using SEO & organic growth architectures, n8n workflows, and high-performance Next.js web applications.",
-    "sameAs": [
-      "https://www.linkedin.com/in/alfaz-mahmud-rizve/",
-      "https://x.com/whois_alfaz",
-      "https://github.com/AlfazMahmudRizve",
-      "https://www.youtube.com/@whoisalfazz",
-      "https://www.youtube.com/@alfazreviews",
-      "https://www.tiktok.com/@alfaz.tech.product"
-    ],
-    "knowsAbout": [
-      "GTM & RevOps Architecture",
-      "SEO & Organic Growth",
-      "Technical SEO",
-      "n8n Workflow Automation",
-      "Next.js Web Applications",
-      "AI Agent Architecture",
-      "Headless CMS",
-      "Full Stack Development",
-      "Supabase",
-      "Lead Enrichment Automation",
-      "Progressive Web Apps"
-    ],
-    "worksFor": {
-      "@type": "Organization",
-      "name": "whoisalfaz",
-      "url": "https://whoisalfaz.me"
-    }
-  };
-
   return (
     <>
       {/* FAQ SCHEMA */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homeFaqSchema) }}
-      />
-
-      {/* PERSON SCHEMA — E-E-A-T Entity Signal */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
       />
 
       {/* Particle-morph gate, runs before the homepage markup is

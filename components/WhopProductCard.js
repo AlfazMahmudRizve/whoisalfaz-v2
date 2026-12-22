@@ -12,6 +12,7 @@ export default function WhopProductCard({
   return (
     <Link
       href={checkoutUrl}
+      prefetch={false}
       target="_blank"
       rel="noopener noreferrer sponsored"
       className="group block"

@@ -1,13 +1,12 @@
 import { Suspense } from 'react';
 
-import { getSanityPosts, getSanityCategories, sanityImageUrl } from '@/lib/sanity.client';
+import { getSanityPosts, getSanityCategoriesWithDefaults, sanityImageUrl } from '@/lib/sanity.client';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronRight, Clock, ArrowRight } from 'lucide-react';
 
 import SearchWidget from '../../components/SearchWidget';
 import DefaultContentFooter from '../../components/footers/DefaultContentFooter';
-import { FadeUp, StaggerContainer, StaggerItem } from '@/components/MotionWrappers';
 
 export const revalidate = false; // Fully static — use on-demand revalidation via /api/revalidate
 
@@ -31,23 +30,15 @@ export const metadata = {
 };
 
 export default async function BlogPage() {
-    const posts = await getSanityPosts();
-    const rawCategories = await getSanityCategories();
-    const defaultRequiredCategories = [
-        { name: "AI Content Systems", slug: { current: "ai-content-systems" }, count: "Featured" },
-        { name: "30 Days of n8n Automation", slug: { current: "30-days-of-n8n-automation" }, count: "Series" }
-    ];
-    const categories = [...(rawCategories || [])];
-    defaultRequiredCategories.forEach(req => {
-        if (!categories.some(c => c.slug?.current === req.slug.current)) {
-            categories.push(req);
-        }
-    });
+    const [posts, categories] = await Promise.all([
+        getSanityPosts(),
+        getSanityCategoriesWithDefaults(),
+    ]);
 
     const recentPosts = posts?.slice(0, 5); // Top 5 for sidebar
 
     return (
-        <main className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
+        <div className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
             {/* CollectionPage Schema */}
             <script
                 type="application/ld+json"
@@ -78,7 +69,7 @@ export default async function BlogPage() {
                 {/* === LEFT COLUMN: MAIN CONTENT === */}
                 <div>
                     {/* HERO SECTION */}
-                    <FadeUp className="mb-20 text-center lg:text-left">
+                    <div className="mb-20 text-center lg:text-left">
                         <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6 leading-tight uppercase tracking-tight">
                             AI automation, Next.js, SEO and <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-emerald-500 dark:from-blue-400 dark:to-purple-400">growth for SaaS and agencies</span>
                         </h1>
@@ -94,9 +85,9 @@ export default async function BlogPage() {
                                     <p className="text-slate-600 dark:text-slate-400 mb-8 leading-relaxed text-[15px] font-medium">
                                         Discover a variety of topics tailored to your interests. Our blog categories cover everything from AI tool reviews to practical case studies, enriching your knowledge and keeping you informed.
                                     </p>
-                                    <button className="px-8 py-4 bg-teal-600 dark:bg-transparent border-2 border-transparent dark:border-white text-white font-black uppercase tracking-widest text-xs rounded-xl hover:bg-teal-700 dark:hover:bg-white dark:hover:text-black transition-all shadow-md dark:shadow-none">
+                                    <Link href="/labs/" prefetch={false} className="inline-block px-8 py-4 bg-teal-600 dark:bg-transparent border-2 border-transparent dark:border-white text-white font-black uppercase tracking-widest text-xs rounded-xl hover:bg-teal-700 dark:hover:bg-white dark:hover:text-black transition-all shadow-md dark:shadow-none">
                                         Get a Free Playbook
-                                    </button>
+                                    </Link>
                                 </div>
                                 {/* Playbook Image */}
                                 <div className="relative h-64 w-full flex items-center justify-center overflow-hidden">
@@ -106,10 +97,10 @@ export default async function BlogPage() {
                             {/* Glow Effect */}
                             <div className="absolute top-0 right-0 w-64 h-64 bg-teal-500/10 dark:bg-blue-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
                         </div>
-                    </FadeUp>
+                    </div>
 
                     {/* TOPICS / CATEGORIES */}
-                    <FadeUp delay={0.15} className="mb-20">
+                    <div className="mb-20">
                         <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-8 border-b border-slate-200 dark:border-white/10 pb-4 uppercase tracking-tight">Topics</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             {categories?.filter(cat => cat.count > 0 && cat.slug?.current !== 'learn-automation-in-30-days').map((cat, i) => (
@@ -123,17 +114,17 @@ export default async function BlogPage() {
                             ))}
                             {!categories && <div className="text-slate-500 text-sm font-medium animate-pulse">Loading topics...</div>}
                         </div>
-                    </FadeUp>
+                    </div>
 
                     {/* BLOG ARCHIVE */}
-                    <FadeUp delay={0.3} className="mb-20">
+                    <div className="mb-20">
                         <div className="text-center md:text-left mb-12 border-b border-slate-200 dark:border-white/10 pb-4">
                             <h3 className="text-2xl font-black text-slate-900 dark:text-white inline-block uppercase tracking-tight">Blog Archive</h3>
                         </div>
 
-                        <StaggerContainer className="grid md:grid-cols-2 gap-8">
+                        <div className="grid md:grid-cols-2 gap-8">
                             {posts?.map((post, postIndex) => (
-                                <StaggerItem key={post.slug.current} className="h-full">
+                                <div key={post.slug.current} className="h-full">
                                     <Link href={`/blog/${post.slug.current}/`} prefetch={false} className="group block h-full">
                                         <article className="h-full bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/10 rounded-[2rem] overflow-hidden hover:border-teal-400/50 dark:hover:border-blue-500/50 transition-all duration-500 hover:-translate-y-2 shadow-xl dark:shadow-sm flex flex-col">
                                             
@@ -177,15 +168,15 @@ export default async function BlogPage() {
                                             </div>
                                         </article>
                                     </Link>
-                                </StaggerItem>
+                                </div>
                             ))}
-                        </StaggerContainer>
-                    </FadeUp>
+                        </div>
+                    </div>
                 </div>
 
                 {/* === RIGHT COLUMN: SIDEBAR === */}
                 <div className="hidden lg:block sticky top-32 h-[calc(100vh-8rem)] min-w-[350px]">
-                    <FadeUp delay={0.4} className="h-full overflow-y-auto pb-8 space-y-12 scrollbar-none">
+                    <div className="h-full overflow-y-auto pb-8 space-y-12 scrollbar-none">
 
                     {/* SEARCH */}
                     <Suspense fallback={<div className="h-12 bg-white dark:bg-white/5 rounded-xl animate-pulse border border-slate-200 dark:border-transparent" />}>
@@ -195,18 +186,18 @@ export default async function BlogPage() {
                     {/* RECENT POSTS */}
                     <div className="bg-white dark:bg-transparent p-6 rounded-[2rem] border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none">
                         <div className="text-xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight">Recent Posts</div>
-                        <StaggerContainer className="space-y-6">
+                        <div className="space-y-6">
                             {recentPosts?.map((post) => (
-                                <StaggerItem key={post.slug.current} className="block">
+                                <div key={post.slug.current} className="block">
                                     <Link href={`/blog/${post.slug.current}/`} prefetch={false} className="group block">
                                         <div className="text-slate-800 dark:text-slate-300 text-[15px] font-bold group-hover:text-teal-600 dark:group-hover:text-blue-400 transition-colors line-clamp-2 mb-2 leading-snug">
                                             {post.title}
                                         </div>
                                         <span className="text-[10px] uppercase font-black tracking-widest text-slate-400 dark:text-slate-600 block">{new Date(post.date).toLocaleDateString()}</span>
                                     </Link>
-                                </StaggerItem>
+                                </div>
                             ))}
-                        </StaggerContainer>
+                        </div>
                     </div>
 
 
@@ -216,7 +207,7 @@ export default async function BlogPage() {
                         <div className="text-xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight">Featured Series</div>
                         <ul className="space-y-3 text-[15px] font-medium text-slate-500 dark:text-slate-400">
                             <li><Link href="/blog/30-days-of-n8n/" prefetch={false} className="hover:text-teal-600 dark:hover:text-blue-400 block py-1 transition-colors font-bold">30 Days of n8n Mastery</Link></li>
-                            <li><Link href="/case-studies/" className="hover:text-teal-600 dark:hover:text-blue-400 block py-1 transition-colors font-bold">Client Case Studies & ROI</Link></li>
+                            <li><Link href="/case-studies/" prefetch={false} className="hover:text-teal-600 dark:hover:text-blue-400 block py-1 transition-colors font-bold">Client Case Studies & ROI</Link></li>
                         </ul>
                     </div>
 
@@ -225,7 +216,7 @@ export default async function BlogPage() {
                         <div className="text-xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight">Categories</div>
                         <ul className="space-y-3">
                             {categories?.map(cat => (
-                                <li key={cat.slug}>
+                                <li key={cat.slug.current}>
                                     <Link href={`/blog/category/${cat.slug.current}/`} prefetch={false} className="text-[14px] font-bold text-slate-600 dark:text-slate-400 hover:text-teal-600 dark:hover:text-blue-400 flex items-center justify-between py-2 border-b border-slate-100 dark:border-white/5 group transition-colors">
                                         <span>{cat.name}</span>
                                         <span className="opacity-0 group-hover:opacity-100 transition-opacity"><ChevronRight size={14} /></span>
@@ -235,13 +226,13 @@ export default async function BlogPage() {
                         </ul>
                     </div>
 
-                    </FadeUp>
+                    </div>
                 </div>
 
             </div>
 
             {/* SEO CONTENT FOOTER */}
             <DefaultContentFooter />
-        </main>
+        </div>
     );
 }

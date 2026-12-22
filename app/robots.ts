@@ -51,13 +51,13 @@ export default function robots(): MetadataRoute.Robots {
             },
             {
                 userAgent: 'ChatGPT-User',
-                allow: '/',
-                disallow: privateDisallows,
+                allow: ['/api/agent', '/api/mcp'],
+                disallow: '/',
             },
             {
                 userAgent: 'GPTBot',
-                allow: '/',
-                disallow: privateDisallows,
+                allow: ['/api/agent', '/api/mcp'],
+                disallow: '/',
             },
 
             // =========================================================================
@@ -65,8 +65,8 @@ export default function robots(): MetadataRoute.Robots {
             // =========================================================================
             {
                 userAgent: 'ClaudeBot',
-                allow: '/',
-                disallow: privateDisallows,
+                allow: ['/api/agent', '/api/mcp'],
+                disallow: '/',
             },
             {
                 userAgent: 'Claude-Web',
@@ -85,8 +85,8 @@ export default function robots(): MetadataRoute.Robots {
             },
             {
                 userAgent: 'anthropic-ai',
-                allow: '/',
-                disallow: privateDisallows,
+                allow: ['/api/agent', '/api/mcp'],
+                disallow: '/',
             },
 
             // =========================================================================
@@ -136,8 +136,8 @@ export default function robots(): MetadataRoute.Robots {
             // =========================================================================
             {
                 userAgent: 'Amazonbot',
-                allow: '/',
-                disallow: privateDisallows,
+                allow: ['/api/agent', '/api/mcp'],
+                disallow: '/',
             },
             {
                 userAgent: 'Amzn-SearchBot',

@@ -123,7 +123,7 @@ const auditJsonLd = {
 
 export default function AuditPage() {
     return (
-        <main className="min-h-screen bg-slate-50 px-4 pb-20 pt-32 transition-colors duration-300 dark:bg-[#0a0a0a] sm:px-6">
+        <div className="min-h-screen bg-slate-50 px-4 pb-20 pt-32 transition-colors duration-300 dark:bg-[#0a0a0a] sm:px-6">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(auditJsonLd) }}
@@ -154,6 +154,6 @@ export default function AuditPage() {
 
                 <AuditContentFooter />
             </div>
-        </main>
+        </div>
     );
 }

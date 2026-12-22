@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
-import { getSanityPosts, getSanityPostBySlug, getSanityCategories, sanityImageUrl } from '@/lib/sanity.client';
-import { generateUnifiedArticleGraph } from '@/lib/seo-schema';
+import { getSanityPostSlugs, getSanityPostsLite, getSanityPostBySlug, getSanityCategoriesWithDefaults, sanityImageUrl, slugify } from '@/lib/sanity.client';
+import { generateUnifiedArticleGraph, portableTextToMarkdown } from '@/lib/seo-schema';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -28,10 +28,7 @@ export const revalidate = false; // Fully static — use on-demand revalidation 
 
 
 export async function generateStaticParams() {
-  const posts = await getSanityPosts();
-  return posts.map((post) => ({
-    slug: post.slug.current,
-  }));
+  return getSanityPostSlugs();
 }
 
 export async function generateMetadata({ params }) {
@@ -119,94 +116,22 @@ export async function generateMetadata({ params }) {
 export default async function Post({ params }) {
   const { slug } = await params;
   const post = await getSanityPostBySlug(slug);
-  const posts = await getSanityPosts();
-  const rawCategories = await getSanityCategories();
-  const defaultRequiredCategories = [
-    { name: "AI Content Systems", slug: { current: "ai-content-systems" } },
-    { name: "30 Days of n8n Automation", slug: { current: "30-days-of-n8n-automation" } }
-  ];
-  const categories = [...(rawCategories || [])];
-  defaultRequiredCategories.forEach(req => {
-    if (!categories.some(c => c.slug?.current === req.slug.current)) {
-      categories.push(req);
-    }
-  });
-
-  const recentPosts = posts.filter(p => p.slug.current !== slug).slice(0, 5);
-
-  const currentIndex = posts.findIndex(p => p.slug.current === slug);
-  const nextPost = currentIndex > 0 ? posts[currentIndex - 1] : null;
-  const prevPost = currentIndex !== -1 && currentIndex < posts.length - 1 ? posts[currentIndex + 1] : null;
 
   if (!post) {
     // Return a strict 404 to explicitly drop dead/missing legacy URLs from Google's index, solving the duplicate content soft-404 issue.
     notFound();
   }
 
-  // Convert Sanity PortableText array blocks or string MDX to clean Markdown for MDXRemote
-  const portableTextToMarkdown = (body) => {
-    if (!body) return '';
-    if (typeof body === 'string') return body;
-    if (!Array.isArray(body)) return '';
+  const [posts, categories] = await Promise.all([
+    getSanityPostsLite(),
+    getSanityCategoriesWithDefaults(),
+  ]);
 
-    return body.map(block => {
-      if (!block) return '';
+  const recentPosts = posts.filter(p => p.slug.current !== slug).slice(0, 5);
 
-      // Handle Code Blocks
-      if (block._type === 'code' || block.style === 'code') {
-        const lang = block.language || block.lang || '';
-        const codeText = block.code || (block.children ? block.children.map(c => c.text).join('') : '');
-        return `\`\`\`${lang}\n${codeText}\n\`\`\`\n\n`;
-      }
-
-      // Handle Standard Blocks (headings, paragraphs, lists, blockquotes)
-      if (block._type === 'block') {
-        let markDefsMap = {};
-        if (Array.isArray(block.markDefs)) {
-          block.markDefs.forEach(def => {
-            if (def && def._key) markDefsMap[def._key] = def;
-          });
-        }
-
-        let inlineText = '';
-        if (Array.isArray(block.children)) {
-          inlineText = block.children.map(child => {
-            let text = child.text || '';
-            if (Array.isArray(child.marks)) {
-              child.marks.forEach(markKey => {
-                if (markKey === 'bold') {
-                  text = `**${text}**`;
-                } else if (markKey === 'italic') {
-                  text = `*${text}*`;
-                } else if (markKey === 'code') {
-                  text = `\`${text}\``;
-                } else if (markDefsMap[markKey]) {
-                  const def = markDefsMap[markKey];
-                  if (def._type === 'link' && def.href) {
-                    text = `[${text}](${def.href})`;
-                  }
-                }
-              });
-            }
-            return text;
-          }).join('');
-        }
-
-        const style = block.style || 'normal';
-        if (style === 'h1') return `# ${inlineText}\n\n`;
-        if (style === 'h2') return `## ${inlineText}\n\n`;
-        if (style === 'h3') return `### ${inlineText}\n\n`;
-        if (style === 'h4') return `#### ${inlineText}\n\n`;
-        if (style === 'blockquote') return `> ${inlineText}\n\n`;
-        if (block.listItem === 'bullet') return `* ${inlineText}\n`;
-        if (block.listItem === 'number') return `1. ${inlineText}\n`;
-
-        return `${inlineText}\n\n`;
-      }
-
-      return '';
-    }).join('');
-  };
+  const currentIndex = posts.findIndex(p => p.slug.current === slug);
+  const nextPost = currentIndex > 0 ? posts[currentIndex - 1] : null;
+  const prevPost = currentIndex !== -1 && currentIndex < posts.length - 1 ? posts[currentIndex + 1] : null;
 
   const contentMarkdown = portableTextToMarkdown(post.body);
 
@@ -222,7 +147,7 @@ export default async function Post({ params }) {
   const canonicalUrl = CANONICAL_OVERRIDES[slug] || `https://whoisalfaz.me/blog/${slug}/`;
 
   const primaryCategory = post.categories?.[0] || 'Technology';
-  const categorySlug = primaryCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  const categorySlug = slugify(primaryCategory);
   const breadcrumbItems = [
     { name: 'Blog', url: '/blog/' },
     { name: primaryCategory, url: `/blog/category/${categorySlug}/` },
@@ -292,7 +217,7 @@ export default async function Post({ params }) {
             {/* Author & Meta Grid */}
             <div className="flex flex-wrap items-center gap-8 text-[13px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mt-14 pb-2">
 
-              <Link href="/about/" className="flex items-center gap-4 group cursor-pointer hover:bg-slate-100 dark:hover:bg-white/5 p-2 -m-2 rounded-xl transition-colors">
+              <Link href="/about/" prefetch={false} className="flex items-center gap-4 group cursor-pointer hover:bg-slate-100 dark:hover:bg-white/5 p-2 -m-2 rounded-xl transition-colors">
                 <div className="w-14 h-14 rounded-full bg-slate-100 dark:bg-slate-800 p-0.5 ring-2 ring-slate-200 dark:ring-white/10 group-hover:ring-teal-500/50 transition-all">
                   <div className="w-full h-full rounded-full overflow-hidden relative">
                     <Image src="/profile.webp" alt="Alfaz Mahmud Rizve" fill sizes="56px" className="object-cover" />
@@ -387,7 +312,7 @@ export default async function Post({ params }) {
         </div>
 
         {/* RIGHT COLUMN: ARTICLE CONTENT */}
-        <main className="min-w-0 w-full overflow-x-hidden animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300 fill-mode-both">
+        <div className="min-w-0 w-full overflow-x-hidden animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300 fill-mode-both">
 
           <div className="
               prose prose-slate dark:prose-invert prose-lg max-w-none w-full
@@ -476,7 +401,7 @@ export default async function Post({ params }) {
             {/* Downloadable Workflow Promo */}
             {(() => {
               const WORKFLOWS_BY_SLUG = {
-                "lead-enrichment-with-n8n": {
+                "waterfall-data-enrichment-pipeline-n8n-guide": {
                   title: "AI Lead Enrichment Pipeline",
                   description: "Production-ready n8n workflow template. Automate lead gathering, scoring, and CRM insertion.",
                   price: "$49",
@@ -621,7 +546,7 @@ export default async function Post({ params }) {
             </div>
           </div>
 
-        </main>
+        </div>
 
         {/* RIGHT COLUMN: STICKY SIDEBAR (Search, Recent, Categories) */}
         <div className="hidden xl:block sticky top-32 h-[calc(100vh-8rem)] min-w-[300px]">
@@ -677,13 +602,13 @@ export default async function Post({ params }) {
             <h2 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight">Ready to <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-emerald-500 dark:from-teal-400 dark:to-emerald-300">automate your agency?</span></h2>
             <p className="text-slate-600 dark:text-slate-400 font-medium text-lg md:text-xl mb-10 max-w-2xl mx-auto leading-relaxed">Skip the manual grunt work. Let&apos;s build a custom system that runs your business on autopilot 24/7.</p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
-              <Link href="/contact/" className="px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-black font-black uppercase tracking-widest text-xs rounded-xl shadow-lg dark:shadow-none hover:bg-slate-800 dark:hover:bg-slate-200 transition-all hover:-translate-y-1">
+              <Link href="/contact/" prefetch={false} className="px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-black font-black uppercase tracking-widest text-xs rounded-xl shadow-lg dark:shadow-none hover:bg-slate-800 dark:hover:bg-slate-200 transition-all hover:-translate-y-1">
                 Book a Strategy Call
               </Link>
-              <Link href="/services/growth-consulting/" className="px-8 py-4 bg-purple-600 dark:bg-purple-500 text-white font-black uppercase tracking-widest text-xs rounded-xl shadow-lg hover:bg-purple-700 dark:hover:bg-purple-400 transition-all hover:-translate-y-1">
+              <Link href="/services/growth-consulting/" prefetch={false} className="px-8 py-4 bg-purple-600 dark:bg-purple-500 text-white font-black uppercase tracking-widest text-xs rounded-xl shadow-lg hover:bg-purple-700 dark:hover:bg-purple-400 transition-all hover:-translate-y-1">
                 Growth Consulting
               </Link>
-              <Link href="/services/" className="px-8 py-4 bg-slate-50 dark:bg-white/5 text-slate-900 dark:text-white font-black uppercase tracking-widest text-xs rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition-all hover:-translate-y-1 shadow-sm dark:shadow-none">
+              <Link href="/services/" prefetch={false} className="px-8 py-4 bg-slate-50 dark:bg-white/5 text-slate-900 dark:text-white font-black uppercase tracking-widest text-xs rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition-all hover:-translate-y-1 shadow-sm dark:shadow-none">
                 View All Services
               </Link>
             </div>

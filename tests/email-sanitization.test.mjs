@@ -31,15 +31,33 @@ test('Email Sanitization Functional Check: neutralizes HTML/XSS characters', () 
   assert.equal(escapeHtml("Tom & Jerry's"), 'Tom &amp; Jerry&#39;s');
 });
 
-test('Email Sanitization: lib/brevo-email.ts must sanitize user inputs in email templates', async () => {
-  const brevoPath = path.resolve('lib/brevo-email.ts');
-  assert.equal(fs.existsSync(brevoPath), true, 'lib/brevo-email.ts must exist');
+test('Email Sanitization: lib/brevo.ts (re-exported by lib/brevo-email.ts) must sanitize user inputs in email templates', async () => {
+  const brevoPath = path.resolve('lib/brevo.ts');
+  const brevoCompatPath = path.resolve('lib/brevo-email.ts');
+  assert.equal(fs.existsSync(brevoPath), true, 'lib/brevo.ts must exist');
+  assert.equal(fs.existsSync(brevoCompatPath), true, 'lib/brevo-email.ts compat shim must exist');
 
   const content = fs.readFileSync(brevoPath, 'utf8');
   assert.equal(
-    content.includes('escapeHtml'),
+    content.includes("import { escapeHtml } from './utils'") &&
+      content.includes('escapeHtml(data.name)') &&
+      content.includes('escapeHtml(data.email)') &&
+      content.includes('escapeHtml(data.service)') &&
+      content.includes('escapeHtml(data.message)'),
     true,
-    'lib/brevo-email.ts must sanitize name, service, and message using escapeHtml'
+    'lib/brevo.ts must sanitize name, email, service, and message using escapeHtml'
+  );
+  assert.equal(
+    content.includes('export function safeSubject'),
+    true,
+    'lib/brevo.ts must sanitize email subjects against CRLF header injection via safeSubject'
+  );
+
+  const compatContent = fs.readFileSync(brevoCompatPath, 'utf8');
+  assert.equal(
+    compatContent.includes("export * from './brevo'"),
+    true,
+    'lib/brevo-email.ts must re-export from ./brevo'
   );
 });
 

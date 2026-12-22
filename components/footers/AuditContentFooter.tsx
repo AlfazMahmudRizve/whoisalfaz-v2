@@ -1,6 +1,3 @@
-'use client';
-
-import { useState } from 'react';
 import Link from 'next/link';
 import { Shield, Globe, Zap, Search, Bot, ChevronDown, CheckCircle, ArrowRight, Wrench, Calculator, MessageSquare, BookOpen } from 'lucide-react';
 
@@ -159,8 +156,6 @@ const freeTools = [
 ];
 
 export default function AuditContentFooter() {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
   return (
     <section className="max-w-6xl mx-auto mt-16 sm:mt-24 md:mt-32 space-y-16 sm:space-y-24 md:space-y-32 px-4 sm:px-6">
       {/* ─── WHAT DOES THIS TOOL CHECK? ─── */}
@@ -188,6 +183,7 @@ export default function AuditContentFooter() {
               <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed transition-colors mb-4 flex-grow">{check.description}</p>
               <Link
                 href={check.linkHref}
+                prefetch={false}
                 className={`${check.color} text-xs font-bold uppercase tracking-widest flex items-center gap-1 group-hover:gap-2 transition-all hover:underline`}
               >
                 {check.linkText}
@@ -219,6 +215,7 @@ export default function AuditContentFooter() {
               </div>
               <Link
                 href={tip.linkHref}
+                prefetch={false}
                 className="ml-12 text-teal-700 dark:text-blue-400 text-xs font-bold hover:underline transition-colors"
               >
                 {tip.linkText} →
@@ -279,6 +276,7 @@ export default function AuditContentFooter() {
             <Link
               key={tool.title}
               href={tool.href}
+              prefetch={false}
               className="group p-6 rounded-2xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 hover:border-slate-300 dark:hover:border-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-none flex flex-col"
             >
               <div
@@ -307,41 +305,30 @@ export default function AuditContentFooter() {
           Find detailed answers to the most common questions about website speed, search engine optimization, security protocols, and audit scoring systems.
         </p>
         <div className="space-y-3">
-          {faqs.map((faq, i) => {
-            const isOpen = openFaq === i;
-            return (
-              <div
-                key={i}
-                className={`rounded-2xl border transition-all duration-300 ${
-                  isOpen
-                    ? 'border-purple-500/30 bg-purple-50 dark:bg-purple-500/5'
-                    : 'border-slate-200 dark:border-white/5 bg-white dark:bg-white/[0.02] hover:border-slate-300 dark:hover:border-white/10'
-                }`}
-              >
-                <button
-                  onClick={() => setOpenFaq(isOpen ? null : i)}
-                  className="w-full flex items-center justify-between gap-4 p-5 text-left"
+          {faqs.map((faq, i) => (
+            <details
+              key={i}
+              className="group rounded-2xl border border-slate-200 dark:border-white/5 bg-white dark:bg-white/[0.02] hover:border-slate-300 dark:hover:border-white/10 open:border-purple-500/30 open:bg-purple-50 dark:open:bg-purple-500/5 transition-all duration-300"
+            >
+              <summary className="w-full flex items-center justify-between gap-4 p-5 text-left cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                <span className="text-slate-900 dark:text-white font-bold text-[15px] transition-colors">{faq.q}</span>
+                <ChevronDown
+                  size={18}
+                  className="text-slate-500 transition-transform duration-300 flex-shrink-0 group-open:rotate-180 group-open:text-purple-400"
+                />
+              </summary>
+              <div className="px-5 pb-5 -mt-1 space-y-3">
+                <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed transition-colors">{faq.a}</p>
+                <Link
+                  href={faq.link.href}
+                  prefetch={false}
+                  className="inline-flex items-center gap-1 text-purple-600 dark:text-purple-400 text-xs font-bold hover:underline transition-colors"
                 >
-                  <span className="text-slate-900 dark:text-white font-bold text-[15px] transition-colors">{faq.q}</span>
-                  <ChevronDown
-                    size={18}
-                    className={`text-slate-500 transition-transform duration-300 flex-shrink-0 ${
-                      isOpen ? 'rotate-180 text-purple-400' : ''
-                    }`}
-                  />
-                </button>
-                <div className={`px-5 pb-5 -mt-1 space-y-3 ${isOpen ? 'block' : 'hidden'}`}>
-                  <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed transition-colors">{faq.a}</p>
-                  <Link
-                    href={faq.link.href}
-                    className="inline-flex items-center gap-1 text-purple-600 dark:text-purple-400 text-xs font-bold hover:underline transition-colors"
-                  >
-                    {faq.link.text} <ArrowRight size={12} />
-                  </Link>
-                </div>
+                  {faq.link.text} <ArrowRight size={12} />
+                </Link>
               </div>
-            );
-          })}
+            </details>
+          ))}
         </div>
       </div>
 
@@ -364,12 +351,14 @@ export default function AuditContentFooter() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/contact/"
+                prefetch={false}
                 className="px-8 py-4 bg-teal-500 text-black font-black uppercase tracking-wider text-sm rounded-full hover:bg-teal-400 transition-all shadow-xl shadow-teal-500/20 hover:-translate-y-1 flex items-center gap-2"
               >
                 Book a Free Consultation <ArrowRight size={16} />
               </Link>
               <Link
                 href="/services/"
+                prefetch={false}
                 className="px-8 py-4 bg-white/10 text-white border border-white/20 font-bold uppercase tracking-wider text-sm rounded-full hover:bg-white/20 transition-all flex items-center gap-2"
               >
                 View All Services

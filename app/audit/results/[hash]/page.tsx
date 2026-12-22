@@ -137,17 +137,17 @@ export default function SharedResultsPage() {
 
   if (resolved.kind === 'loading') {
     return (
-      <main className="min-h-screen bg-slate-50 px-6 pb-20 pt-32 dark:bg-[#0a0a0a]">
+      <div className="min-h-screen bg-slate-50 px-6 pb-20 pt-32 dark:bg-[#0a0a0a]">
         <p className="mx-auto max-w-3xl text-sm text-slate-600 dark:text-slate-400" role="status">
           Loading result…
         </p>
-      </main>
+      </div>
     );
   }
 
   if (resolved.kind === 'invalid') {
     return (
-      <main className="min-h-screen bg-slate-50 px-6 pb-20 pt-32 dark:bg-[#0a0a0a]">
+      <div className="min-h-screen bg-slate-50 px-6 pb-20 pt-32 dark:bg-[#0a0a0a]">
         <div className="mx-auto max-w-2xl text-center">
           <div className="mx-auto mb-8 flex h-20 w-20 items-center justify-center rounded-2xl border border-red-500/20 bg-red-500/10">
             <AlertCircle className="text-red-500" size={36} aria-hidden />
@@ -159,11 +159,11 @@ export default function SharedResultsPage() {
             The link may be incomplete, or the stored result may have expired.
             Run the audit again for a current score.
           </p>
-          <Link href="/audit/" className="audit-btn-primary">
+          <Link href="/audit/" prefetch={false} className="audit-btn-primary">
             Run your own audit <ArrowRight size={16} aria-hidden />
           </Link>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -178,7 +178,7 @@ export default function SharedResultsPage() {
     typeof window !== 'undefined' ? window.location.href : 'https://whoisalfaz.me/audit/';
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 pb-20 pt-32 dark:bg-[#0a0a0a] sm:px-6">
+    <div className="min-h-screen bg-slate-50 px-4 pb-20 pt-32 dark:bg-[#0a0a0a] sm:px-6">
       <div className="@container mx-auto max-w-3xl">
         <p className="mb-3 text-sm text-slate-600 dark:text-slate-400">
           Website audit result · checked {formatCheckedDate(result.checkedAt)}
@@ -270,7 +270,7 @@ export default function SharedResultsPage() {
                 </>
               )}
             </button>
-            <Link href="/audit/" className="audit-btn-primary">
+            <Link href="/audit/" prefetch={false} className="audit-btn-primary">
               Run your own free audit <ArrowRight size={16} aria-hidden />
             </Link>
           </div>
@@ -278,12 +278,12 @@ export default function SharedResultsPage() {
 
         <p className="pt-6 text-center text-xs text-slate-600 dark:text-slate-400">
           Checked with the free audit at{' '}
-          <Link href="/audit/" className="text-teal-700 hover:underline dark:text-teal-400">
+          <Link href="/audit/" prefetch={false} className="text-teal-700 hover:underline dark:text-teal-400">
             whoisalfaz.me/audit
           </Link>
           . Technical checks only.
         </p>
       </div>
-    </main>
+    </div>
   );
 }

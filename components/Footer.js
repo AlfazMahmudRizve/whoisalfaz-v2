@@ -58,7 +58,7 @@ export default function Footer() {
                             Free Tools
                         </h3>
                         <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
-                            <li><Link href="/audit/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">Website Audit Tool</Link></li>
+                            <li><Link href="/audit/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>Website Audit Tool</Link></li>
                             <li><Link href="/labs/roi/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>ROI Calculator</Link></li>
                             <li><Link href="/labs/chat/" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors" prefetch={false}>AI Assistant</Link></li>
                             <li><a href="https://careerops.whoisalfaz.me/" target="_blank" rel="noopener noreferrer" className="hover:text-teal-700 dark:hover:text-teal-400 transition-colors">CareerOps AI</a></li>

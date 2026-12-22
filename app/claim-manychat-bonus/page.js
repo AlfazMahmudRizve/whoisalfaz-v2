@@ -22,13 +22,13 @@ export const metadata = {
 
 export default function ClaimManyChatBonusPage() {
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="min-h-screen bg-slate-950 text-slate-100 py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Background Ambient Glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-purple-600/20 via-teal-500/10 to-transparent blur-3xl pointer-events-none" />
 
       <div className="max-w-4xl mx-auto relative z-10">
         <ClaimBonusClient />
       </div>
-    </main>
+    </div>
   );
 }

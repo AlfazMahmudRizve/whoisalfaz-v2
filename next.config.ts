@@ -1,20 +1,6 @@
 import type { NextConfig } from "next";
-import path from "path";
-
-const isOffline = process.env.OFFLINE_BUILD === "true";
 
 const nextConfig: NextConfig = {
-  webpack: (config, { isServer }) => {
-    if (isOffline) {
-      config.resolve.alias["@/app/fonts"] = path.resolve(__dirname, "./lib/mock-google-fonts.ts");
-    }
-    return config;
-  },
-  turbopack: {
-    resolveAlias: isOffline ? {
-      "@/app/fonts": "./lib/mock-google-fonts.ts",
-    } : {},
-  },
   images: {
     dangerouslyAllowSVG: true,
     contentDispositionType: 'attachment',

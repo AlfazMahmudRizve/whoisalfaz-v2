@@ -186,7 +186,7 @@ export default function ClaimBonusClient() {
             </div>
 
             <p className="text-xs text-slate-500">
-              Need custom implementation? Reply directly to our email or visit <Link href="/contact/" className="text-teal-400 hover:underline">whoisalfaz.me/contact/</Link>
+              Need custom implementation? Reply directly to our email or visit <Link href="/contact/" prefetch={false} className="text-teal-400 hover:underline">whoisalfaz.me/contact/</Link>
             </p>
           </div>
         ) : (

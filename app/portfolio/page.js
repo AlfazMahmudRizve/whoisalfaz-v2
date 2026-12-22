@@ -24,7 +24,7 @@ export const metadata = {
 
 export default function Portfolio() {
     return (
-        <main className="min-h-screen selection:bg-purple-500 selection:text-white pb-20 pt-32 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300 overflow-hidden">
+        <div className="min-h-screen selection:bg-purple-500 selection:text-white pb-20 pt-32 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300 overflow-hidden">
             {/* BACKGROUND ELEMENTS */}
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-500/10 via-slate-50 to-slate-50 dark:from-purple-900/20 dark:via-[#0a0a0a] dark:to-[#0a0a0a] -z-10 transition-colors duration-300" />
 
@@ -49,10 +49,10 @@ export default function Portfolio() {
                         </div>
 
                         <div className="flex flex-wrap gap-4 pt-4">
-                            <Link href="/contact/" className="px-8 py-4 bg-slate-900 text-white dark:bg-white dark:text-black font-black uppercase tracking-widest text-sm rounded-full hover:bg-teal-600 dark:hover:bg-slate-200 transition-all shadow-xl hover:shadow-teal-500/20 dark:shadow-white/10 hover:-translate-y-1">
+                            <Link href="/contact/" prefetch={false} className="px-8 py-4 bg-slate-900 text-white dark:bg-white dark:text-black font-black uppercase tracking-widest text-sm rounded-full hover:bg-teal-600 dark:hover:bg-slate-200 transition-all shadow-xl hover:shadow-teal-500/20 dark:shadow-white/10 hover:-translate-y-1">
                                 Start a Project
                             </Link>
-                            <Link href="/services/" className="px-8 py-4 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-black uppercase tracking-widest text-sm rounded-full transition-all flex items-center gap-2 shadow-sm hover:shadow-md">
+                            <Link href="/services/" prefetch={false} className="px-8 py-4 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-black uppercase tracking-widest text-sm rounded-full transition-all flex items-center gap-2 shadow-sm hover:shadow-md">
                                 Explore Services
                             </Link>
                         </div>
@@ -180,7 +180,7 @@ export default function Portfolio() {
                     <div className="relative z-10">
                         <h2 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight max-w-2xl mx-auto leading-tight">Ready to scale your agency&apos;s infrastructure?</h2>
                         <p className="text-slate-600 dark:text-slate-400 font-medium max-w-xl mx-auto mb-10 text-lg">Let&apos;s replace your legacy systems with high-speed Headless tech and autonomous workflows.</p>
-                        <Link href="mailto:contact@whoisalfaz.me" className="inline-block bg-slate-900 text-white dark:bg-white dark:text-black px-10 py-5 rounded-full font-black uppercase tracking-widest text-sm hover:bg-teal-600 dark:hover:bg-slate-200 transition-all shadow-xl hover:-translate-y-1">
+                        <Link href="mailto:contact@whoisalfaz.me" prefetch={false} className="inline-block bg-slate-900 text-white dark:bg-white dark:text-black px-10 py-5 rounded-full font-black uppercase tracking-widest text-sm hover:bg-teal-600 dark:hover:bg-slate-200 transition-all shadow-xl hover:-translate-y-1">
                             Get in Touch
                         </Link>
                     </div>
@@ -192,6 +192,6 @@ export default function Portfolio() {
                 <DefaultContentFooter />
 
             </div>
-        </main>
+        </div>
     );
 }

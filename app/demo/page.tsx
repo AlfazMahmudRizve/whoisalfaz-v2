@@ -1,6 +1,8 @@
 import React from 'react';
-import { getSanityPosts } from '@/lib/sanity.client';
+import { getRecentSanityPosts, getSanityCategories } from '@/lib/sanity.client';
 import AwwwardsHomepage from './AwwwardsHomepage';
+
+export const revalidate = false;
 
 export const metadata = {
   title: 'Alfaz Mahmud Rizve — GTM & RevOps Architect (Awwwards Prototype)',
@@ -12,13 +14,16 @@ export const metadata = {
 };
 
 export default async function DemoPage() {
-  let posts: any[] = [];
-  try {
-    posts = await getSanityPosts();
-  } catch (err) {
-    console.error('Failed to fetch Sanity posts for /demo:', err);
-    posts = [];
-  }
+  const [posts, categories] = await Promise.all([
+    getRecentSanityPosts(3).catch((err) => {
+      console.error('Failed to fetch Sanity posts for /demo:', err);
+      return [];
+    }),
+    getSanityCategories().catch((err) => {
+      console.error('Failed to fetch Sanity categories for /demo:', err);
+      return [];
+    }),
+  ]);
 
-  return <AwwwardsHomepage posts={posts || []} />;
+  return <AwwwardsHomepage posts={posts || []} categories={categories || []} />;
 }

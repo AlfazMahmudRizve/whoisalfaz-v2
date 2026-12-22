@@ -3,6 +3,7 @@
  * Generates an interconnected Schema.org @graph linking WebSite, Person,
  * Organization, WebPage, BreadcrumbList, TechArticle / Article, and FAQPage.
  */
+import { AUTHOR_NAME, CANONICAL_SAME_AS, SITE_URL } from '@/lib/site-config';
 
 export interface FAQItem {
   question: string;
@@ -353,7 +354,7 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
   } = params;
 
   // Normalized URLs
-  const siteUrl = 'https://whoisalfaz.me';
+  const siteUrl = SITE_URL;
   const canonicalUrl = params.canonicalUrl || `${siteUrl}/blog/${slug}/`;
   const cleanCanonical = canonicalUrl.endsWith('/') ? canonicalUrl : `${canonicalUrl}/`;
 
@@ -398,7 +399,7 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
     '@type': 'WebSite',
     '@id': `${siteUrl}/#website`,
     url: siteUrl,
-    name: 'Alfaz Mahmud Rizve',
+    name: AUTHOR_NAME,
     description: 'RevOps & Full Stack Automation Architect',
     publisher: {
       '@id': `${siteUrl}/#organization`,
@@ -410,21 +411,13 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
   const personNode: SchemaNode = {
     '@type': 'Person',
     '@id': `${siteUrl}/#author`,
-    name: 'Alfaz Mahmud Rizve',
+    name: AUTHOR_NAME,
     url: `${siteUrl}/about/`,
     image: `${siteUrl}/profile.jpg`,
     jobTitle: 'RevOps Architect & Full Stack Automation Engineer',
     description:
       'Alfaz Mahmud Rizve is a Revenue Operations (RevOps) Architect and Full Stack Engineer specializing in autonomous n8n workflows, AI agents, and high-performance Next.js infrastructure.',
-    sameAs: [
-      'https://n8n.io/creators/whoisalfaz/',
-      'https://www.linkedin.com/in/alfaz-mahmud-rizve/',
-      'https://github.com/AlfazMahmudRizve',
-      'https://x.com/whois_alfaz',
-      'https://www.youtube.com/@whoisalfazz',
-      'https://www.youtube.com/@alfazreviews',
-      'https://www.tiktok.com/@alfaz.tech.product',
-    ],
+    sameAs: [...CANONICAL_SAME_AS],
     worksFor: {
       '@id': `${siteUrl}/#organization`,
     },
@@ -455,14 +448,7 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
     founder: {
       '@id': `${siteUrl}/#author`,
     },
-    sameAs: [
-      'https://www.linkedin.com/in/alfaz-mahmud-rizve/',
-      'https://github.com/AlfazMahmudRizve',
-      'https://x.com/whois_alfaz',
-      'https://www.youtube.com/@whoisalfazz',
-      'https://www.youtube.com/@alfazreviews',
-      'https://www.tiktok.com/@alfaz.tech.product',
-    ],
+    sameAs: [...CANONICAL_SAME_AS],
   };
 
   // 4. WebPage Node

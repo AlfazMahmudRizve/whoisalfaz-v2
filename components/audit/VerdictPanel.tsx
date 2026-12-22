@@ -80,6 +80,7 @@ export default function VerdictPanel({
       {showDiscuss ? (
         <Link
           href="/contact/"
+          prefetch={false}
           target={discussTarget}
           onClick={() =>
             trackAudit('audit_discuss_clicked', { score: result.score })

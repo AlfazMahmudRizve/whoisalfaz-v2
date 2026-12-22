@@ -20,6 +20,7 @@ export default function Breadcrumbs({ items, className = '' }: BreadcrumbsProps)
         <li className="flex items-center">
           <Link
             href="/"
+            prefetch={false}
             className="flex items-center gap-1 text-slate-500 hover:text-teal-600 dark:hover:text-teal-400 transition-colors"
           >
             <Home size={13} className="inline-block -mt-0.5" />
@@ -44,6 +45,7 @@ export default function Breadcrumbs({ items, className = '' }: BreadcrumbsProps)
               ) : (
                 <Link
                   href={item.url}
+                  prefetch={false}
                   className="text-slate-500 hover:text-teal-600 dark:hover:text-teal-400 transition-colors truncate max-w-[150px] sm:max-w-[200px]"
                 >
                   {item.name}

@@ -1,6 +1,4 @@
-'use client';
-
-import { useState } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { LucideIcon, ChevronDown, Zap, Globe, Code2, BarChart3, Mail, Server } from 'lucide-react';
@@ -31,9 +29,9 @@ const techStack: TechStackItem[] = [
     name: 'Next.js',
     role: 'Frontend Framework',
     icon: Globe,
-    color: 'text-white',
-    bg: 'bg-white/5',
-    border: 'border-white/10',
+    color: 'text-slate-900 dark:text-white',
+    bg: 'bg-slate-100 dark:bg-white/5',
+    border: 'border-slate-200 dark:border-white/10',
     desc: 'React framework for server-rendered, SEO-optimized web applications with sub-second load times.',
     link: '/services/',
   },
@@ -81,7 +79,7 @@ const techStack: TechStackItem[] = [
 
 interface FaqItem {
   q: string;
-  a: React.ReactNode;
+  a: ReactNode;
 }
 
 const faqs: FaqItem[] = [
@@ -97,7 +95,7 @@ const faqs: FaqItem[] = [
     q: 'What is workflow automation?',
     a: (
       <>
-        Workflow automation is the process of replacing manual, repetitive business tasks with automated systems. Instead of manually copying data between your CRM, email tool, and spreadsheets, an automation engine like n8n handles it instantly via webhooks and API integrations — eliminating hours of manual overhead each week. For messaging funnels, review our <Link href="/blog/manychat-pricing-2026/" className="text-teal-600 dark:text-teal-400 font-semibold hover:underline">ManyChat 2026 pricing teardown</Link> to eliminate per-contact penalty costs.
+        Workflow automation is the process of replacing manual, repetitive business tasks with automated systems. Instead of manually copying data between your CRM, email tool, and spreadsheets, an automation engine like n8n handles it instantly via webhooks and API integrations — eliminating hours of manual overhead each week. For messaging funnels, review our <Link href="/blog/manychat-pricing-2026/" prefetch={false} className="text-teal-600 dark:text-teal-400 font-semibold hover:underline">ManyChat 2026 pricing teardown</Link> to eliminate per-contact penalty costs.
       </>
     ),
   },
@@ -105,7 +103,7 @@ const faqs: FaqItem[] = [
     q: 'How much does n8n cost?',
     a: (
       <>
-        n8n offers a free self-hosted option that you can deploy on any cloud server for roughly $5-20/month in hosting costs. Unlike Zapier or Make, n8n does not charge per task execution, making it dramatically cheaper for high-volume automation. When engineering self-hosted RAG systems with n8n, consult our <Link href="/blog/pinecone-vs-qdrant-vultr-benchmark/" className="text-teal-600 dark:text-teal-400 font-semibold hover:underline">Pinecone vs Qdrant benchmark on Vultr</Link> for detailed memory and hardware cost comparisons.
+        n8n offers a free self-hosted option that you can deploy on any cloud server for roughly $5-20/month in hosting costs. Unlike Zapier or Make, n8n does not charge per task execution, making it dramatically cheaper for high-volume automation. When engineering self-hosted RAG systems with n8n, consult our <Link href="/blog/pinecone-vs-qdrant-vultr-benchmark/" prefetch={false} className="text-teal-600 dark:text-teal-400 font-semibold hover:underline">Pinecone vs Qdrant benchmark on Vultr</Link> for detailed memory and hardware cost comparisons.
       </>
     ),
   },
@@ -113,7 +111,7 @@ const faqs: FaqItem[] = [
     q: 'What is a headless CMS and how do I audit my technical SEO?',
     a: (
       <>
-        A headless CMS decouples your content management from your frontend presentation. Your content lives in one system while your frontend is built with a modern framework like Next.js, delivering faster page loads, better SEO, and stronger security. You can inspect your Core Web Vitals and security headers using our browser-based <Link href="/blog/screaming-frog-alternatives-free-seo-audit-tools/" className="text-teal-600 dark:text-teal-400 font-semibold hover:underline">free Screaming Frog alternative</Link>.
+        A headless CMS decouples your content management from your frontend presentation. Your content lives in one system while your frontend is built with a modern framework like Next.js, delivering faster page loads, better SEO, and stronger security. You can inspect your Core Web Vitals and security headers using our browser-based <Link href="/blog/screaming-frog-alternatives-free-seo-audit-tools/" prefetch={false} className="text-teal-600 dark:text-teal-400 font-semibold hover:underline">free Screaming Frog alternative</Link>.
       </>
     ),
   },
@@ -128,8 +126,6 @@ const faqs: FaqItem[] = [
 ];
 
 export default function HomeContentFooter() {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
   return (
     <section className="py-20 sm:py-24 px-4 sm:px-8 border-t border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-black/30 transition-colors">
       <div className="max-w-6xl mx-auto space-y-20">
@@ -172,13 +168,13 @@ export default function HomeContentFooter() {
                   </p>
                   <p>
                     My goal is simple: replace fragile no-code tools and manual operational drag with enterprise-grade systems that generate pipeline and convert buyers 24/7. Explore our empirical{' '}
-                    <Link href="/blog/pinecone-vs-qdrant-vultr-benchmark/" className="text-teal-700 dark:text-teal-400 font-semibold hover:underline">
+                    <Link href="/blog/pinecone-vs-qdrant-vultr-benchmark/" prefetch={false} className="text-teal-700 dark:text-teal-400 font-semibold hover:underline">
                       Pinecone vs Qdrant benchmark
                     </Link>, our verified{' '}
-                    <Link href="/blog/dify-ai-workflow-orchestration-vs-n8n-ai-agent-nodes/" className="text-teal-700 dark:text-teal-400 font-semibold hover:underline">
+                    <Link href="/blog/dify-ai-workflow-orchestration-vs-n8n-ai-agent-nodes/" prefetch={false} className="text-teal-700 dark:text-teal-400 font-semibold hover:underline">
                       Dify vs n8n workflow architecture
                     </Link>, or run our browser-native{' '}
-                    <Link href="/audit/" className="text-teal-700 dark:text-teal-400 font-semibold hover:underline">
+                    <Link href="/audit/" prefetch={false} className="text-teal-700 dark:text-teal-400 font-semibold hover:underline">
                       free website audit tool
                     </Link>.
                   </p>
@@ -187,12 +183,14 @@ export default function HomeContentFooter() {
                 <div className="flex flex-wrap items-center gap-3 mt-6">
                   <Link
                     href="/portfolio/"
+                    prefetch={false}
                     className="px-6 py-3 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-950 font-bold text-xs uppercase tracking-wider rounded-full transition-all shadow-sm"
                   >
                     View Project Library
                   </Link>
                   <Link
                     href="/contact/"
+                    prefetch={false}
                     className="px-6 py-3 bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-400 border border-teal-500/20 font-bold text-xs uppercase tracking-wider rounded-full transition-all"
                   >
                     Book Strategy Call
@@ -220,6 +218,7 @@ export default function HomeContentFooter() {
               <Link
                 key={tech.name}
                 href={tech.link}
+                prefetch={false}
                 className="group p-6 rounded-2xl bg-white dark:bg-[#111622] border border-slate-200/90 dark:border-white/10 hover:border-teal-500/40 dark:hover:border-teal-400/40 hover:-translate-y-1 hover:shadow-lg transition-all duration-200 flex flex-col justify-between"
               >
                 <div>
@@ -262,43 +261,27 @@ export default function HomeContentFooter() {
           </div>
 
           <div className="space-y-3">
-            {faqs.map((faq, i) => {
-              const isOpen = openFaq === i;
-              return (
-                <div
-                  key={i}
-                  className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
-                    isOpen
-                      ? 'border-teal-500/40 bg-teal-500/[0.03] shadow-sm'
-                      : 'border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#111622] hover:border-slate-300 dark:hover:border-white/20'
-                  }`}
-                >
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : i)}
-                    className="w-full flex items-center justify-between gap-4 p-5 text-left cursor-pointer"
-                  >
-                    <span className={`font-bold text-sm sm:text-base tracking-tight transition-colors ${
-                      isOpen ? 'text-teal-800 dark:text-teal-300' : 'text-slate-900 dark:text-white'
-                    }`}>
-                      {faq.q}
-                    </span>
-                    <ChevronDown
-                      size={18}
-                      className={`text-slate-400 transition-transform duration-200 flex-shrink-0 ${
-                        isOpen ? 'rotate-180 text-teal-600 dark:text-teal-400' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 pb-5 -mt-1 border-t border-slate-100 dark:border-white/[0.04] pt-3">
-                      <div className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
-                        {faq.a}
-                      </div>
-                    </div>
-                  )}
+            {faqs.map((faq, i) => (
+              <details
+                key={i}
+                className="group rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#111622] hover:border-slate-300 dark:hover:border-white/20 open:border-teal-500/40 open:bg-teal-500/[0.03] open:shadow-sm transition-all duration-200 overflow-hidden"
+              >
+                <summary className="w-full flex items-center justify-between gap-4 p-5 text-left cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                  <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white group-open:text-teal-800 dark:group-open:text-teal-300 transition-colors">
+                    {faq.q}
+                  </span>
+                  <ChevronDown
+                    size={18}
+                    className="text-slate-400 transition-transform duration-200 flex-shrink-0 group-open:rotate-180 group-open:text-teal-600 dark:group-open:text-teal-400"
+                  />
+                </summary>
+                <div className="px-5 pb-5 -mt-1 border-t border-slate-100 dark:border-white/[0.04] pt-3">
+                  <div className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+                    {faq.a}
+                  </div>
                 </div>
-              );
-            })}
+              </details>
+            ))}
           </div>
         </div>
 

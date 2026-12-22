@@ -42,7 +42,7 @@ export default function SeriesNavigation({ currentPost, allPosts }) {
           {/* Previous */}
           <div className="overflow-hidden">
             {prevPost ? (
-              <Link href={`/blog/${prevPost.slug.current}/`} className="group flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors">
+              <Link href={`/blog/${prevPost.slug.current}/`} prefetch={false} className="group flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors">
                 <ChevronLeft size={16} className="shrink-0 group-hover:-translate-x-1 transition-transform" />
                 <span className="truncate">{prevPost.title}</span>
               </Link>
@@ -57,7 +57,7 @@ export default function SeriesNavigation({ currentPost, allPosts }) {
           {/* Next */}
           <div className="overflow-hidden flex justify-end">
             {nextPost ? (
-              <Link href={`/blog/${nextPost.slug.current}/`} className="group flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors overflow-hidden">
+              <Link href={`/blog/${nextPost.slug.current}/`} prefetch={false} className="group flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors overflow-hidden">
                 <span className="truncate">{nextPost.title}</span>
                 <ChevronRight size={16} className="shrink-0 group-hover:translate-x-1 transition-transform" />
               </Link>

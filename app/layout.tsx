@@ -59,8 +59,7 @@ export const metadata = {
 
 import LazyChatWidget from "@/components/LazyChatWidget";
 import HideInAuditEmbed from "@/components/HideInAuditEmbed";
-import { ThemeProvider } from "@/components/ThemeProvider";
-import { AnimationProvider } from "@/components/AnimationProvider";
+import { Providers } from "@/components/Providers";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const jsonLd = [
@@ -133,33 +132,31 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         className="bg-[var(--background)] text-[var(--foreground)] min-h-screen flex flex-col transition-colors duration-300"
         suppressHydrationWarning
       >
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          <AnimationProvider>
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            {/* The Navbar sits above everything. Chrome is gated off the
-                bare /audit/embed/ route (fasttools.me iframe). */}
-            <HideInAuditEmbed>
-              <Navbar />
-            </HideInAuditEmbed>
+        <Providers>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          />
+          {/* The Navbar sits above everything. Chrome is gated off the
+              bare /audit/embed/ route (fasttools.me iframe). */}
+          <HideInAuditEmbed>
+            <Navbar />
+          </HideInAuditEmbed>
 
-            {/* Page Content */}
-            <main className="flex-grow pt-20">
-              {children}
-            </main>
+          {/* Page Content */}
+          <main className="flex-grow pt-20">
+            {children}
+          </main>
 
-            <HideInAuditEmbed>
-              <Footer />
-              {/* data-particle-hide: chat stays off the black
-                  particle-morph opening screen (homepage only) */}
-              <div data-particle-hide>
-                <LazyChatWidget />
-              </div>
-            </HideInAuditEmbed>
-          </AnimationProvider>
-        </ThemeProvider>
+          <HideInAuditEmbed>
+            <Footer />
+            {/* data-particle-hide: chat stays off the black
+                particle-morph opening screen (homepage only) */}
+            <div data-particle-hide>
+              <LazyChatWidget />
+            </div>
+          </HideInAuditEmbed>
+        </Providers>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-B07D59MGJ8"
           strategy="lazyOnload"

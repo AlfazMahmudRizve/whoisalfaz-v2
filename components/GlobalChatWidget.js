@@ -7,7 +7,7 @@ import { MessageCircle, X, Send } from 'lucide-react';
 const KNOWLEDGE_BASE = [
     {
         keywords: ['pricing', 'cost', 'price', 'rates', 'fee', 'charge', 'much'],
-        response: "My pricing is structured to deliver immediate ROI:\n• Automation Workflows start at $300\n• Headless Web Systems start at $1,500\n• Strategy & Consulting is $200/hr\n\nWould you like to book a discovery call to get a custom quote?"
+        response: "My pricing is structured to deliver immediate ROI:\n• Automation Workflows start at $750\n• Headless Web Systems start at $1,500\n• Strategy & Consulting is $200/hr\n\nWould you like to book a discovery call to get a custom quote?"
     },
     {
         keywords: ['who', 'alfaz', 'you', 'name', 'about', 'background'],
@@ -28,6 +28,16 @@ const KNOWLEDGE_BASE = [
 ];
 
 const DEFAULT_RESPONSE = "I'm a localized virtual assistant trained on Alfaz's business. I can instantly answer questions about his pricing, services, tech stack, and background. What would you like to know?";
+
+export function getChatReply(input) {
+    const lowerInput = (input || '').toLowerCase();
+    for (const item of KNOWLEDGE_BASE) {
+        if (item.keywords.some(kw => lowerInput.includes(kw))) {
+            return item.response;
+        }
+    }
+    return DEFAULT_RESPONSE;
+}
 
 export default function GlobalChatWidget() {
     const [isOpen, setIsOpen] = useState(false);
@@ -83,16 +93,7 @@ export default function GlobalChatWidget() {
         setIsTyping(true);
 
         setTimeout(() => {
-            const lowerInput = userText.toLowerCase();
-            let aiResponse = DEFAULT_RESPONSE;
-
-            for (const item of KNOWLEDGE_BASE) {
-                if (item.keywords.some(kw => lowerInput.includes(kw))) {
-                    aiResponse = item.response;
-                    break;
-                }
-            }
-
+            const aiResponse = getChatReply(userText);
             setMessages([...newMessages, { id: (Date.now() + 1).toString(), role: 'assistant', content: aiResponse }]);
             setIsTyping(false);
         }, 800);

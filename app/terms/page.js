@@ -81,7 +81,7 @@ export default function TermsPage() {
     ];
 
     return (
-        <main className="min-h-screen pt-32 pb-20 px-6 bg-[#0a0a0a] selection:bg-purple-500/30 selection:text-white">
+        <div className="min-h-screen pt-32 pb-20 px-6 bg-[#0a0a0a] selection:bg-purple-500/30 selection:text-white">
             {/* JSON-LD SCHEMA */}
             <script
                 type="application/ld+json"
@@ -153,7 +153,7 @@ export default function TermsPage() {
                             These Legal Terms constitute a legally binding agreement between you, whether personally or on behalf of an entity (&quot;Client,&quot; &quot;User,&quot; or &quot;you&quot;), and <strong>whoisalfaz.me</strong> (&quot;Company,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;), operated by Alfaz Mahmud Rizve in Chittagong, Bangladesh.
                         </p>
                         <p>
-                            These terms apply to all access to and use of <Link href="https://whoisalfaz.me">https://whoisalfaz.me</Link> (the &quot;Site&quot;), as well as all RevOps consulting, custom full-stack web applications, n8n workflow automations, technical SEO audits, and managed infrastructure services (collectively, the &quot;Services&quot;).
+                            These terms apply to all access to and use of <Link href="https://whoisalfaz.me" prefetch={false}>https://whoisalfaz.me</Link> (the &quot;Site&quot;), as well as all RevOps consulting, custom full-stack web applications, n8n workflow automations, technical SEO audits, and managed infrastructure services (collectively, the &quot;Services&quot;).
                         </p>
                         <div className="bg-red-500/10 border border-red-500/20 p-4 rounded-lg flex gap-4 items-start not-prose mt-4">
                             <AlertTriangle className="text-red-400 shrink-0 mt-1" size={20} />
@@ -166,10 +166,10 @@ export default function TermsPage() {
                         whoisalfaz.me provides high-ticket revenue operations engineering, technical architecture, and custom automation development for SaaS founders and digital agencies. Our offerings include:
                     </p>
                     <ul>
-                        <li><Link href="/services/growth-consulting/">Strategy &amp; Growth Consulting</Link>: Tech stack audits, SOP development, and revenue leak analyses billed hourly ($200/hr) or via fixed-scope retainer.</li>
-                        <li><Link href="/services/n8n-automation/">Custom Workflow Automation</Link>: Engineering, deployment, and optimization of autonomous n8n workflows, CRM data syncs, and AI lead qualification agents.</li>
-                        <li><Link href="/services/">Headless CMS Infrastructure</Link>: Next.js frontend development decoupled from traditional CMS backends for sub-second page performance.</li>
-                        <li><Link href="/services/seo-organic-growth/">SEO &amp; Organic Growth</Link>: Comprehensive topical authority mapping, programmatic entity clusters, code-level audits, and zero-touch automated search indexing engines.</li>
+                        <li><Link href="/services/growth-consulting/" prefetch={false}>Strategy &amp; Growth Consulting</Link>: Tech stack audits, SOP development, and revenue leak analyses billed hourly ($200/hr) or via fixed-scope retainer.</li>
+                        <li><Link href="/services/n8n-automation/" prefetch={false}>Custom Workflow Automation</Link>: Engineering, deployment, and optimization of autonomous n8n workflows, CRM data syncs, and AI lead qualification agents.</li>
+                        <li><Link href="/services/" prefetch={false}>Headless CMS Infrastructure</Link>: Next.js frontend development decoupled from traditional CMS backends for sub-second page performance.</li>
+                        <li><Link href="/services/seo-organic-growth/" prefetch={false}>SEO &amp; Organic Growth</Link>: Comprehensive topical authority mapping, programmatic entity clusters, code-level audits, and zero-touch automated search indexing engines.</li>
                     </ul>
                     <p>
                         Specific scopes of work, deliverables, deadlines, and project milestones are defined in individual Statement of Work (&quot;SOW&quot;) documents or agreed project proposals executed between the Client and Company.
@@ -333,6 +333,6 @@ export default function TermsPage() {
 
                 </article>
             </div>
-        </main>
+        </div>
     );
 }

@@ -47,7 +47,7 @@ export default function AboutAuthorPage() {
         "https://www.linkedin.com/in/alfaz-mahmud-rizve/",
         "https://x.com/whois_alfaz",
         "https://github.com/AlfazMahmudRizve",
-        "https://n8n.io/creators",
+        "https://n8n.io/creators/whoisalfaz/",
         "https://www.youtube.com/@whoisalfazz",
         "https://www.youtube.com/@alfazreviews",
         "https://www.tiktok.com/@alfaz.tech.product"
@@ -86,9 +86,9 @@ export default function AboutAuthorPage() {
       {/* Decorative Background */}
       <div className="fixed top-0 left-0 w-full h-[500px] bg-gradient-to-b from-teal-500/10 to-transparent dark:from-teal-900/10 dark:to-transparent -z-10" />
 
-      <main className="max-w-4xl mx-auto px-6">
+      <div className="max-w-4xl mx-auto px-6">
         
-        <Link href="/blog/" className="inline-flex items-center gap-2 text-slate-500 font-bold uppercase tracking-widest hover:text-slate-900 dark:hover:text-white transition-colors mb-12 text-xs group">
+        <Link href="/blog/" prefetch={false} className="inline-flex items-center gap-2 text-slate-500 font-bold uppercase tracking-widest hover:text-slate-900 dark:hover:text-white transition-colors mb-12 text-xs group">
           <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" /> Back to Library
         </Link>
 
@@ -125,7 +125,7 @@ export default function AboutAuthorPage() {
                 I engineer scalable revenue engines by unifying three core pillars: <strong>GTM &amp; SEO (Organic Acquisition)</strong>, <strong>High-Performance Next.js Web Applications</strong>, and <strong>Autonomous RevOps Workflow Automation</strong>. Rather than running isolated campaigns or brittle scripts, I architect connected growth ecosystems where topical authority drives organic demand into sub-second web experiences, which capture, score, and sync leads through deterministic backend pipelines.
               </p>
               <p className="text-slate-600 dark:text-slate-300 mb-8 leading-relaxed">
-                Over the past several years, I have architected programmatic SEO networks, zero-touch indexing engines, custom CRM sync systems, and web applications that process thousands of webhook events with near-zero latency. Review our rigorous <Link href="/editorial-policy/" className="text-teal-600 dark:text-teal-400 font-bold hover:underline">Editorial Policy &amp; Research Standards</Link> to see how we benchmark and test every system before publishing.
+                Over the past several years, I have architected programmatic SEO networks, zero-touch indexing engines, custom CRM sync systems, and web applications that process thousands of webhook events with near-zero latency. Review our rigorous <Link href="/editorial-policy/" prefetch={false} className="text-teal-600 dark:text-teal-400 font-bold hover:underline">Editorial Policy &amp; Research Standards</Link> to see how we benchmark and test every system before publishing.
               </p>
 
               <div className="flex flex-wrap gap-4">
@@ -282,23 +282,23 @@ export default function AboutAuthorPage() {
         <section className="mb-12">
           <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight mb-6">Featured Case Studies</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <Link href="/blog/case-study-cashops-financial-dashboard/" className="group bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-6 hover:border-teal-500/50 hover:-translate-y-1 transition-all">
+            <Link href="/blog/case-study-cashops-financial-dashboard/" prefetch={false} className="group bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-6 hover:border-teal-500/50 hover:-translate-y-1 transition-all">
               <span className="text-[10px] font-black uppercase tracking-widest text-teal-600 dark:text-teal-400 mb-2 block">Custom Full-Stack</span>
               <h4 className="text-slate-900 dark:text-white font-bold group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors mb-2">CashOps Financial Dashboard</h4>
               <p className="text-slate-500 dark:text-slate-400 text-sm">Automated financial reporting pipeline eliminating 15+ hours of manual work weekly with zero latency aggregation.</p>
             </Link>
-            <Link href="/blog/case-study-veloryc-premium-ecommerce/" className="group bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-6 hover:border-rose-500/50 hover:-translate-y-1 transition-all">
+            <Link href="/blog/case-study-veloryc-premium-ecommerce/" prefetch={false} className="group bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-6 hover:border-rose-500/50 hover:-translate-y-1 transition-all">
               <span className="text-[10px] font-black uppercase tracking-widest text-rose-600 dark:text-rose-400 mb-2 block">Conversion Optimization</span>
               <h4 className="text-slate-900 dark:text-white font-bold group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors mb-2">Veloryc Premium Ecommerce</h4>
               <p className="text-slate-500 dark:text-slate-400 text-sm">Guest checkout flow and server-side optimization that increased checkout conversions by 40%.</p>
             </Link>
           </div>
-          <Link href="/case-studies/" className="inline-flex items-center gap-2 text-teal-600 dark:text-teal-400 font-bold text-sm mt-4 hover:underline">
+          <Link href="/case-studies/" prefetch={false} className="inline-flex items-center gap-2 text-teal-600 dark:text-teal-400 font-bold text-sm mt-4 hover:underline">
             View all case studies →
           </Link>
         </section>
 
-      </main>
+      </div>
     </div>
   );
 }

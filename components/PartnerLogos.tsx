@@ -16,14 +16,21 @@ const partners: Partner[] = [
     { name: "Wati", customPath: "M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.1 15.6h-10.2v-1.2h10.2v1.2zm0-3.6h-10.2v-1.2h10.2v1.2zm0-3.6h-10.2V7.2h10.2v1.2z" }
 ];
 
-export default function PartnerLogos({ title }: { title: string }) {
+export default function PartnerLogos({ title, subtitle }: { title: string; subtitle?: string }) {
     const items = [...partners, ...partners];
 
     return (
         <div className="w-full">
-            <p className="text-[10px] sm:text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em] mb-10 text-center">
-                {title}
-            </p>
+            <div className="mb-10 text-center">
+                <p className="text-[10px] sm:text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em]">
+                    {title}
+                </p>
+                {subtitle && (
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-xl mx-auto">
+                        {subtitle}
+                    </p>
+                )}
+            </div>
 
             <div className="relative overflow-hidden w-full max-w-7xl mx-auto">
                 {/* Gradient Masks */}

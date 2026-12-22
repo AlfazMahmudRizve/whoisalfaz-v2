@@ -12,11 +12,21 @@ const contactSchema = z.object({
     message: z.string().min(1, 'Message is required'),
     service: z.string().optional().default('General'),
     source: z.string().optional().default('whoisalfaz.me'),
+    hp_website: z.string().optional(),
 });
 
 export async function POST(request: Request) {
     try {
         const body = await request.json();
+
+        // Anti-bot honeypot check: silently accept bots without invoking Brevo API
+        if (typeof body?.hp_website === 'string' && body.hp_website.trim().length > 0) {
+            console.warn('[Security] Contact bot trapped via honeypot field.');
+            return NextResponse.json(
+                { success: true, message: 'Message sent successfully!' },
+                { status: 200 }
+            );
+        }
 
         // 1. Validate with Zod
         const result = contactSchema.safeParse(body);
@@ -27,7 +37,15 @@ export async function POST(request: Request) {
             );
         }
 
-        const { name, email, message, service } = result.data;
+        const { name, email, message, service, hp_website } = result.data;
+
+        if (hp_website && hp_website.trim().length > 0) {
+            console.warn('[Security] Contact bot trapped via honeypot field.');
+            return NextResponse.json(
+                { success: true, message: 'Message sent successfully!' },
+                { status: 200 }
+            );
+        }
 
         // 2. Send admin notification email via Brevo (critical — blocks response)
         const emailSent = await sendContactNotification({ name, email, message, service });

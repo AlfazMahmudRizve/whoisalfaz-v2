@@ -1,5 +1,5 @@
-import { getSanityPostBySlug, getSanityPosts } from '@/lib/sanity.client';
-import { redirect, notFound } from 'next/navigation';
+import { getSanityPostSlugs } from '@/lib/sanity.client';
+import { permanentRedirect } from 'next/navigation';
 
 export const dynamicParams = false;
 export const revalidate = false; // Fully static — use on-demand revalidation via /api/revalidate
@@ -7,19 +7,12 @@ export const dynamic = 'force-static';
 
 export async function generateStaticParams() {
     // Statically build redirect pages for all active posts for maximum redirect speed
-    const posts = await getSanityPosts();
-    return posts.map(p => ({ slug: p.slug.current }));
+    return getSanityPostSlugs();
 }
 
 export default async function DynamicRootPage({ params }) {
     const { slug } = await params;
 
-    // Check if the slug corresponds to a valid Sanity blog post
-    const post = await getSanityPostBySlug(slug);
-    if (!post) {
-        notFound();
-    }
-
-    // Redirect to the canonical blog post path
-    redirect(`/blog/${slug}`);
+    // dynamicParams = false guarantees only generated slugs reach this page
+    permanentRedirect(`/blog/${slug}/`);
 }

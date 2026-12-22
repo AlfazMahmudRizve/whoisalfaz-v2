@@ -84,6 +84,7 @@ export default function ManyChatSummitBanner({
 
           <Link
             href={claimUrl}
+            prefetch={false}
             className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline text-center"
           >
             <Gift className="w-3.5 h-3.5" />

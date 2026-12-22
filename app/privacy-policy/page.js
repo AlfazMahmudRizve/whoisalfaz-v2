@@ -23,7 +23,7 @@ export const metadata = {
 
 export default function PrivacyPolicy() {
     return (
-        <main className="min-h-screen pt-32 pb-20 px-6 bg-[#0a0a0a] selection:bg-blue-500/30 selection:text-white">
+        <div className="min-h-screen pt-32 pb-20 px-6 bg-[#0a0a0a] selection:bg-blue-500/30 selection:text-white">
             {/* BACKGROUND ELEMENTS */}
             <div className="fixed inset-0 bg-[#0a0a0a] -z-20" />
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-[#0a0a0a] to-[#0a0a0a] -z-10" />
@@ -99,7 +99,7 @@ export default function PrivacyPolicy() {
                         <div className="flex flex-col gap-4 mt-6">
                             <div className="flex items-start gap-3 text-sm text-slate-300">
                                 <div className="mt-1 min-w-[20px]"><Eye className="text-blue-500" size={16} /></div>
-                                <span>Visit our website at <Link href="https://whoisalfaz.me" aria-label="Alfaz Mahmud Rizve — Home">https://whoisalfaz.me</Link></span>
+                                <span>Visit our website at <Link href="https://whoisalfaz.me" prefetch={false} aria-label="Alfaz Mahmud Rizve — Home">https://whoisalfaz.me</Link></span>
                             </div>
                             <div className="flex items-start gap-3 text-sm text-slate-300">
                                 <div className="mt-1 min-w-[20px]"><FileText className="text-purple-500" size={16} /></div>
@@ -256,7 +256,7 @@ export default function PrivacyPolicy() {
 
                 </article>
             </div>
-        </main>
+        </div>
     );
 }
 

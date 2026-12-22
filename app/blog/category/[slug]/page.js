@@ -1,7 +1,7 @@
 
 import { Suspense } from 'react';
 
-import { getSanityPostsByCategory, getSanityCategories, getSanityPosts, getSanityCategoryBySlug, sanityImageUrl } from '@/lib/sanity.client';
+import { getSanityPostsByCategory, getSanityCategoriesWithDefaults, getSanityPostsLite, getSanityCategoryBySlug, sanityImageUrl } from '@/lib/sanity.client';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronRight, BookOpen, Clock, ArrowRight } from 'lucide-react';
@@ -9,12 +9,6 @@ import SearchWidget from '../../../../components/SearchWidget';
 
 export const dynamicParams = false;
 export const revalidate = false; // Fully static — use on-demand revalidation via /api/revalidate
-
-// Helper to get cached posts for sidebar (optional optimization)
-async function getSidebarData() {
-    const posts = await getSanityPosts();
-    return posts?.slice(0, 5) || [];
-}
 
 const CATEGORY_MAP = {
     '30-days-of-n8n-automation': {
@@ -111,25 +105,16 @@ export async function generateMetadata({ params }) {
 
 export default async function CategoryPage({ params }) {
     const { slug } = await params;
-    const posts = await getSanityPostsByCategory(slug);
-    const category = await getSanityCategoryBySlug(slug);
+    const [posts, category, allCategories, allPostsLite] = await Promise.all([
+        getSanityPostsByCategory(slug),
+        getSanityCategoryBySlug(slug),
+        getSanityCategoriesWithDefaults(),
+        getSanityPostsLite(),
+    ]);
     const custom = CATEGORY_MAP[slug];
     const categoryName = custom?.name || category?.name || slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
     const categoryDescription = custom?.description || category?.description;
-
-    const rawCategories = await getSanityCategories();
-    const defaultRequiredCategories = [
-        { name: "AI Content Systems", slug: { current: "ai-content-systems" } },
-        { name: "30 Days of n8n Automation", slug: { current: "30-days-of-n8n-automation" } },
-        { name: "Architecture Teardowns", slug: { current: "architecture-teardowns" } }
-    ];
-    const allCategories = [...(rawCategories || [])];
-    defaultRequiredCategories.forEach(req => {
-        if (!allCategories.some(c => c.slug?.current === req.slug.current)) {
-            allCategories.push(req);
-        }
-    });
-    const recentPosts = await getSidebarData();
+    const recentPosts = allPostsLite?.slice(0, 5) || [];
 
     const categoryJsonLd = {
         "@context": "https://schema.org",
@@ -177,7 +162,7 @@ export default async function CategoryPage({ params }) {
     };
 
     return (
-        <main className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
+        <div className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
             {/* JSON-LD SCHEMA */}
             <script
                 type="application/ld+json"
@@ -335,6 +320,6 @@ export default async function CategoryPage({ params }) {
                 </div>
 
             </div>
-        </main>
+        </div>
     );
 }

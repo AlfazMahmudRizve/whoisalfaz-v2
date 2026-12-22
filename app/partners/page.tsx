@@ -169,7 +169,7 @@ const CHANNELS = [
 
 export default function PartnersPage() {
     return (
-        <main className="min-h-screen selection:bg-slate-900 selection:text-white dark:selection:bg-white dark:selection:text-black pb-32 pt-32 bg-slate-50 dark:bg-[#0a0a0a]">
+        <div className="min-h-screen selection:bg-slate-900 selection:text-white dark:selection:bg-white dark:selection:text-black pb-32 pt-32 bg-slate-50 dark:bg-[#0a0a0a]">
             {/* BACKGROUND */}
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-200/70 via-slate-50 to-slate-50 dark:from-slate-900/40 dark:via-[#0a0a0a] dark:to-[#0a0a0a] -z-10" />
 
@@ -498,6 +498,6 @@ export default function PartnersPage() {
 
                 </div>
             </div>
-        </main>
+        </div>
     );
 }

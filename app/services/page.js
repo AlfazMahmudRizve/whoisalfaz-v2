@@ -152,7 +152,7 @@ export default function ServicesPage() {
     ];
 
     return (
-        <main className="min-h-screen pt-32 pb-20 px-6 overflow-x-hidden bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
+        <div className="min-h-screen pt-32 pb-20 px-6 overflow-x-hidden bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -222,7 +222,7 @@ export default function ServicesPage() {
 
                             <div className={`mt-auto pt-6 border-t ${s.borderClass}`}>
                                 <div className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-4">Starting From <span className={`font-black text-xl block mt-1 ${s.priceClass} dark:text-white`}>${s.price}</span></div>
-                                <Link href={s.href || `/services/${s.slug}/`} className={`w-full block py-3 text-center rounded-lg font-black uppercase tracking-widest text-xs transition-transform hover:-translate-y-1 shadow-md dark:shadow-sm ${s.btnClass}`}>
+                                <Link href={s.href || `/services/${s.slug}/`} prefetch={false} className={`w-full block py-3 text-center rounded-lg font-black uppercase tracking-widest text-xs transition-transform hover:-translate-y-1 shadow-md dark:shadow-sm ${s.btnClass}`}>
                                     {s.cta}
                                 </Link>
                                 {s.fiverr && (
@@ -245,7 +245,7 @@ export default function ServicesPage() {
                 <div className="max-w-5xl mx-auto text-center px-6">
                     <h2 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white mb-6 uppercase tracking-tight">Unsure What You Need?</h2>
                     <p className="text-slate-500 dark:text-slate-400 mb-10 text-lg md:text-xl max-w-2xl mx-auto font-medium">Let&apos;s discuss your unique challenges and define a custom path forward.</p>
-                    <Link href="/contact/" className="inline-block px-10 py-5 border-2 border-slate-900 dark:border-white/20 text-slate-900 dark:text-white font-black uppercase tracking-widest text-sm rounded-full hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-black transition-all mb-24 shadow-sm hover:shadow-xl">
+                    <Link href="/contact/" prefetch={false} className="inline-block px-10 py-5 border-2 border-slate-900 dark:border-white/20 text-slate-900 dark:text-white font-black uppercase tracking-widest text-sm rounded-full hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-black transition-all mb-24 shadow-sm hover:shadow-xl">
                         Book a Discovery Call
                     </Link>
 
@@ -299,14 +299,14 @@ export default function ServicesPage() {
                         </div>
                     </div>
                     <div className="mt-4 md:mt-0">
-                        <Link href="/portfolio/" className="px-6 py-3 bg-teal-50 dark:bg-emerald-500/10 text-teal-600 dark:text-emerald-400 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-teal-600 hover:text-white dark:hover:bg-emerald-500 dark:hover:text-white transition-all whitespace-nowrap shadow-sm hover:shadow-md">
+                        <Link href="/portfolio/" prefetch={false} className="px-6 py-3 bg-teal-50 dark:bg-emerald-500/10 text-teal-600 dark:text-emerald-400 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-teal-600 hover:text-white dark:hover:bg-emerald-500 dark:hover:text-white transition-all whitespace-nowrap shadow-sm hover:shadow-md">
                             See Details
                         </Link>
                     </div>
                 </div>
 
                 <div className="mt-12">
-                    <Link href="/portfolio/" className="text-slate-500 dark:text-slate-400 text-sm font-bold uppercase tracking-widest hover:text-teal-600 dark:hover:text-white transition-colors underline decoration-slate-300 dark:decoration-slate-700 underline-offset-8">
+                    <Link href="/portfolio/" prefetch={false} className="text-slate-500 dark:text-slate-400 text-sm font-bold uppercase tracking-widest hover:text-teal-600 dark:hover:text-white transition-colors underline decoration-slate-300 dark:decoration-slate-700 underline-offset-8">
                         View Full Portfolio
                     </Link>
                 </div>
@@ -319,7 +319,7 @@ export default function ServicesPage() {
                     {[
                         {
                             q: "How long does it take to build an automation?",
-                            a: <>Simple workflows (e.g., lead sync) take 2-3 days. Complex agency operating systems can take 2-4 weeks. For multi-agent workflows, we deploy proven <Link href="/blog/dify-ai-workflow-orchestration-vs-n8n-ai-agent-nodes/" className="text-teal-600 dark:text-emerald-400 font-semibold hover:underline">Dify vs n8n AI workflow architecture</Link> to accelerate deployment.</>
+                            a: <>Simple workflows (e.g., lead sync) take 2-3 days. Complex agency operating systems can take 2-4 weeks. For multi-agent workflows, we deploy proven <Link href="/blog/dify-ai-workflow-orchestration-vs-n8n-ai-agent-nodes/" prefetch={false} className="text-teal-600 dark:text-emerald-400 font-semibold hover:underline">Dify vs n8n AI workflow architecture</Link> to accelerate deployment.</>
                         },
                         {
                             q: "Do you offer ongoing support?",
@@ -327,19 +327,19 @@ export default function ServicesPage() {
                         },
                         {
                             q: "Can you integrate with my specific CRM or chatbot stack?",
-                            a: <>Almost certainly. If it has an API, we can connect to it. We specialize in HubSpot, Airtable, Brevo, and ManyChat — see our <Link href="/blog/manychat-pricing-2026/" className="text-teal-600 dark:text-emerald-400 font-semibold hover:underline">ManyChat 2026 pricing teardown</Link> for webhook and CRM sync strategies.</>
+                            a: <>Almost certainly. If it has an API, we can connect to it. We specialize in HubSpot, Airtable, Brevo, and ManyChat — see our <Link href="/blog/manychat-pricing-2026/" prefetch={false} className="text-teal-600 dark:text-emerald-400 font-semibold hover:underline">ManyChat 2026 pricing teardown</Link> for webhook and CRM sync strategies.</>
                         },
                         {
                             q: "How does your SEO & Organic Growth service work?",
-                            a: <>We architect full-spectrum topical authority maps, programmatic entity clusters (such as our 40k+ impression surge for VibeViso and 679 pages for FlowerShop), and deploy automated search indexing engines. Explore our <Link href="/blog/case-study-whoisalfaz-seo-indexing-engine/" className="text-teal-600 dark:text-emerald-400 font-semibold hover:underline">SEO Indexing Engine Blueprint</Link> or run our <Link href="/blog/screaming-frog-alternatives-free-seo-audit-tools/" className="text-teal-600 dark:text-emerald-400 font-semibold hover:underline">free Screaming Frog alternative</Link> to inspect Core Web Vitals and technical SEO errors.</>
+                            a: <>We architect full-spectrum topical authority maps, programmatic entity clusters (such as our 40k+ impression surge for VibeViso and 679 pages for FlowerShop), and deploy automated search indexing engines. Explore our <Link href="/blog/case-study-whoisalfaz-seo-indexing-engine/" prefetch={false} className="text-teal-600 dark:text-emerald-400 font-semibold hover:underline">SEO Indexing Engine Blueprint</Link> or run our <Link href="/blog/screaming-frog-alternatives-free-seo-audit-tools/" prefetch={false} className="text-teal-600 dark:text-emerald-400 font-semibold hover:underline">free Screaming Frog alternative</Link> to inspect Core Web Vitals and technical SEO errors.</>
                         },
                         {
                             q: "Do I need to pay for n8n hosting?",
-                            a: <>You have two options: Cloud (approx $20/mo) or Self-Hosted (approx $5-10/mo on a VPS). We usually recommend self-hosting for maximum data privacy. When evaluating vector search memory costs, review our <Link href="/blog/pinecone-vs-qdrant-vultr-benchmark/" className="text-teal-600 dark:text-emerald-400 font-semibold hover:underline">Pinecone vs Qdrant benchmark on Vultr</Link>.</>
+                            a: <>You have two options: Cloud (approx $20/mo) or Self-Hosted (approx $5-10/mo on a VPS). We usually recommend self-hosting for maximum data privacy. When evaluating vector search memory costs, review our <Link href="/blog/pinecone-vs-qdrant-vultr-benchmark/" prefetch={false} className="text-teal-600 dark:text-emerald-400 font-semibold hover:underline">Pinecone vs Qdrant benchmark on Vultr</Link>.</>
                         },
                         {
                             q: "How do AI automation agencies price their services?",
-                            a: <>Most agencies charge via monthly retainers ($1,500-$5,000/mo) or productized build packages. Read our complete guide to the <Link href="/blog/ai-automation-agency-business-model/" className="text-teal-600 dark:text-emerald-400 font-semibold hover:underline">AI automation agency business model</Link> for detailed pricing formulas and high-ticket service packaging.</>
+                            a: <>Most agencies charge via monthly retainers ($1,500-$5,000/mo) or productized build packages. Read our complete guide to the <Link href="/blog/ai-automation-agency-business-model/" prefetch={false} className="text-teal-600 dark:text-emerald-400 font-semibold hover:underline">AI automation agency business model</Link> for detailed pricing formulas and high-ticket service packaging.</>
                         }
                     ].map((item, i) => (
                         <details key={i} style={{ animationDelay: `${i * 100}ms` }} className="animate-in fade-in slide-in-from-bottom-4 duration-700 fill-mode-both bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden group shadow-sm transition-colors duration-300">
@@ -358,6 +358,6 @@ export default function ServicesPage() {
                 {/* SEO CONTENT FOOTER */}
                 <DefaultContentFooter />
 
-        </main>
+        </div>
     );
 }
