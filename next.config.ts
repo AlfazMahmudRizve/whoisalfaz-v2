@@ -580,6 +580,12 @@ const nextConfig: NextConfig = {
         destination: '/blog/aisdr-vs-human-sdr-performance-teardown/',
         permanent: true,
       },
+      // Canonical RSS alias redirect
+      {
+        source: '/rss.xml',
+        destination: '/feed.xml',
+        permanent: true,
+      },
     ];
   },
   async rewrites() {
@@ -659,6 +665,15 @@ const nextConfig: NextConfig = {
           {
             key: 'Cache-Control',
             value: 'public, max-age=0, s-maxage=86400, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
+        source: '/robots.txt',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=0, s-maxage=300, stale-while-revalidate=60',
           },
         ],
       },

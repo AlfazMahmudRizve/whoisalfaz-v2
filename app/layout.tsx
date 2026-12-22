@@ -66,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     {
       "@context": "https://schema.org",
       "@type": "Person",
+      "@id": "https://whoisalfaz.me/#person",
       "name": "Alfaz Mahmud Rizve",
       "url": "https://whoisalfaz.me",
       "image": "https://whoisalfaz.me/profile.jpg",
@@ -96,6 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     {
       "@context": "https://schema.org",
       "@type": "Organization",
+      "@id": "https://whoisalfaz.me/#organization",
       "name": "Alfaz Mahmud Rizve - GTM & RevOps Architect",
       "url": "https://whoisalfaz.me",
       "logo": "https://whoisalfaz.me/logo.png",

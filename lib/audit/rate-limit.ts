@@ -23,10 +23,10 @@ export function getAuditLimiters(): { burst: Ratelimit; sustained: Ratelimit } |
   if (burst === undefined) {
     const redis = getAuditRedis();
     burst = redis
-      ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(2, '60 s'), prefix: 'ratelimit:audit2:burst', analytics: true })
+      ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(2, '60 s'), prefix: 'ratelimit:audit2:burst', analytics: false })
       : null;
     sustained = redis
-      ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(10, '1 h'), prefix: 'ratelimit:audit2:hour', analytics: true })
+      ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(10, '1 h'), prefix: 'ratelimit:audit2:hour', analytics: false })
       : null;
   }
   return burst && sustained ? { burst, sustained } : null;
@@ -93,10 +93,10 @@ function getAuxLimiters(): { burst: Ratelimit; sustained: Ratelimit } | null {
   if (auxBurst === undefined) {
     const redis = getAuditRedis();
     auxBurst = redis
-      ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(3, '60 s'), prefix: 'ratelimit:audit2:aux-burst', analytics: true })
+      ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(3, '60 s'), prefix: 'ratelimit:audit2:aux-burst', analytics: false })
       : null;
     auxSustained = redis
-      ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(10, '1 h'), prefix: 'ratelimit:audit2:aux-hour', analytics: true })
+      ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(10, '1 h'), prefix: 'ratelimit:audit2:aux-hour', analytics: false })
       : null;
   }
   return auxBurst && auxSustained ? { burst: auxBurst, sustained: auxSustained } : null;

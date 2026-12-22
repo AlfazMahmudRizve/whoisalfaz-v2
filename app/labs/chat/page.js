@@ -176,7 +176,7 @@ export default function ChatPage() {
                         </h2>
                     </div>
                     <p className="text-slate-400 text-sm leading-relaxed mb-4">
-                        Alfaz AI is a specialized conversational assistant trained explicitly on our RevOps engineering methodologies, n8n workflow schemas, API payload structures, and full-stack Next.js optimization practices.
+                        Alfaz AI is a specialized conversational assistant trained explicitly on our RevOps engineering methodologies, n8n workflow schemas, API payload structures, and full-stack Next.js optimization practices. Ask for instant scope estimates — production automation workflows start at $750.
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-300">
                         <div className="flex items-start gap-2 bg-white/5 p-3 rounded-xl border border-white/5">

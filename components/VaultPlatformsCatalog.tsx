@@ -212,6 +212,7 @@ export default function VaultPlatformsCatalog() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <Link
                       href={`/contact/?service=custom-full-stack&project=${encodeURIComponent(project.id)}`}
+                      prefetch={false}
                       className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs uppercase tracking-wider shadow-md shadow-teal-600/20 transition-all hover:scale-[1.02]"
                     >
                       Acquire Platform <ArrowRight size={14} />
@@ -229,6 +230,7 @@ export default function VaultPlatformsCatalog() {
 
                       <Link
                         href={`/portfolio/#${project.id}`}
+                        prefetch={false}
                         className="inline-flex items-center justify-center px-3 py-3 rounded-xl bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200 dark:hover:bg-white/[0.08] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/10 transition-all"
                         title="View Architecture Specification"
                       >

@@ -1,26 +1,23 @@
-import { getSanityPosts } from '@/lib/sanity.client';
-import { NON_CANONICAL_SLUGS } from '@/lib/seo-constants';
+import { getCanonicalSiteData, SITE_BASE_URL } from '@/lib/site-urls';
 
 export const revalidate = 86400;
 
 const escapeXml = (unsafe) => {
-    return unsafe.replace(/[<>&'"]/g, (c) => {
+    return String(unsafe || '').replace(/[<>&'"]/g, (c) => {
         switch (c) {
             case '<': return '&lt;';
             case '>': return '&gt;';
             case '&': return '&amp;';
             case '\'': return '&apos;';
             case '"': return '&quot;';
+            default: return c;
         }
     });
 };
 
 export async function GET() {
-    const rawPosts = await getSanityPosts();
-    const posts = (rawPosts || []).filter(
-        (post) => post?.slug?.current && !NON_CANONICAL_SLUGS.has(post.slug.current)
-    );
-    const baseUrl = 'https://whoisalfaz.me';
+    const { posts } = await getCanonicalSiteData();
+    const baseUrl = SITE_BASE_URL;
     const latest = posts.reduce((max, post) => Math.max(max, new Date(post.modified || post.date).getTime() || 0), 0);
     const lastBuildDate = new Date(latest || 0).toUTCString();
 
@@ -35,7 +32,7 @@ export async function GET() {
     <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml" />`;
 
     posts.forEach((post) => {
-        const link = `${baseUrl}/blog/${post.slug.current}/`;
+        const link = post.url;
         rss += `
     <item>
       <title>${escapeXml(post.title)}</title>

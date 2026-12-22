@@ -39,6 +39,7 @@ export default function AboutAuthorPage() {
     "@type": "ProfilePage",
     "mainEntity": {
       "@type": "Person",
+      "@id": "https://whoisalfaz.me/#person",
       "name": "Alfaz Mahmud Rizve",
       "jobTitle": "GTM & RevOps Architect",
       "url": "https://whoisalfaz.me/about/",

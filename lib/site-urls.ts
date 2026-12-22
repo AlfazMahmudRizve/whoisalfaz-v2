@@ -39,6 +39,8 @@ export function ensureTrailingSlash(url: string): string {
 export interface CanonicalPostEntry {
     slug: string;
     url: string;
+    title: string;
+    description?: string;
     date: string;
     modified?: string;
 }
@@ -95,6 +97,8 @@ export async function getCanonicalSiteData(): Promise<CanonicalSiteData> {
         posts.push({
             slug,
             url,
+            title: post.title || '',
+            description: post.description || '',
             date: post.date,
             modified: post.modified,
         });
