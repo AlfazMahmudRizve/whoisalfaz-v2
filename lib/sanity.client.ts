@@ -28,12 +28,21 @@ export function sanityImageUrl(url: string | null | undefined, width: number): s
   return `${url}?w=${width}&auto=format`
 }
 
-function normalizePostList(posts: any[]) {
+export function normalizePostList(posts: any[]) {
   return (posts || []).map((post: any) => {
-    if (post?.slug?.current) {
-      post.slug.current = normalizePostSlug(post.slug.current)
+    if (!post?.slug?.current) {
+      return post
     }
-    return post
+    const rawSlug = post.rawSlug ?? post.slug.current
+    const normalizedSlug = normalizePostSlug(post.slug.current)
+    return {
+      ...post,
+      rawSlug,
+      slug: {
+        ...post.slug,
+        current: normalizedSlug,
+      },
+    }
   })
 }
 

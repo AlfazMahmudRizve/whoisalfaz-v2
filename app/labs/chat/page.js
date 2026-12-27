@@ -5,13 +5,13 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, Send, User, Sparkles, ArrowRight, Search, Zap, Bot, ShieldCheck, HelpCircle, Terminal } from 'lucide-react';
 import { m, AnimatePresence } from 'framer-motion';
-import { getChatReply } from '@/components/GlobalChatWidget';
+import { getChatReply, SAMPLE_QUERIES } from '@/lib/chat-replies';
 
 export default function ChatPage() {
     const [messages, setMessages] = useState([
         {
             id: 1,
-            text: "Hello! I'm Alfaz AI. I can help you estimate project costs, explain Headless Architecture, audit your current stack, or design self-healing n8n workflows. How can I help you today?",
+            text: "Hello! I'm Alfaz AI. Ask me about n8n lead deduplication, Zapier vs. self-hosted n8n costs, Next.js Core Web Vitals & SEO, enterprise RevOps prerequisites, or Alfaz's pricing, tech stack, and services. How can I help you today?",
             sender: 'ai',
             timestamp: new Date()
         }
@@ -48,12 +48,7 @@ export default function ChatPage() {
         }, 500);
     };
 
-    const sampleQueries = [
-        "How do I prevent duplicate leads in an n8n workflow?",
-        "What is the cost difference between Zapier and self-hosted n8n?",
-        "How can I optimize Next.js Core Web Vitals for maximum SEO performance?",
-        "What are the prerequisites for building an enterprise RevOps engine?"
-    ];
+    const sampleQueries = SAMPLE_QUERIES;
 
     return (
         <div className="min-h-screen bg-[#0a0a0a] flex flex-col pt-24 pb-16 px-4 md:px-0 relative overflow-hidden selection:bg-teal-500/30 text-white">
@@ -176,7 +171,7 @@ export default function ChatPage() {
                         </h2>
                     </div>
                     <p className="text-slate-400 text-sm leading-relaxed mb-4">
-                        Alfaz AI is a specialized conversational assistant trained explicitly on our RevOps engineering methodologies, n8n workflow schemas, API payload structures, and full-stack Next.js optimization practices. Ask for instant scope estimates — production automation workflows start at $750.
+                        Alfaz AI is a deterministic assistant built around our RevOps engineering playbooks, n8n deduplication and self-healing workflow patterns, Zapier vs. self-hosted n8n cost breakdowns, and Next.js Core Web Vitals & SEO practices. Ask for instant scope estimates — production automation workflows start at $750.
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-300">
                         <div className="flex items-start gap-2 bg-white/5 p-3 rounded-xl border border-white/5">

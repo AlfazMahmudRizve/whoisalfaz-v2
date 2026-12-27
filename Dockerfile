@@ -18,10 +18,19 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+# Public Sanity build configuration (passed via --build-arg; .env files remain excluded from build context)
+ARG NEXT_PUBLIC_SANITY_PROJECT_ID
+ARG NEXT_PUBLIC_SANITY_DATASET=production
+ARG NEXT_PUBLIC_SANITY_API_VERSION=2026-05-13
 
+ENV NEXT_PUBLIC_SANITY_PROJECT_ID=$NEXT_PUBLIC_SANITY_PROJECT_ID
+ENV NEXT_PUBLIC_SANITY_DATASET=$NEXT_PUBLIC_SANITY_DATASET
+ENV NEXT_PUBLIC_SANITY_API_VERSION=$NEXT_PUBLIC_SANITY_API_VERSION
 
 # Next.js telemetry is disabled
 ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN test -n "$NEXT_PUBLIC_SANITY_PROJECT_ID" || (echo "ERROR: Pass --build-arg NEXT_PUBLIC_SANITY_PROJECT_ID=<id> to docker build" >&2 && exit 1)
 
 RUN npm run build
 

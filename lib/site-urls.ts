@@ -60,32 +60,27 @@ export interface CanonicalSiteData {
     allUrls: string[];
 }
 
-export async function getCanonicalSiteData(): Promise<CanonicalSiteData> {
-    const [rawPosts, rawCategories] = await Promise.all([
-        getSanityPosts().catch((err) => {
-            console.error('[site-urls] Failed to fetch blog posts from Sanity:', err);
-            return [];
-        }),
-        getSanityCategories().catch((err) => {
-            console.error('[site-urls] Failed to fetch categories from Sanity:', err);
-            return [];
-        }),
-    ]);
-
+export function buildCanonicalSiteData(
+    rawPosts: any[],
+    rawCategories: any[]
+): CanonicalSiteData {
     const serviceSlugs = Object.keys(serviceData).filter((slug) => slug !== 'technical-seo');
 
     const seenPostUrls = new Set<string>();
     const posts: CanonicalPostEntry[] = [];
 
     for (const post of rawPosts || []) {
-        const rawSlug = post?.slug?.current;
-        if (!rawSlug) continue;
+        const originalSlug = post?.rawSlug ?? post?.slug?.current;
+        if (!originalSlug) continue;
 
-        if (EXCLUDED_LEGACY_POST_SLUGS.has(rawSlug) || NON_CANONICAL_SLUGS.has(rawSlug)) {
+        if (
+            EXCLUDED_LEGACY_POST_SLUGS.has(originalSlug) ||
+            NON_CANONICAL_SLUGS.has(originalSlug)
+        ) {
             continue;
         }
 
-        const slug = normalizePostSlug(rawSlug);
+        const slug = normalizePostSlug(originalSlug);
         if (!slug || NON_CANONICAL_SLUGS.has(slug)) {
             continue;
         }
@@ -139,4 +134,19 @@ export async function getCanonicalSiteData(): Promise<CanonicalSiteData> {
         categories,
         allUrls,
     };
+}
+
+export async function getCanonicalSiteData(): Promise<CanonicalSiteData> {
+    const [rawPosts, rawCategories] = await Promise.all([
+        getSanityPosts().catch((err) => {
+            console.error('[site-urls] Failed to fetch blog posts from Sanity:', err);
+            throw err;
+        }),
+        getSanityCategories().catch((err) => {
+            console.error('[site-urls] Failed to fetch categories from Sanity:', err);
+            throw err;
+        }),
+    ]);
+
+    return buildCanonicalSiteData(rawPosts, rawCategories);
 }
