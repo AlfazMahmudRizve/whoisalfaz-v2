@@ -30,6 +30,21 @@ export const metadata = {
         title: "Partnerships & Sponsored Placements | whoisalfaz.me",
         description: "One flat-fee package: a sponsored, test-gated guide listing, disclosed and syndicated across the channels listed here.",
         url: "https://whoisalfaz.me/partners/",
+        type: "website",
+        images: [
+            {
+                url: "/featured-image.png",
+                width: 1200,
+                height: 630,
+                alt: "Alfaz Mahmud Rizve - GTM & RevOps Architect",
+            },
+        ],
+    },
+    twitter: {
+        card: "summary_large_image",
+        title: "Partnerships & Sponsored Placements | whoisalfaz.me",
+        description: "One flat-fee package: a sponsored, test-gated guide listing, disclosed and syndicated across the channels listed here.",
+        images: ["/featured-image.png"],
     },
     alternates: { canonical: "https://whoisalfaz.me/partners/" },
 };

@@ -21,6 +21,7 @@ export const CORE_SITE_ROUTES = [
     '/terms/',
     '/privacy-policy/',
     '/editorial-policy/',
+    '/claim-manychat-bonus/',
 ] as const;
 
 const EXCLUDED_LEGACY_POST_SLUGS = new Set([

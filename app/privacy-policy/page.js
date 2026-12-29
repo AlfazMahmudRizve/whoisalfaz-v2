@@ -13,9 +13,18 @@ export const metadata = {
         description: "Privacy Notice and Data Protection Policy for whoisalfaz.me. Learn how client data, analytics, and contact info are processed and protected under GDPR.",
         url: 'https://whoisalfaz.me/privacy-policy/',
         type: 'website',
+        images: [
+            {
+                url: '/featured-image.png',
+                width: 1200,
+                height: 630,
+                alt: 'Alfaz Mahmud Rizve - GTM & RevOps Architect',
+            },
+        ],
     },
     twitter: {
         card: 'summary_large_image',
+        images: ['/featured-image.png'],
         title: "Privacy Policy | Alfaz Mahmud Rizve",
         description: "Privacy Notice and Data Protection Policy for whoisalfaz.me. Learn how client data, analytics, and contact info are processed and protected under GDPR.",
     }

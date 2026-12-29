@@ -14,9 +14,18 @@ export const metadata = {
         description: "GTM & RevOps Architect bridging high-speed web applications, autonomous RevOps, and SEO & organic growth.",
         url: 'https://whoisalfaz.me/portfolio/',
         type: 'website',
+        images: [
+            {
+                url: '/featured-image.png',
+                width: 1200,
+                height: 630,
+                alt: 'Alfaz Mahmud Rizve - GTM & RevOps Architect',
+            },
+        ],
     },
     twitter: {
         card: 'summary_large_image',
+        images: ['/featured-image.png'],
         title: "Alfaz Mahmud Rizve - GTM & RevOps Architect | Portfolio",
         description: "GTM & RevOps Architect bridging high-speed web applications, autonomous RevOps, and SEO & organic growth.",
     }

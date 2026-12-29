@@ -21,7 +21,7 @@ import { MDXRemote } from 'next-mdx-remote/rsc';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import { CANONICAL_OVERRIDES } from '@/lib/seo-constants';
+import { CANONICAL_OVERRIDES, normalizeInternalHref } from '@/lib/seo-constants';
 
 export const dynamicParams = false;
 export const revalidate = false; // Fully static — use on-demand revalidation via /api/revalidate
@@ -339,24 +339,27 @@ export default async function Post({ params }) {
               source={contentMarkdown || ''}
               components={{
                 a: ({ href, children, ...props }) => {
-                  const isAffiliate = href && (href.startsWith('/go/') || href.includes('whoisalfaz.me/go/'));
+                  // Point merged-slug and /go/ links at their final URL
+                  // so internal links never route through a redirect.
+                  const normalizedHref = normalizeInternalHref(href);
+                  const isAffiliate = normalizedHref && (normalizedHref.startsWith('/go/') || normalizedHref.includes('whoisalfaz.me/go/'));
                   if (isAffiliate) {
                     return (
-                      <a href={href} rel="sponsored noopener noreferrer" target="_blank" {...props}>
+                      <a href={normalizedHref} rel="sponsored noopener noreferrer" target="_blank" {...props}>
                         {children}
                       </a>
                     );
                   }
-                  const isExternal = href && (href.startsWith('http://') || href.startsWith('https://')) && !href.includes('whoisalfaz.me');
+                  const isExternal = normalizedHref && (normalizedHref.startsWith('http://') || normalizedHref.startsWith('https://')) && !normalizedHref.includes('whoisalfaz.me');
                   if (isExternal) {
                     return (
-                      <a href={href} rel="noopener noreferrer" target="_blank" {...props}>
+                      <a href={normalizedHref} rel="noopener noreferrer" target="_blank" {...props}>
                         {children}
                       </a>
                     );
                   }
                   return (
-                    <a href={href} {...props}>
+                    <a href={normalizedHref} {...props}>
                       {children}
                     </a>
                   );

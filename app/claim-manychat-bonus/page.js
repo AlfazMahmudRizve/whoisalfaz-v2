@@ -12,9 +12,18 @@ export const metadata = {
     description: 'Download 3 production-ready n8n automation blueprints for ManyChat operators: 10s async timeout handler, Apollo lead enrichment, and multi-tenant RAG.',
     url: 'https://whoisalfaz.me/claim-manychat-bonus/',
     type: 'website',
+    images: [
+        {
+            url: '/featured-image.png',
+            width: 1200,
+            height: 630,
+            alt: 'Alfaz Mahmud Rizve - GTM & RevOps Architect',
+        },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
+    images: ['/featured-image.png'],
     title: 'Free ManyChat & n8n Automation Blueprint Pack | WhoisAlfaz',
     description: 'Download 3 production-ready n8n automation blueprints for ManyChat operators: 10s async timeout handler, Apollo lead enrichment, and multi-tenant RAG.',
   }

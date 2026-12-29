@@ -30,3 +30,34 @@ export const CANONICAL_OVERRIDES: Record<string, string> = {
 };
 
 export const NON_CANONICAL_SLUGS = new Set(Object.keys(CANONICAL_OVERRIDES));
+
+/**
+ * Render-time guard for internal links inside blog content (Sanity/MDX),
+ * so stored copy never sends readers or crawlers through a redirect:
+ * - links to merged/renamed blog slugs (CANONICAL_OVERRIDES) point
+ *   straight at the canonical keeper URL instead of the 301 source;
+ * - affiliate /go/<slug> links get the trailing slash the site's
+ *   trailingSlash config would otherwise 308-redirect to.
+ * External, anchor, mailto and already-canonical hrefs pass through
+ * unchanged. Query strings and fragments are preserved.
+ */
+export function normalizeInternalHref(href: string): string {
+  if (!href || typeof href !== 'string') return href;
+
+  const suffixMatch = href.match(/^([^?#]*)([?#].*)?$/);
+  if (!suffixMatch) return href;
+  const [, path, suffix = ''] = suffixMatch;
+
+  const blogMatch = path.match(
+    /^(?:https?:\/\/(?:www\.)?whoisalfaz\.me)?\/blog\/([^/]+)\/?$/
+  );
+  if (blogMatch && CANONICAL_OVERRIDES[blogMatch[1]]) {
+    return `${CANONICAL_OVERRIDES[blogMatch[1]]}${suffix}`;
+  }
+
+  if (/^(?:https?:\/\/(?:www\.)?whoisalfaz\.me)?\/go\/[^/]+$/.test(path)) {
+    return `${path}/${suffix}`;
+  }
+
+  return href;
+}

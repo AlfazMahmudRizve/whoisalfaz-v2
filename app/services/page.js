@@ -18,9 +18,18 @@ export const metadata = {
         description: "Eliminate manual bottlenecks with autonomous n8n workflows, bespoke full-stack applications, and high-performance headless infrastructure.",
         url: 'https://whoisalfaz.me/services/',
         type: 'website',
+        images: [
+            {
+                url: '/featured-image.png',
+                width: 1200,
+                height: 630,
+                alt: 'Alfaz Mahmud Rizve - GTM & RevOps Architect',
+            },
+        ],
     },
     twitter: {
         card: 'summary_large_image',
+        images: ['/featured-image.png'],
         title: "GTM, RevOps & Technical Solutions | Alfaz Mahmud Rizve",
         description: "Eliminate manual bottlenecks with autonomous n8n workflows, bespoke full-stack applications, and high-performance headless infrastructure.",
     }

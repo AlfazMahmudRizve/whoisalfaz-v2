@@ -34,6 +34,7 @@ const ROUTE_LAST_MODIFIED: Record<string, string> = {
     '/terms/': '2026-10-02T22:24:10+06:00',
     '/privacy-policy/': '2026-10-02T22:24:10+06:00',
     '/editorial-policy/': '2026-11-26T23:02:06+06:00',
+    '/claim-manychat-bonus/': '2026-12-22T22:04:27+06:00',
     '/services/n8n-automation/': '2026-11-27T09:49:33+06:00',
     '/services/custom-full-stack/': '2026-11-27T09:49:33+06:00',
     '/services/headless-architecture/': '2026-11-27T09:49:33+06:00',

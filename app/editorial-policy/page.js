@@ -12,9 +12,18 @@ export const metadata = {
         description: "Read the Editorial, Review, and AI Disclosure Policy for whoisalfaz.me. Learn our hands-on testing methodologies, expert guidelines, and transparency standards.",
         url: 'https://whoisalfaz.me/editorial-policy/',
         type: 'website',
+        images: [
+            {
+                url: '/featured-image.png',
+                width: 1200,
+                height: 630,
+                alt: 'Alfaz Mahmud Rizve - GTM & RevOps Architect',
+            },
+        ],
     },
     twitter: {
         card: 'summary_large_image',
+        images: ['/featured-image.png'],
         title: "Editorial & Fact-Checking Policy | Alfaz Mahmud Rizve",
         description: "Read the Editorial, Review, and AI Disclosure Policy for whoisalfaz.me. Learn our hands-on testing methodologies, expert guidelines, and transparency standards.",
     }

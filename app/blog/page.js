@@ -21,9 +21,18 @@ export const metadata = {
         description: "Actionable engineering playbooks, n8n automation tutorials, and architectural insights for scaling SaaS founders and agencies.",
         url: 'https://whoisalfaz.me/blog/',
         type: 'website',
+        images: [
+            {
+                url: '/featured-image.png',
+                width: 1200,
+                height: 630,
+                alt: 'Alfaz Mahmud Rizve - GTM & RevOps Architect',
+            },
+        ],
     },
     twitter: {
         card: 'summary_large_image',
+        images: ['/featured-image.png'],
         title: "Blog | AI Automation, Next.js & RevOps Insights",
         description: "Actionable engineering playbooks, n8n automation tutorials, and architectural insights for scaling SaaS founders and agencies.",
     }

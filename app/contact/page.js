@@ -51,8 +51,29 @@ export default function ContactPage() {
         }
     ];
 
+    // FAQPage schema mirrors the FAQ visibly rendered on this page, generated
+    // from the same `faqs` array so Q&A text can never drift from the page.
+    const faqJsonLd = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "@id": "https://whoisalfaz.me/contact/#faq",
+        "url": "https://whoisalfaz.me/contact/",
+        "mainEntity": faqs.map((faq) => ({
+            "@type": "Question",
+            "name": faq.q,
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": faq.a,
+            },
+        })),
+    };
+
     return (
         <div className="min-h-screen pt-32 pb-20 px-6 bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300 relative overflow-hidden">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+            />
             {/* BACKGROUND ELEMENTS */}
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-teal-500/10 via-slate-50 to-slate-50 dark:from-blue-900/20 dark:via-[#0a0a0a] dark:to-[#0a0a0a] -z-10 transition-colors duration-300" />
 

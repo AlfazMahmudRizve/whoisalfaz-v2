@@ -44,9 +44,18 @@ export const generateMetadata = async ({ params }) => {
             description: description,
             url: `https://whoisalfaz.me/services/${slug}/`,
             type: 'article',
+            images: [
+                {
+                    url: '/featured-image.png',
+                    width: 1200,
+                    height: 630,
+                    alt: 'Alfaz Mahmud Rizve - GTM & RevOps Architect',
+                },
+            ],
         },
         twitter: {
             card: 'summary_large_image',
+            images: ['/featured-image.png'],
             title: pageTitle,
             description: description,
         }

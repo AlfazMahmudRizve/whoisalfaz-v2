@@ -13,9 +13,18 @@ export const metadata = {
         description: 'Free automation tools, ROI calculators, custom AI agents, and developer resources to scale agency operations without manual overhead by Alfaz.',
         url: 'https://whoisalfaz.me/labs/',
         type: 'website',
+        images: [
+            {
+                url: '/featured-image.png',
+                width: 1200,
+                height: 630,
+                alt: 'Alfaz Mahmud Rizve - GTM & RevOps Architect',
+            },
+        ],
     },
     twitter: {
         card: 'summary_large_image',
+        images: ['/featured-image.png'],
         title: 'Free Tools & Resources | WhoIsAlfaz.me',
         description: 'Free automation tools, ROI calculators, custom AI agents, and developer resources to scale agency operations without manual overhead by Alfaz.',
     }

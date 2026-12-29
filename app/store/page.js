@@ -32,9 +32,18 @@ export const metadata = {
         description: "Acquire production-grade turnkey web applications, flagship concept builds, and 18 battle-tested n8n automation blueprints. Full commercial code licenses & white-glove cloud deployment.",
         url: "https://whoisalfaz.me/store/",
         type: "website",
+        images: [
+            {
+                url: "/featured-image.png",
+                width: 1200,
+                height: 630,
+                alt: "Alfaz Mahmud Rizve - GTM & RevOps Architect",
+            },
+        ],
     },
     twitter: {
         card: "summary_large_image",
+        images: ["/featured-image.png"],
         title: "Vault — Turnkey Platforms & Automation Blueprints | whoisalfaz.me",
         description: "Acquire production-grade turnkey web applications, flagship concept builds, and 18 battle-tested n8n automation blueprints. Full commercial code licenses & white-glove cloud deployment.",
     },

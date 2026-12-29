@@ -505,8 +505,11 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
   };
 
   // 6. Article / TechArticle Node
+  // Dual-type TechArticle as Article too: Ahrefs (28 Dec 2026 crawl)
+  // flagged 111 article pages as "missing Article schema" because the
+  // bare TechArticle type was not recognised as Article.
   const articleNode: SchemaNode = {
-    '@type': articleType,
+    '@type': articleType === 'TechArticle' ? ['Article', 'TechArticle'] : articleType,
     '@id': `${cleanCanonical}#article`,
     isPartOf: {
       '@id': `${cleanCanonical}#webpage`,
