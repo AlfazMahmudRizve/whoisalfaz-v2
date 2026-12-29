@@ -92,3 +92,5 @@ Mikey, execute these tasks on dedicated `mikey/<task-name>` branches and submit 
 *Mikey records completed runs, PR numbers, and verification output here:*
 
 *(Awaiting Mikey's initial sync & Task 1 PR)*
+
+- 2026-12-29 Qdrant hybrid post correction rebuild trigger (Sanity 7-fix applied, affiliates unset)
