@@ -38,11 +38,7 @@ const termsJsonLd = {
             "name": "Terms of Service & Consulting SLA",
             "description": "Legal Terms of Service and RevOps consulting Service Level Agreement (SLA) for whoisalfaz.me.",
             "url": "https://whoisalfaz.me/terms/",
-            "publisher": {
-                "@type": "Person",
-                "name": "Alfaz Mahmud Rizve",
-                "url": "https://whoisalfaz.me"
-            }
+            "publisher": { "@id": "https://whoisalfaz.me/#person" }
         },
         {
             "@type": "BreadcrumbList",

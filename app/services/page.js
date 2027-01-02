@@ -117,11 +117,7 @@ export default function ServicesPage() {
             "@context": "https://schema.org",
             "@type": "Service",
             "serviceType": s.title,
-            "provider": {
-                "@type": "Person",
-                "name": "Alfaz Mahmud Rizve",
-                "jobTitle": "GTM & RevOps Architect"
-            },
+            "provider": { "@id": "https://whoisalfaz.me/#person" },
             "description": s.desc,
             "offers": {
                 "@type": "Offer",
