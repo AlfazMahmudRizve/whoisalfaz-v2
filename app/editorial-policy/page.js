@@ -36,23 +36,9 @@ export default function EditorialPolicy() {
         "name": "Editorial, Review, and AI Disclosure Policy",
         "description": "Editorial standards, fact-checking methodology, and AI usage disclosures for whoisalfaz.me",
         "url": "https://whoisalfaz.me/editorial-policy/",
-        "author": {
-            "@type": "Person",
-            "name": "Alfaz Mahmud Rizve",
-            "url": "https://whoisalfaz.me/portfolio/"
-        },
-        "publisher": {
-            "@type": "Organization",
-            "name": "Alfaz Mahmud Rizve",
-            "logo": {
-                "@type": "ImageObject",
-                "url": "https://whoisalfaz.me/profile.jpg"
-            }
-        },
-        "reviewedBy": {
-            "@type": "Person",
-            "name": "Alfaz Mahmud Rizve"
-        }
+        "author": { "@id": "https://whoisalfaz.me/#person" },
+        "publisher": { "@id": "https://whoisalfaz.me/#organization" },
+        "reviewedBy": { "@id": "https://whoisalfaz.me/#person" }
     };
 
     return (

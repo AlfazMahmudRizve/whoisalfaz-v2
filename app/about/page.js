@@ -37,44 +37,9 @@ export default function AboutAuthorPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
-    "mainEntity": {
-      "@type": "Person",
-      "@id": "https://whoisalfaz.me/#person",
-      "name": "Alfaz Mahmud Rizve",
-      "jobTitle": "GTM & RevOps Architect",
-      "url": "https://whoisalfaz.me/about/",
-      "image": "https://whoisalfaz.me/profile.jpg",
-      "sameAs": [
-        "https://www.linkedin.com/in/alfaz-mahmud-rizve/",
-        "https://x.com/whois_alfaz",
-        "https://github.com/AlfazMahmudRizve",
-        "https://n8n.io/creators/whoisalfaz/",
-        "https://www.youtube.com/@whoisalfazz",
-        "https://www.youtube.com/@alfazreviews",
-        "https://www.tiktok.com/@alfaz.tech.product"
-      ],
-      "knowsAbout": [
-        "GTM Strategy",
-        "RevOps",
-        "SEO & Organic Growth",
-        "Programmatic SEO",
-        "Topical Authority Architecture",
-        "Automation Engineering",
-        "n8n",
-        "Next.js",
-        "System Architecture",
-        "React",
-        "PostgreSQL",
-        "API Integration",
-        "Lead Routing",
-        "Data Pipeline Optimization"
-      ],
-      "description": "Alfaz Mahmud Rizve is a GTM & RevOps Architect specializing in organic search acquisition, high-performance Next.js web applications, and autonomous revenue operations infrastructure.",
-      "alumniOf": {
-        "@type": "Organization",
-        "name": "RevOps & Engineering Architecture"
-      }
-    }
+    "@id": "https://whoisalfaz.me/about/#webpage",
+    "url": "https://whoisalfaz.me/about/",
+    "mainEntity": { "@id": "https://whoisalfaz.me/#person" }
   };
 
   return (

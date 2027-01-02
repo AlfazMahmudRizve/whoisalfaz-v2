@@ -60,68 +60,13 @@ export const metadata = {
 import LazyChatWidget from "@/components/LazyChatWidget";
 import HideInAuditEmbed from "@/components/HideInAuditEmbed";
 import { Providers } from "@/components/Providers";
+import { getOrganizationNode, getPersonNode, getWebSiteNode } from "@/lib/seo-schema";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "@id": "https://whoisalfaz.me/#person",
-      "name": "Alfaz Mahmud Rizve",
-      "url": "https://whoisalfaz.me",
-      "image": "https://whoisalfaz.me/profile.jpg",
-      "jobTitle": "GTM & RevOps Architect",
-      "description": "I engineer autonomous revenue engines — bridging SEO & Organic Growth, high-speed Next.js web applications, and self-healing n8n RevOps pipelines for scaling brands and agencies.",
-      "knowsAbout": [
-        "SEO & Organic Growth",
-        "Programmatic SEO",
-        "Topical Authority Architecture",
-        "Technical SEO",
-        "n8n Workflow Automation",
-        "Next.js Web Applications",
-        "Revenue Operations (RevOps)",
-        "Supabase",
-        "Lead Enrichment Automation"
-      ],
-      "sameAs": [
-        "https://www.linkedin.com/in/alfaz-mahmud-rizve/",
-        "https://github.com/AlfazMahmudRizve",
-        "https://x.com/whois_alfaz",
-        "https://facebook.com/alfazmahmudrizve",
-        "https://www.instagram.com/whois.alfaz/",
-        "https://www.youtube.com/@whoisalfazz",
-        "https://www.youtube.com/@alfazreviews",
-        "https://www.tiktok.com/@alfaz.tech.product"
-      ]
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "@id": "https://whoisalfaz.me/#organization",
-      "name": "Alfaz Mahmud Rizve - GTM & RevOps Architect",
-      "url": "https://whoisalfaz.me",
-      "logo": "https://whoisalfaz.me/logo.png",
-      "founder": {
-        "@type": "Person",
-        "name": "Alfaz Mahmud Rizve"
-      },
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "email": "contact@whoisalfaz.me",
-        "contactType": "customer service"
-      },
-      "sameAs": [
-        "https://www.linkedin.com/in/alfaz-mahmud-rizve/",
-        "https://github.com/AlfazMahmudRizve",
-        "https://x.com/whois_alfaz",
-        "https://facebook.com/alfazmahmudrizve",
-        "https://www.instagram.com/whois.alfaz/",
-        "https://www.youtube.com/@whoisalfazz",
-        "https://www.youtube.com/@alfazreviews",
-        "https://www.tiktok.com/@alfaz.tech.product"
-      ]
-    }
-  ];
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [getWebSiteNode(), getPersonNode(), getOrganizationNode()],
+  };
 
   return (
     <html lang="en" suppressHydrationWarning>

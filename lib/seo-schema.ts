@@ -3,7 +3,16 @@
  * Generates an interconnected Schema.org @graph linking WebSite, Person,
  * Organization, WebPage, BreadcrumbList, TechArticle / Article, and FAQPage.
  */
-import { AUTHOR_NAME, CANONICAL_SAME_AS, SITE_URL } from '@/lib/site-config';
+import {
+  AUTHOR_NAME,
+  CANONICAL_SAME_AS,
+  CONTACT_EMAIL,
+  LOGO_ID,
+  ORGANIZATION_ID,
+  PERSON_ID,
+  SITE_URL,
+  WEBSITE_ID,
+} from '@/lib/site-config';
 
 export interface FAQItem {
   question: string;
@@ -58,6 +67,74 @@ export interface SchemaNode {
 export interface UnifiedGraphResult {
   '@context': 'https://schema.org';
   '@graph': SchemaNode[];
+}
+
+/**
+ * Canonical entity nodes, emitted once by the root layout (app/layout.tsx).
+ * Every other page references these by @id only; do not re-declare a
+ * Person / Organization / WebSite node elsewhere.
+ */
+export function getPersonNode(): SchemaNode {
+  return {
+    '@type': 'Person',
+    '@id': PERSON_ID,
+    name: AUTHOR_NAME,
+    url: `${SITE_URL}/about/`,
+    image: `${SITE_URL}/profile.jpg`,
+    jobTitle: 'GTM & RevOps Architect',
+    description:
+      'I engineer autonomous revenue engines — bridging SEO & Organic Growth, high-speed Next.js web applications, and self-healing n8n RevOps pipelines for scaling brands and agencies.',
+    knowsAbout: [
+      'SEO & Organic Growth',
+      'Programmatic SEO',
+      'Topical Authority Architecture',
+      'Technical SEO',
+      'n8n Workflow Automation',
+      'Next.js Web Applications',
+      'Revenue Operations (RevOps)',
+      'Supabase',
+      'Lead Enrichment Automation',
+    ],
+    sameAs: [...CANONICAL_SAME_AS],
+  };
+}
+
+export function getOrganizationNode(): SchemaNode {
+  return {
+    '@type': 'Organization',
+    '@id': ORGANIZATION_ID,
+    name: 'Alfaz Mahmud Rizve - GTM & RevOps Architect',
+    url: SITE_URL,
+    logo: {
+      '@type': 'ImageObject',
+      '@id': LOGO_ID,
+      url: `${SITE_URL}/logo.png`,
+      caption: 'Alfaz Mahmud Rizve - GTM & RevOps Architect',
+    },
+    founder: {
+      '@id': PERSON_ID,
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      email: CONTACT_EMAIL,
+      contactType: 'customer service',
+    },
+    sameAs: [...CANONICAL_SAME_AS],
+  };
+}
+
+export function getWebSiteNode(): SchemaNode {
+  return {
+    '@type': 'WebSite',
+    '@id': WEBSITE_ID,
+    url: SITE_URL,
+    name: AUTHOR_NAME,
+    description: 'RevOps & Full Stack Automation Architect',
+    publisher: {
+      '@id': ORGANIZATION_ID,
+    },
+    inLanguage: 'en-US',
+  };
 }
 
 /**
@@ -394,64 +471,11 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
     }
   }
 
-  // 1. WebSite Node
-  const websiteNode: SchemaNode = {
-    '@type': 'WebSite',
-    '@id': `${siteUrl}/#website`,
-    url: siteUrl,
-    name: AUTHOR_NAME,
-    description: 'RevOps & Full Stack Automation Architect',
-    publisher: {
-      '@id': `${siteUrl}/#organization`,
-    },
-    inLanguage: 'en-US',
-  };
+  // WebSite / Person / Organization nodes are emitted once by the root
+  // layout (getWebSiteNode / getPersonNode / getOrganizationNode above);
+  // this graph references them by @id only.
 
-  // 2. Person Node (Author)
-  const personNode: SchemaNode = {
-    '@type': 'Person',
-    '@id': `${siteUrl}/#author`,
-    name: AUTHOR_NAME,
-    url: `${siteUrl}/about/`,
-    image: `${siteUrl}/profile.jpg`,
-    jobTitle: 'RevOps Architect & Full Stack Automation Engineer',
-    description:
-      'Alfaz Mahmud Rizve is a Revenue Operations (RevOps) Architect and Full Stack Engineer specializing in autonomous n8n workflows, AI agents, and high-performance Next.js infrastructure.',
-    sameAs: [...CANONICAL_SAME_AS],
-    worksFor: {
-      '@id': `${siteUrl}/#organization`,
-    },
-    knowsAbout: [
-      'RevOps',
-      'n8n Automation',
-      'AI Agents',
-      'Next.js',
-      'Full Stack Development',
-      'API Integration',
-      'PostgreSQL',
-      'System Architecture',
-    ],
-  };
-
-  // 3. Organization Node (Publisher)
-  const organizationNode: SchemaNode = {
-    '@type': 'Organization',
-    '@id': `${siteUrl}/#organization`,
-    name: 'Alfaz Mahmud Rizve - GTM & RevOps Architect',
-    url: siteUrl,
-    logo: {
-      '@type': 'ImageObject',
-      '@id': `${siteUrl}/#logo`,
-      url: `${siteUrl}/logo.png`,
-      caption: 'Alfaz Mahmud Rizve - GTM & RevOps Architect',
-    },
-    founder: {
-      '@id': `${siteUrl}/#author`,
-    },
-    sameAs: [...CANONICAL_SAME_AS],
-  };
-
-  // 4. WebPage Node
+  // 1. WebPage Node
   const webPageNode: SchemaNode = {
     '@type': 'WebPage',
     '@id': `${cleanCanonical}#webpage`,
@@ -459,7 +483,7 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
     name: cleanTitle,
     description: cleanDescription,
     isPartOf: {
-      '@id': `${siteUrl}/#website`,
+      '@id': WEBSITE_ID,
     },
     breadcrumb: {
       '@id': `${cleanCanonical}#breadcrumb`,
@@ -478,7 +502,7 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
       : {}),
   };
 
-  // 5. BreadcrumbList Node
+  // 2. BreadcrumbList Node
   const breadcrumbNode: SchemaNode = {
     '@type': 'BreadcrumbList',
     '@id': `${cleanCanonical}#breadcrumb`,
@@ -504,7 +528,7 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
     ],
   };
 
-  // 6. Article / TechArticle Node
+  // 3. Article / TechArticle Node
   // Dual-type TechArticle as Article too: Ahrefs (28 Dec 2026 crawl)
   // flagged 111 article pages as "missing Article schema" because the
   // bare TechArticle type was not recognised as Article.
@@ -522,10 +546,10 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
       '@id': `${cleanCanonical}#webpage`,
     },
     author: {
-      '@id': `${siteUrl}/#author`,
+      '@id': PERSON_ID,
     },
     publisher: {
-      '@id': `${siteUrl}/#organization`,
+      '@id': ORGANIZATION_ID,
     },
     proficiencyLevel: proficiencyLevel,
     inLanguage: 'en-US',
@@ -538,16 +562,9 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
   };
 
   // Build the graph array
-  const graph: SchemaNode[] = [
-    websiteNode,
-    personNode,
-    organizationNode,
-    webPageNode,
-    breadcrumbNode,
-    articleNode,
-  ];
+  const graph: SchemaNode[] = [webPageNode, breadcrumbNode, articleNode];
 
-  // 7. FAQPage node only for allowlisted slugs with visibly rendered FAQ.
+  // 4. FAQPage node only for allowlisted slugs with visibly rendered FAQ.
   if (FAQ_SCHEMA_SLUG_ALLOWLIST.has(slug) && resolvedFaqs.length > 0) {
     const faqNode: SchemaNode = {
       '@type': 'FAQPage',
@@ -568,12 +585,11 @@ export function generateUnifiedArticleGraph(params: UnifiedArticleGraphParams): 
     graph.push(faqNode);
   }
 
-  // 8. ItemList node only for allowlisted guide slug.
+  // 5. ItemList node only for allowlisted guide slug.
   if (ITEMLIST_SCHEMA_SLUG_ALLOWLIST.has(slug)) {
     graph.push({
       '@type': 'ItemList',
       '@id': `${cleanCanonical}#itemlist`,
-      isPartOf: { '@id': `${cleanCanonical}#webpage` },
       numberOfItems: MANYCHAT_RANKED_TOOLS.length,
       itemListElement: MANYCHAT_RANKED_TOOLS.map((name, i) => ({
         '@type': 'ListItem',

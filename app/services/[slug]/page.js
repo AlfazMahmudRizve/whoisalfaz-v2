@@ -148,12 +148,7 @@ export default async function ServiceDetailPage({ params }) {
             "name": title,
             "description": service.metaDescription || subtitle,
             "serviceType": title,
-            "provider": {
-                "@type": "Person",
-                "name": "Alfaz Mahmud Rizve",
-                "url": "https://whoisalfaz.me",
-                "jobTitle": "GTM & RevOps Architect"
-            },
+            "provider": { "@id": "https://whoisalfaz.me/#person" },
             "url": `https://whoisalfaz.me/services/${slug}/`,
             "areaServed": "Worldwide",
             "offers": {
